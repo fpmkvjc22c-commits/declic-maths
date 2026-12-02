@@ -1,5 +1,6 @@
 /* Déclic Maths — cache hors ligne. Changer CACHE à chaque version publiée. */
-const CACHE = 'declic-maths-v0.3.0';
+const CACHE = 'declic-maths-v0.4.0';
+const FONTS = 'declic-fonts-v1'; // polices Google (Fraunces, Figtree), gardées pour le hors-ligne
 const ASSETS = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
@@ -10,11 +11,16 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('declic-maths-') && k !== CACHE).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('declic-maths-') && k !== CACHE) || (k.startsWith('declic-fonts-') && k !== FONTS)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
+  const host = new URL(req.url).hostname;
+  if (req.method === 'GET' && (host === 'fonts.googleapis.com' || host === 'fonts.gstatic.com')) {
+    e.respondWith(caches.open(FONTS).then(async c => (await c.match(req)) || fetch(req).then(res => { if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; })));
+    return;
+  }
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(req, { ignoreSearch: true });

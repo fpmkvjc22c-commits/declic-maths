@@ -1,27 +1,20 @@
 :root {
-  /* Palette « nuit violette + corail » (v0.3). Les noms --yellow* sont gardés : --yellow = couleur principale. */
-  --bg: #F4F2FB; --card: #FFFFFF; --ink: #17142B; --muted: #676283; --line: #E2DEF2;
-  --yellow: #5B4CF0; --yellow-ink: #FFFFFF; --yellow-soft: #ECE9FF;
-  --pop: #FF8A5C; --pop-ink: #2B1208; --pop-soft: #FFE6DC;
-  --ok: #17885A; --ok-soft: #DBF3E7; --ko: #D9483A; --ko-soft: #FCE3DF;
-  --blue: #0E7F8F; --blue-soft: #DAF1F3;
-  --r: 22px; --r-s: 14px;
-  --shadow: 0 1px 0 rgba(40, 30, 90, .06), 0 8px 24px -12px rgba(40, 30, 90, .28);
-  --font: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* Thème « lever de soleil », inspiré de Tenir : crème, jaune soleil, encre chaude. Les noms --yellow* sont gardés. */
+  --bg: #FAF3E3; --card: #FFFCF4; --sand: #F4E9CF; --ink: #2B2213; --muted: #6E5E40; --line: rgba(43, 34, 19, .11);
+  --yellow: #F6B40E; --yellow-ink: #2B2213; --yellow-soft: #FFEDB0;
+  --sun2: #FFD75E; --honey: #E3900B; --amber: #B26A00;
+  --pop: #FFD75E; --pop-ink: #2B2213; --pop-soft: #FFF1C4;
+  --ok: #5E7A23; --ok-soft: #EDF1D8; --ko: #C4572B; --ko-soft: #F9E3D6;
+  --blue: #B26A00; --blue-soft: #FBEBC8;
+  --r: 28px; --r-s: 16px;
+  --shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 18px 40px -26px rgba(120, 80, 0, .45);
+  --font: 'Figtree', ui-rounded, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --serif: 'Fraunces', 'Iowan Old Style', Georgia, serif;
   --math: "Iowan Old Style", "Palatino", "Times New Roman", serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0F0D1D; --card: #1B1832; --ink: #EEEBFF; --muted: #A49FC4; --line: #2F2A4D;
-    --yellow: #8F84FF; --yellow-ink: #0F0D1D; --yellow-soft: #29244F;
-    --pop: #FF9B74; --pop-ink: #2B1208; --pop-soft: #3A2219;
-    --ok: #5CD39A; --ok-soft: #173326; --ko: #FF8A78; --ko-soft: #3C1F1B;
-    --blue: #6FD0DC; --blue-soft: #16323A;
-    --shadow: 0 1px 0 rgba(0,0,0,.3), 0 10px 26px -14px rgba(0,0,0,.7);
-  }
+  color-scheme: light;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
@@ -245,3 +238,106 @@ textarea { width: 100%; min-height: 90px; border-radius: 14px; border: 1.5px sol
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 .tabs[hidden] { display: none; }
+
+
+/* ================= Thème « lever de soleil » (inspiré de Tenir) ================= */
+body { background-color: var(--bg);
+  background-image: radial-gradient(700px 420px at 90% 40%, rgba(255, 215, 94, .18), transparent 70%), radial-gradient(600px 420px at 0% 95%, rgba(227, 144, 11, .08), transparent 70%);
+  background-attachment: fixed; }
+.grain { position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: .2; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .2 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+::selection { background: var(--sun2); }
+h1, h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -.025em; font-variation-settings: 'SOFT' 100, 'opsz' 96; }
+h1 { font-size: 34px; line-height: 1.02; }
+h2 { font-size: 24px; line-height: 1.1; margin: 30px 4px 12px; }
+h3 { font-family: var(--serif); font-weight: 600; font-size: 19px; letter-spacing: -.01em; }
+h1 em, h2 em, h3 em { font-style: italic; color: var(--amber); font-weight: 400; }
+.eyebrow, .tag { font: 600 12px/1.3 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.card { border-radius: var(--r); padding: 22px; background: var(--card); box-shadow: var(--shadow); }
+.btn { border-radius: 999px; min-height: 54px; font-weight: 600; font-size: 17px; background: var(--ink); color: var(--bg); transition: transform .2s var(--ease), box-shadow .3s; }
+.btn:active { transform: scale(.97); }
+.btn.soft, .btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.btn.yellow { background: linear-gradient(135deg, var(--sun2), var(--yellow)); color: var(--ink); }
+.btn.small { min-height: 44px; font-size: 15px; border-radius: 999px; padding: 0 18px; }
+.chip { background: rgba(255, 252, 244, .75); border: 1px solid var(--line); font-weight: 500; font-size: 13.5px; padding: 7px 13px; }
+.chip.ok { background: var(--ok-soft); border-color: transparent; }
+.chip.ko { background: var(--ko-soft); border-color: transparent; }
+.chip.blue { background: var(--blue-soft); border-color: transparent; }
+.seg { background: rgba(43, 34, 19, .06); border-radius: 999px; padding: 4px; }
+.seg button { border-radius: 999px; font-weight: 600; }
+.seg button.on { background: var(--ink); color: var(--bg); box-shadow: none; }
+.link { color: var(--amber); }
+.toast { border-radius: 999px; }
+
+/* Barre du bas : pilule flottante en verre */
+.tabs { left: 12px; right: 12px; bottom: calc(var(--safe-b) + 10px); max-width: 496px; margin: 0 auto; border-radius: 999px; padding: 6px; gap: 2px;
+  background: rgba(255, 252, 244, .78); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, .85); box-shadow: 0 14px 40px -18px rgba(120, 80, 0, .5), 0 1px 0 rgba(255, 255, 255, .9) inset; }
+.tabs button { min-height: 46px; flex-direction: row; justify-content: center; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); transition: background .3s var(--ease), color .3s; }
+.tabs .ti { display: none; }
+.tabs button.on { background: var(--ink); color: var(--bg); }
+#app { padding-bottom: calc(var(--safe-b) + 100px); }
+
+/* Affiche du matin */
+.poster { position: relative; overflow: hidden; isolation: isolate; margin: calc(-1 * var(--safe-t) - 14px) -16px 0; padding: calc(var(--safe-t) + 26px) 22px 24px;
+  border-radius: 0 0 40px 40px; background: linear-gradient(180deg, #FFF7DE, #FCEBBE 70%, #F7DFA2); padding-bottom: 112px; }
+.poster .scene { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 250px; z-index: -1; }
+.poster .motto { font: italic 400 19px/1.25 var(--serif); margin: 14px 0 0; color: var(--ink); max-width: 340px; }
+.poster .motto em { color: var(--amber); }
+.poster h1 { font-size: 46px; line-height: .98; margin: 12px 0 0; max-width: 330px; text-wrap: balance; }
+.poster .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.poster .chip { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.poster .chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--honey); box-shadow: 0 0 0 0 rgba(227, 144, 11, .6); animation: ping 2s infinite; }
+.poster .week { margin: 18px 0 0; max-width: 236px; gap: 4px; }
+.week div b { width: 28px; height: 28px; background: rgba(255, 252, 244, .6); border: 1.5px solid var(--line); }
+.week div.done b { background: var(--ink); border-color: var(--ink); color: var(--sun2); }
+.week div.today b { border-color: var(--ink); }
+@keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(227, 144, 11, 0); } 100% { box-shadow: 0 0 0 0 rgba(227, 144, 11, 0); } }
+.sun-rays { transform-origin: 335px 205px; animation: rays 60s linear infinite; }
+@keyframes rays { to { transform: rotate(360deg); } }
+
+/* Carte « séance du jour » : carte soleil */
+.hero { margin-top: 18px; background: linear-gradient(140deg, #FFE27A 0%, #F9C93A 55%, #F2B21C 100%); color: var(--ink); border: 1px solid rgba(255, 255, 255, .6);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 26px 50px -28px rgba(178, 106, 0, .75); }
+.hero::after { content: ""; position: absolute; right: -60px; bottom: -80px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .55), transparent 65%); pointer-events: none; }
+.hero .eyebrow { color: rgba(43, 34, 19, .7); margin-bottom: 8px; }
+.hero h3 { font: 500 26px/1.08 var(--serif); letter-spacing: -.02em; }
+.hero .sub { opacity: .75; font-weight: 500; }
+.hero .btn { background: var(--ink); color: var(--bg); width: auto; display: inline-flex; padding: 0 26px; margin-top: 18px; position: relative; z-index: 1; }
+.hero .mascot { width: 96px; height: 96px; right: 8px; top: 8px; }
+.block { background: rgba(255, 252, 244, .55); border-radius: 16px; font-weight: 500; }
+.mascot .body path:first-child { fill: #FFF1B0; }
+
+/* Cartes, listes, vidéo */
+.li { border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+.vid .thumb { border-radius: 20px; background: radial-gradient(circle at 75% 80%, rgba(255, 215, 94, .55), transparent 55%), linear-gradient(135deg, #2B2213, #7A4E0A); color: var(--sun2); }
+.vid .before, .read, .fb.hint { background: var(--yellow-soft); border-radius: 18px; }
+.helpcard .ic { background: var(--yellow-soft); border-radius: 50%; }
+.helpcard summary { font-weight: 600; }
+.node.done .ball { background: var(--ink); border-color: var(--ink); color: var(--sun2); }
+.node.here .ball { box-shadow: 0 0 0 5px var(--yellow-soft); }
+.stats div { border-radius: 20px; background: var(--card); }
+.stats b { font-family: var(--serif); font-weight: 500; }
+
+/* Séance */
+.ptop { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.bar-prog { height: 6px; background: rgba(43, 34, 19, .1); }
+.bar-prog i { background: linear-gradient(90deg, var(--sun2), var(--honey)); }
+.qtitle { font: 500 24px/1.22 var(--serif); letter-spacing: -.015em; }
+.qtitle .m { font-size: 1.05em; }
+.opt { border-radius: 20px; border: 1px solid var(--line); font-weight: 500; }
+.opt.sel { border-color: var(--ink); background: var(--yellow-soft); }
+.field { border-radius: 16px; border: 1.5px solid var(--line); }
+.field.on { box-shadow: 0 0 0 4px var(--yellow-soft); }
+.fb { border-radius: 22px; }
+.fb h4 { font: 600 19px/1.2 var(--serif); }
+.dock { background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.pad button { border-radius: 14px; background: var(--card); }
+.pad button:active { background: var(--yellow-soft); }
+.flash .kind { background: var(--ink); color: var(--sun2); border-radius: 999px; padding: 4px 10px; }
+.flash h3, .lesson h3 { font: 500 26px/1.1 var(--serif); }
+.en { background: var(--blue-soft); border-radius: 18px; }
+.banner { background: var(--ink); color: var(--sun2); border-radius: 999px; padding: 8px 8px 8px 18px; }
+.banner button { background: var(--sun2); color: var(--ink); border-radius: 999px; padding: 8px 14px; }
+.end h1 { font-size: 40px; }
+@media (prefers-reduced-motion: reduce) { .sun-rays, .poster .chip i { animation: none; } }

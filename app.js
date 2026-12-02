@@ -1,6 +1,6 @@
 'use strict';
 /* Déclic Maths — moteur. Le contenu vit dans content/*.json. */
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.4.0';
 const STORE_KEY = 'declic-maths';
 const DATA_VERSION = 1;
 const ANSWERABLE = ['choice', 'number', 'rows', 'terms'];
@@ -250,7 +250,7 @@ function mascot(mood = '') {
 }
 function confetti() {
   const box = document.createElement('div'); box.className = 'confetti';
-  const cols = ['#5B4CF0', '#FF8A5C', '#0E7F8F', '#17885A', '#FFC94D'];
+  const cols = ['#FFD75E', '#F6B40E', '#E3900B', '#2B2213', '#C4572B'];
   for (let k = 0; k < 40; k++) { const i = document.createElement('i'); i.style.left = Math.random() * 100 + 'vw'; i.style.background = rnd(cols); i.style.animationDelay = Math.random() * .4 + 's'; box.appendChild(i); }
   document.body.appendChild(box); setTimeout(() => box.remove(), 2200);
 }
@@ -278,6 +278,24 @@ function videoOfDay() {
 }
 const ytUrl = v => `https://www.youtube.com/watch?v=${v.yt}${v.start ? '&t=' + v.start + 's' : ''}`;
 
+const MOTTOS = ['« Comprendre, <em>une marche</em> à la fois. »', '« Une erreur bien regardée vaut <em>trois exercices</em>. »', '« Lentement, c’est <em>encore avancer</em>. »',
+  '« Le déclic vient <em>après</em> l’effort, pas avant. »', '« Dessine-le, et tu vas <em>le voir</em>. »', '« Pas besoin d’être matheux : <em>juste régulier</em>. »'];
+function sunScene() {
+  const rays = Array.from({ length: 18 }, (_, i) => { const a = Math.PI * 2 * i / 18; return `<path d="M${335 + 70 * Math.cos(a)} ${205 + 70 * Math.sin(a)}L${335 + 260 * Math.cos(a)} ${205 + 260 * Math.sin(a)}"/>`; }).join('');
+  return `<svg class="scene" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><radialGradient id="sg" cx=".38" cy=".32"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".6" stop-color="#FFD75E"/><stop offset="1" stop-color="#F2A81A"/></radialGradient>
+      <radialGradient id="sglow"><stop offset="0" stop-color="#FFF3B8" stop-opacity=".9"/><stop offset="1" stop-color="#FFD75E" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9CF8E"/><stop offset="1" stop-color="#C9A55A"/></linearGradient></defs>
+    <circle cx="335" cy="205" r="150" fill="url(#sglow)"/>
+    <g class="sun-rays" stroke="#F3C55A" stroke-width="1.2" opacity=".55">${rays}</g>
+    <circle cx="335" cy="210" r="44" fill="url(#sg)"/>
+    <path d="M-20 300 Q 120 228 260 262 T 420 250 V 340 H -20 Z" fill="url(#hill)"/>
+    <path d="M-20 322 Q 150 282 300 300 T 420 292 V 340 H -20 Z" fill="#BE9548" opacity=".55"/>
+    <g fill="#B8914A" opacity=".45"><ellipse cx="70" cy="300" rx="14" ry="4"/><ellipse cx="190" cy="284" rx="10" ry="3"/><ellipse cx="330" cy="290" rx="16" ry="4.5"/><ellipse cx="250" cy="312" rx="9" ry="2.6"/></g>
+    <g transform="translate(212 252)"><path d="M0 0 V-26" stroke="#2B2213" stroke-width="1.6"/><path d="M0 -26 L13 -21 L0 -16 Z" fill="#E3900B"/></g>
+  </svg>`;
+}
+
 function viewHome(app) {
   const now = new Date();
   const dateStr = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -297,17 +315,20 @@ function viewHome(app) {
   const vdone = S.videos[v.id]?.done;
 
   app.innerHTML = `
-    ${swInfo.waiting ? `<div class="banner">Nouvelle version prête <button id="upd">Mettre à jour</button></div>` : ''}
-    <div class="top">
-      <div class="hello"><small>${esc(dateStr)}</small><h1>${S.firstDone ? (todayDone ? 'Bien joué aujourd’hui' : 'Prêt pour tes 30 min ?') : 'Salut !'}</h1></div>
-      <div class="streak ${st ? '' : 'off'}" title="Jours d'affilée"><span class="fl">🔥</span>${st}</div>
-    </div>
-    <div class="week">${week}</div>
-    <div class="count">${exams}</div>
+    <header class="poster">
+      ${sunScene()}
+      <div class="eyebrow">${esc(dateStr)}</div>
+      <p class="motto">${MOTTOS[Object.keys(S.days).length % MOTTOS.length]}</p>
+      <h1>${S.firstDone ? (todayDone ? 'Bien joué <em>aujourd’hui</em>' : `Prêt pour tes <em>${S.settings.duration} min</em> ?`) : '<em>Salut</em> !'}</h1>
+      <div class="chips"><span class="chip"><i></i>${st ? `Jour ${st} de ta série` : 'Ta série commence aujourd’hui'}</span>${exams}</div>
+      <div class="week">${week}</div>
+    </header>
+    ${swInfo.waiting ? `<div class="banner" style="margin-top:14px">Nouvelle version prête <button id="upd">Mettre à jour</button></div>` : ''}
 
     <div class="card hero">
       ${mascot()}
       <div class="txt">
+        <div class="eyebrow">${!S.firstDone ? 'Premier pas' : sl.action === 'resume' ? 'En cours' : `Séance du jour · ${S.settings.duration} min`}</div>
         <h3>${!S.firstDone ? 'Ta première séance : 3 minutes' : sl.action === 'resume' ? 'Tu t’es arrêté en route' : todayDone ? 'Encore un tour ?' : 'Ta séance du jour'}</h3>
         <div class="sub">${!S.firstDone ? rich('Lire $x_i$, développer Σ, calculer une moyenne.') : sl.action === 'resume' ? 'On reprend à la question près.' : 'Bases + intuition d’abord, puis Statistics.'}</div>
       </div>

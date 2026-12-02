@@ -132,7 +132,7 @@ try {
   await ev(`navigator.serviceWorker.getRegistration().then(r => r.update())`);
   ok(await waitFor(`!!document.querySelector('#upd')`, 15000), 'Bandeau « Nouvelle version prête »');
   await click('#upd'); await sleep(1500); await waitFor(`!!document.querySelector('#go')`);
-  ok(await ev(`caches.keys().then(k => k.includes('declic-maths-v-test-maj') && k.length === 1)`), 'Nouveau cache actif, ancien supprimé');
+  ok(await ev(`caches.keys().then(k => k.includes('declic-maths-v-test-maj') && k.filter(x => x.startsWith('declic-maths-')).length === 1)`), 'Nouveau cache actif, ancien supprimé');
   ok(await ev(`S.attempts.length`) === attOff, 'Progression intacte après mise à jour');
 
   // 9. Export / import
