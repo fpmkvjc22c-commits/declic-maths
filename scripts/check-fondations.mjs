@@ -1,7 +1,9 @@
 // Valide content/fondations.json sans l'interface. Usage : node scripts/check-fondations.mjs
 // - structure, identifiants, prérequis sans cycle, rôles et types d'étapes ;
 // - réponses recalculées en fractions exactes à partir de « calc » (ou du tableau pour une somme Σ), indépendamment de « answer » ;
-// - chaque manipulation est rejouée avec le moteur réel (fond.js) : but atteignable, faux au départ.
+// - chaque manipulation est rejouée avec le moteur réel (fond.js) : but atteignable, faux au départ ;
+// - un exercice réemployé de Tilt (« src ») doit avoir la même réponse que dans content/bases.json ;
+// - socle (modules A…) : chaque compétence a au moins 2 exercices non guidés (transfert, réserves) pour les révisions.
 // Chaque erreur indique module › leçon › étape.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -31,7 +33,7 @@ export function validate(D) {
   const errs = []; const err = (where, m) => errs.push(`${where.join(' › ')} — ${m}`);
   const ROLES = ['comprendre', 'predire', 'manipuler', 'relier', 'ecrire', 'pratiquer', 'transferer', 'reviser'];
   const TYPES = ['read', 'predict', 'explore', 'choice', 'number', 'rows', 'place'];
-  const KINDS = ['fracbar', 'balance', 'numline', 'table'];
+  const KINDS = ['fracbar', 'balance', 'numline', 'table', 'grid', 'fracadd', 'dline', 'bars', 'expr', 'ratio'];
   const lessons = {}; const seenMod = new Set();
   for (const mod of D.modules || []) {
     if (seenMod.has(mod.id)) err([mod.id], 'module en double'); seenMod.add(mod.id);
@@ -51,10 +53,18 @@ export function validate(D) {
   const checkModel = (where, m) => {
     if (!m) return;
     if (!KINDS.includes(m.kind)) return err(where, 'modèle inconnu ' + m.kind);
+    if (m.kind !== 'table') try { if (!/<(svg|div)/.test(E.fModel(m))) err(where, 'rendu vide'); } catch (e) { err(where, 'rendu impossible : ' + e.message); }
     if (m.kind === 'fracbar' && !(m.parts > 0 && m.colored >= 0 && m.colored <= m.parts)) err(where, 'barre : parts/colorées incohérentes');
     if (m.kind === 'balance') { const st = E.fDerive({ ...m }); if (!st.bal) err(where, 'balance de départ non équilibrée : ' + st.eq); }
     if (m.kind === 'numline') for (const p of m.points || []) { const v = E.fVal(E.fParse(p.v)); if (v < m.min || v > m.max) err(where, 'point hors droite ' + p.v); }
+    if (m.kind === 'numline' && m.at != null) { const v = E.fVal(E.fParse(String(m.at))); if (v < m.min || v > m.max) err(where, 'position de départ hors droite'); }
     if (m.kind === 'table' && !Array.isArray(m.values)) err(where, 'tableau sans valeurs');
+    if (m.kind === 'grid' && !(m.rows > 0 && m.cols > 0 && (m.dots || (m.fill != null ? m.fill >= 0 && m.fill <= m.rows * m.cols : m.sc <= m.cols && m.sr <= m.rows)))) err(where, 'quadrillage incohérent');
+    if (m.kind === 'fracadd' && !(m.an <= m.ad && m.bn <= m.bd && m.la && m.lb)) err(where, 'deux fractions : parts incohérentes');
+    if (m.kind === 'dline' && !(m.tmax > 0 && m.bmax > 0 && (m.pairs || []).every(([a, b]) => a >= 0 && a <= m.tmax && b >= 0 && b <= m.bmax))) err(where, 'double droite : point hors échelle');
+    if (m.kind === 'bars' && !(m.max > 0 && (m.items || []).every(it => it.v >= 0 && it.v <= m.max))) err(where, 'barres : valeur hors échelle');
+    if (m.kind === 'expr' && !m.lines?.length) err(where, 'calcul sans lignes');
+    if (m.kind === 'ratio' && !(m.rows?.length === 2 && m.rows[0].length === m.rows[1].length)) err(where, 'tableau de proportion incohérent');
   };
   const sumRe = /@sum\{(\w)=(-?\d+)\}\{(-?\d+)\}/;
   const checkQ = (where, q, lesson) => {
@@ -82,6 +92,11 @@ export function validate(D) {
       if (c && !E.fEqR(a, c)) err(where, `recalcul ${q.calc} = ${c.n}/${c.d} ≠ réponse ${q.answer}`);
       if (q.accept === 'integer' && a.d !== 1) err(where, 'réponse entière attendue');
       for (const k of Object.keys(q.traps || {})) { const t = E.fParse(k); if (t.err) err(where, 'piège illisible ' + k); else if (E.fEqR(t, a)) err(where, 'un piège est la bonne réponse ' + k); }
+      if (q.src) { // exercice réemployé de Tilt : même réponse que la source
+        const src = BASES.questions[q.src];
+        if (!src) err(where, 'source Tilt inconnue ' + q.src);
+        else if (Math.abs(src.answer - E.fVal(a)) > 1e-9) err(where, `réponse ${q.answer} ≠ réponse Tilt ${src.answer} (${q.src})`);
+      }
       if (q.type === 'place') {
         if (q.model?.kind !== 'numline') err(where, 'placer : il faut une droite graduée');
         else { const v = E.fVal(a) * q.model.den; if (Math.abs(v - Math.round(v)) > 1e-9 || E.fVal(a) < q.model.min || E.fVal(a) > q.model.max) err(where, 'la réponse ne tombe pas sur une graduation');
@@ -131,23 +146,34 @@ export function validate(D) {
     (L.reserve || []).forEach((q, k) => checkQ([...W, 'réserve ' + (k + 1)], q, L));
     const prompts = [L.transfer, ...(L.reserve || [])].filter(Boolean).map(q => q.prompt + JSON.stringify(q.table || q.model || ''));
     if (new Set(prompts).size !== prompts.length) err(W, 'transfert et réserves doivent être distincts');
+    if (/^A/.test(L.module)) for (const sk of L.skills || []) {
+      const n = [L.transfer, ...(L.reserve || [])].filter(q => q && q.skill === sk).length;
+      if (n < 2) err(W, `compétence ${sk} : ${n} exercice(s) de révision, il en faut 2`);
+    }
   }
   return { errs, lessons: Object.keys(lessons).length, graded: Object.values(lessons).reduce((n, L) => n + 1 + (L.reserve?.length || 0), 0) };
 }
 
+const BASES = JSON.parse(readFileSync(new URL('content/bases.json', ROOT)));
 const D = JSON.parse(readFileSync(new URL('content/fondations.json', ROOT)));
 const res = validate(D);
 // Auto-test : une réponse fausse doit être localisée précisément.
-const broken = JSON.parse(JSON.stringify(D)); const L0 = broken.modules[0].lessons[0];
+const broken = JSON.parse(JSON.stringify(D)); const M0 = broken.modules.find(m => m.lessons.some(L => L.steps.some(s => s.type === 'number')));
+const L0 = M0.lessons.find(L => L.steps.some(s => s.type === 'number'));
 const st0 = L0.steps.find(s => s.type === 'number'); st0.answer = '1234';
-const loc = `${broken.modules[0].id} › ${L0.id} › ${st0.id}`;
+const loc = `${M0.id} › ${L0.id} › ${st0.id}`;
 const selftest = validate(broken).errs.some(e => e.startsWith(loc) && e.includes('recalcul'));
 // Auto-test de saisie
 const T = (s, a, extra = {}) => E.fCheckNumber({ answer: a, ...extra }, s);
 const inputOk = T('−3', '-3').ok && T('0,25', '1/4').ok && T('0.25', '1/4').ok && T('2/4', '1/2').ok && !!T('2/4', '1/2', { accept: 'irreducible' }).input
-  && !!T('3/', '3').input && !!T('5/0', '3').input && T('4,67', '14/3').input && T('4', '14/3').ok === false && !!T('', '1').input;
+  && !!T('3/', '3').input && !!T('5/0', '3').input && T('4,67', '14/3').input && T('4', '14/3').ok === false && !!T('', '1').input
+  && T('−0,06', '-3/50').ok && T('22/30', '11/15').ok && !!T('22/24', '11/12', { accept: 'irreducible' }).input && T('-7', '-7').ok && T('7', '-7').ok === false;
+// Auto-test des retours automatiques : signe, virgule décalée, piège saisi arrondi
+const AT = (v, a, traps) => E.fAutoTrap({ type: 'number', answer: a, traps }, v) || '';
+const autoOk = AT(7, '-7').includes('signe') && AT(0.6, '0.06').includes('10 fois trop grande') && AT(4.76, '5', { '100/21': 'arrivée' }) === 'arrivée' && AT(3, '5') === '';
 for (const e of res.errs) console.log('✗', e);
 console.log(selftest ? '✓ auto-test : une réponse fausse est localisée (module › leçon › étape)' : '✗ auto-test de localisation');
-console.log(inputOk ? '✓ auto-test de saisie : −3, 0,25, 0.25, 2/4, incomplet, division par 0, approché, irréductible' : '✗ auto-test de saisie');
+console.log(inputOk ? '✓ auto-test de saisie : −3, 0,25, 0.25, 2/4, incomplet, division par 0, approché, irréductible, −0,06, 22/30 = 11/15, signe' : '✗ auto-test de saisie');
+console.log(autoOk ? '✓ auto-test des retours automatiques : signe, virgule décalée, piège saisi arrondi' : '✗ auto-test des retours automatiques');
 console.log(`\n${res.lessons} leçon(s), ${res.graded} exercices de transfert/réserve, ${res.errs.length} erreur(s).`);
-process.exit(res.errs.length || !selftest || !inputOk ? 1 : 0);
+process.exit(res.errs.length || !selftest || !inputOk || !autoOk ? 1 : 0);

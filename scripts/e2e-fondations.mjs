@@ -84,13 +84,13 @@ try {
   // 1. Appareil vierge : accès direct depuis l'accueil
   ok(await waitFor(`!!document.querySelector('#fond-start')`), 'Accueil : carte « Fondations interactives » avec bouton Commencer');
   ok(await waitFor(`document.body.innerText.includes('Prêt hors ligne')`, 15000), 'Cache hors ligne prêt (fond.js et fondations.json compris)');
-  ok(await ev(`document.querySelector('.fcard').innerText.includes('Pourquoi deux fractions')`), 'Première activité proposée : fractions égales');
+  ok(await ev(`document.querySelector('.fcard').innerText.includes('Les nombres négatifs')`), 'Première activité proposée : porte d’entrée A1 (nombres négatifs)');
   ok(await noOverflow(), 'Accueil sans débordement à 390 px');
   await shot('accueil');
 
   // 2. Pilote A2 : prédiction, manipulation au clavier, erreur → indice, saisie incomplète, reprise
-  await click('#fond-start'); let c = await cur();
-  ok(c.id === 'a2-equiv#intro', 'Activité lancée directement depuis l’accueil');
+  await click('#fond-all'); await click('[data-lesson="a2-equiv"]'); let c = await cur();
+  ok(c.id === 'a2-equiv#intro', 'Pilote A2 lancé depuis la liste des activités');
   await click('#ok');
   ok(await ev(`document.querySelector('#ok').disabled`), 'Prédiction : il faut choisir avant de continuer');
   await click('#stage .opt[data-k="0"]');
@@ -138,11 +138,11 @@ try {
   ok(await ev(`S.session.items.some(i => i.later)`), 'Réussite avec aide → variante sans aide ajoutée');
   await finishLesson();
   ok(await waitFor(`document.body.innerText.includes('Activité terminée')`), 'Fin de l’activité A2');
-  ok(await ev(`!!S.fond.done['a2-equiv'] && document.querySelector('#fnext')?.textContent.includes('Garder l’égalité')`), 'Activité marquée faite, suivante proposée');
+  ok(await ev(`!!S.fond.done['a2-equiv'] && document.querySelector('#fnext')?.textContent.includes('Additionner des fractions')`), 'Activité marquée faite, suivante dans l’ordre proposée (A2 somme)');
 
   // 3. Pilote B1 : balance, geste d'un seul côté, geste refusé, reprise au milieu de la manipulation, mouvement réduit
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  await click('#fnext'); await click('#ok'); await click('#ok');
+  await click('#fall'); await click('[data-lesson="b1-balance"]'); await click('#ok'); await click('#ok');
   await click('#stage .opt[data-k="1"]'); await click('#ok');
   c = await cur(); ok(c.id === 'b1-balance#s3', 'Balance : manipulation');
   ok(await ev(`getComputedStyle(document.querySelector('.bl-beam')).transitionDuration === '0s'`), 'Mouvement réduit respecté (pas d’animation de la balance)');

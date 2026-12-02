@@ -44,9 +44,15 @@ function fCheckNumber(q, str) {
 
 /* ---------- Petites expressions du contenu (actions, buts, textes) ---------- */
 const fFnCache = {};
+/* Nombre affiché à la française : virgule, vrai signe moins, 3 décimales au plus ; sign = true ajoute « + ». */
+function fFmt(v, sign = false) {
+  if (typeof v !== 'number') return v;
+  const r = Math.round(v * 1000) / 1000;
+  return (r < 0 ? '−' : sign && r > 0 ? '+' : '') + String(Math.abs(r)).replace('.', ',');
+}
 function fx(expr, st) {
-  const f = fFnCache[expr] ||= new Function('s', `with (s) { return (${expr}); }`);
-  return f(st);
+  const f = fFnCache[expr] ||= new Function('s', 'fmt', `with (s) { return (${expr}); }`);
+  return f(st, fFmt);
 }
 const fTpl = (tpl, st) => String(tpl || '').replace(/\[\[(.+?)\]\]/g, (_, e) => fx(e, st));
 function fSide(x, u) { const t = []; if (x) t.push(x === 1 ? 'x' : `${x}x`); if (u) t.push(String(u)); return t.join(' + ') || '0'; }
@@ -68,7 +74,10 @@ const fEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;'
 function fModel(m, opt = {}) {
   if (!m) return '';
   if (m.kind === 'table') return typeof tableHtml === 'function' ? tableHtml(m) : '';
-  const r = { fracbar: fFracbar, balance: fBalance, numline: fNumline }[m.kind];
+  const R = typeof rich === 'function' ? rich : fEsc;
+  if (m.kind === 'expr') return `<div class="fmodel fexpr" role="group" aria-label="Calcul">${(m.lines || []).map(l => `<div>${R(l)}</div>`).join('')}</div>`;
+  if (m.kind === 'ratio') return `<div class="fmodel"><table class="tbl ratio">${m.rows.map(r => `<tr><th scope="row">${fEsc(r[0])}</th>${r.slice(1).map(v => `<td>${fFmt(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  const r = { fracbar: fFracbar, balance: fBalance, numline: fNumline, grid: fGrid, fracadd: fFracadd, dline: fDline, bars: fBars }[m.kind];
   return r ? `<div class="fmodel">${r(fDerive(JSON.parse(JSON.stringify(m))), opt)}</div>` : '';
 }
 function fFracbar(m) {
@@ -85,17 +94,22 @@ function fFracbar(m) {
   return `<svg viewBox="0 0 320 ${bars.length * 64 + 4}" role="img" aria-label="${fEsc(lab)}">${out}</svg>`;
 }
 function fNumline(m, opt = {}) {
-  const min = fNum(m.min), max = fNum(m.max), den = m.den || 1; const X0 = 22, W = 276, Y = 58;
+  const min = fNum(m.min), max = fNum(m.max), den = m.den || 1; const X0 = 22, W = 276;
+  const moving = Array.isArray(m.hops); /* place réservée au-dessus pour les sauts */ const Y = moving ? 76 : 58, VH = moving ? 114 : 96;
   const x = v => X0 + (v - min) / (max - min) * W;
+  const every = max - min > 12 ? 2 : 1; // droite longue : une étiquette sur deux, pour rester lisible sur téléphone
   const ticks = []; for (let k = Math.round(min * den); k <= Math.round(max * den); k++) ticks.push(k);
-  const tk = ticks.map(k => { const v = k / den, big = k % den === 0;
-    return `<line class="nl-tick ${big ? 'big' : ''}" x1="${x(v)}" x2="${x(v)}" y1="${Y - (big ? 9 : 6)}" y2="${Y + (big ? 9 : 6)}"/>${big ? `<text class="nl-lab" x="${x(v)}" y="${Y + 26}">${v < 0 ? '−' + -v : v}</text>` : ''}${opt.place ? `<rect class="nl-hit" data-v="${k}" x="${x(v) - W / ticks.length / 2}" y="${Y - 30}" width="${W / ticks.length}" height="60"/>` : ''}`; }).join('');
+  const tk = ticks.map(k => { const v = k / den, big = k % den === 0, lab = big && (v / every) % 1 === 0;
+    return `<line class="nl-tick ${big ? 'big' : ''}" x1="${x(v)}" x2="${x(v)}" y1="${Y - (big ? 9 : 6)}" y2="${Y + (big ? 9 : 6)}"/>${lab ? `<text class="nl-lab" x="${x(v)}" y="${Y + 26}">${v < 0 ? '−' + -v : v}</text>` : ''}${opt.place ? `<rect class="nl-hit" data-v="${k}" x="${x(v) - W / ticks.length / 2}" y="${Y - 30}" width="${W / ticks.length}" height="60"/>` : ''}`; }).join('');
+  const hops = (m.hops || []).map(([a, b, l]) => { const xa = x(fNum(a)), xb = x(fNum(b)), h = 12 + Math.min(26, Math.abs(xb - xa) * .35), d = xb > xa ? -1 : 1;
+    return `<path class="nl-hop" d="M${xa} ${Y - 7} Q${(xa + xb) / 2} ${Y - 7 - 2 * h} ${xb} ${Y - 7}"/><path class="nl-hop-h" d="M${xb} ${Y - 7} l${d * 6} -6 M${xb} ${Y - 7} l${d * 1} -8"/>${l ? `<text class="nl-hop-l" x="${(xa + xb) / 2}" y="${Y - 11 - h}">${fEsc(l)}</text>` : ''}`; }).join('');
+  const at = m.at != null ? `<circle class="nl-at" cx="${x(fNum(m.at))}" cy="${Y}" r="8"/>` : '';
   const seen = {};
   const pts = (m.points || []).map(p => { const v = fNum(p.v); const n = seen[v.toFixed(6)] = (seen[v.toFixed(6)] || 0) + 1;
     return `<circle class="nl-pt" cx="${x(v)}" cy="${Y}" r="6"/><text class="nl-pl" x="${x(v)}" y="${Y - 16 - (n - 1) * 17}">${fEsc(p.label || '')}</text>`; }).join('');
   const mk = opt.marker != null ? `<g class="nl-mk"><path d="M${x(opt.marker)} ${Y - 4} l-8 -14 h16 z"/><text class="nl-pl" x="${x(opt.marker)}" y="${Y - 24}">?</text></g>` : '';
-  const lab = `Droite graduée de ${min} à ${max}${den > 1 ? `, une graduation = 1/${den}` : ''}${(m.points || []).map(p => `, point ${p.label}`).join('')}${opt.marker != null ? `, repère sur la graduation ${Math.round((opt.marker - min) * den)} après ${min}` : ''}`;
-  return `<svg viewBox="0 0 320 96" role="img" aria-label="${fEsc(lab)}"><line class="nl-axis" x1="${X0 - 8}" x2="${X0 + W + 8}" y1="${Y}" y2="${Y}"/>${tk}${pts}${mk}</svg>`;
+  const lab = `Droite graduée de ${fFmt(min)} à ${fFmt(max)}${den > 1 ? `, une graduation = 1/${den}` : ''}${(m.points || []).map(p => `, point ${p.label}`).join('')}${m.at != null ? `, position actuelle ${fFmt(fNum(m.at))}` : ''}${m.hops?.length ? `, ${m.hops.length} saut(s)` : ''}${opt.marker != null ? `, repère sur la graduation ${Math.round((opt.marker - min) * den)} après ${fFmt(min)}` : ''}`;
+  return `<svg viewBox="0 0 320 ${VH}" role="img" aria-label="${fEsc(lab)}"><line class="nl-axis" x1="${X0 - 8}" x2="${X0 + W + 8}" y1="${Y}" y2="${Y}"/>${tk}${hops}${pts}${at}${mk}</svg>`;
 }
 function fBalance(m) {
   const wl = m.lx * m.x + m.lu, wr = m.rx * m.x + m.ru;
@@ -113,6 +127,78 @@ function fBalance(m) {
     <g class="bl-beam" style="transform: rotate(${ang}deg)">
       <rect class="bl-bar" x="20" y="86" width="280" height="6" rx="3"/>${pan(84, m.lx, m.lu)}${pan(244, m.rx, m.ru)}</g>
     <text class="bl-sign" x="160" y="146">${m.bal ? '=' : '≠'}</text></svg>`;
+}
+
+/* Quadrillage : fraction d'une fraction (sc colonnes × sr bandes gardées), carré de 100 (fill, colonne par colonne),
+   ou jetons rangés en paquets (dots : rows paquets de cols jetons). */
+function fGrid(m) {
+  const R = m.rows, Cn = m.cols, sq = m.dots || m.fill != null;
+  const cw = sq ? Math.min(280 / Cn, (m.fill != null ? 220 : 200) / R, 36) : 280 / Cn, ch = sq ? cw : 150 / R;
+  const W = cw * Cn, H = ch * R, X = (320 - W) / 2, Y = 8; let out = '', on = 0;
+  for (let r = 0; r < R; r++) {
+    if (m.dots) out += `<rect class="gd-grp" x="${X + 1}" y="${Y + r * ch + 2}" width="${W - 2}" height="${ch - 4}" rx="${Math.min(10, ch / 3)}"/>`;
+    for (let c = 0; c < Cn; c++) {
+      if (m.dots) { out += `<circle class="gd-dot" cx="${X + (c + .5) * cw}" cy="${Y + (r + .5) * ch}" r="${Math.min(cw, ch) * .3}"/>`; continue; }
+      const k = m.fill != null ? (c * R + r < m.fill ? 'on' : '') : c < m.sc ? (r < m.sr ? 'on' : 'half') : '';
+      if (k === 'on') on++;
+      out += `<rect class="gd-cell ${k}" x="${X + c * cw}" y="${Y + r * ch}" width="${cw}" height="${ch}"/>`;
+    }
+  }
+  if (!m.dots) out += `<rect class="gd-frame" x="${X}" y="${Y}" width="${W}" height="${H}"/>`;
+  const lab = m.dots ? (R === 1 ? `${Cn} jetons en ligne` : `${R} paquets de ${Cn} jetons`) : `Rectangle coupé en ${Cn} colonnes et ${R} bandes, ${on} cases colorées sur ${R * Cn}`;
+  return `<svg viewBox="0 0 320 ${H + 16}" role="img" aria-label="${fEsc(lab)}">${out}</svg>`;
+}
+/* Deux fractions à additionner : an/ad et bn/bd. Quand les parts ont la même taille, une 3e barre les réunit. */
+function fFracadd(m) {
+  const W = 300, X = 10, H = 30;
+  const bar = (y, parts, cells, label) => { const w = W / parts;
+    return `${Array.from({ length: parts }, (_, k) => `<rect class="fb-cell ${cells(k)}" x="${X + k * w}" y="${y}" width="${w}" height="${H}"/>`).join('')}<rect class="fb-frame" x="${X}" y="${y}" width="${W}" height="${H}"/><text class="fb-lab" x="${X}" y="${y + H + 16}">${fEsc(label)}</text>`; };
+  const same = m.ad === m.bd;
+  let out = bar(6, m.ad, k => k < m.an ? 'on' : '', `${m.la} : ${m.an} part${m.an > 1 ? 's' : ''} de 1/${m.ad}`)
+    + bar(60, m.bd, k => k < m.bn ? 'b' : '', `${m.lb} : ${m.bn} part${m.bn > 1 ? 's' : ''} de 1/${m.bd}`);
+  out += same ? bar(114, m.ad, k => k < m.an ? 'on' : k < m.an + m.bn ? 'b' : '', `ensemble : ${m.an + m.bn} parts de 1/${m.ad}`)
+    : `<text class="fb-lab" x="${X}" y="136">Parts de tailles différentes : pas encore de total.</text>`;
+  const lab = `${m.la} découpé en ${m.ad} parts dont ${m.an} colorées ; ${m.lb} découpé en ${m.bd} parts dont ${m.bn} colorées${same ? ` ; ensemble ${m.an + m.bn} parts sur ${m.ad}` : ' ; parts de tailles différentes'}`;
+  return `<svg viewBox="0 0 320 ${same ? 166 : 146}" role="img" aria-label="${fEsc(lab)}">${out}</svg>`;
+}
+/* Double droite graduée : en haut une quantité, en bas une autre. Un trait vertical = même rapport que l'échelle. */
+function fDline(m) {
+  const X0 = 36, W = 268, Yt = 36, Yb = 98; const xt = v => X0 + v / m.tmax * W, xb = v => X0 + v / m.bmax * W;
+  const n = m.tmax <= 12 ? m.tmax : 0; let tk = '';
+  for (let k = 0; k <= n; k++) tk += `<line class="nl-tick" x1="${xt(k)}" x2="${xt(k)}" y1="${Yt - 5}" y2="${Yt + 5}"/><line class="nl-tick" x1="${xb(k * m.bmax / m.tmax)}" x2="${xb(k * m.bmax / m.tmax)}" y1="${Yb - 5}" y2="${Yb + 5}"/>`;
+  const pairs = (m.pairs || []).map(([a, b], i, all) => { const ok = Math.abs(xt(a) - xb(b)) < .5, last = i === all.length - 1;
+    return `<line class="dl-link ${ok ? '' : 'tilt'} ${last ? 'last' : ''}" x1="${xt(a)}" y1="${Yt}" x2="${xb(b)}" y2="${Yb}"/><circle class="dl-pt" cx="${xt(a)}" cy="${Yt}" r="5"/><circle class="dl-pt" cx="${xb(b)}" cy="${Yb}" r="5"/>
+      <text class="dl-lab" x="${xt(a)}" y="${Yt - 12}">${fFmt(a)}</text><text class="dl-lab" x="${xb(b)}" y="${Yb + 22}">${fFmt(b)}</text>`; }).join('');
+  const lab = `Double droite : ${m.top} en haut (0 à ${m.tmax}), ${m.bot} en bas (0 à ${fFmt(m.bmax)})${(m.pairs || []).map(([a, b]) => `, ${fFmt(a)} ${m.top} ↔ ${fFmt(b)} ${m.bot}${Math.abs(xt(a) - xb(b)) < .5 ? ' (trait vertical)' : ' (trait penché)'}`).join('')}`;
+  return `<svg viewBox="0 0 320 132" role="img" aria-label="${fEsc(lab)}"><text class="dl-unit" x="4" y="${Yt + 4}">${fEsc(m.top)}</text><text class="dl-unit" x="4" y="${Yb + 4}">${fEsc(m.bot)}</text>
+    <line class="nl-axis" x1="${X0}" x2="${X0 + W}" y1="${Yt}" y2="${Yt}"/><line class="nl-axis" x1="${X0}" x2="${X0 + W}" y1="${Yb}" y2="${Yb}"/>${tk}${pairs}</svg>`;
+}
+/* Barres horizontales (prix successifs) : part = portion « ancienne » de la barre, hi = barre de référence,
+   ref = trait pointillé, deltas = écart avec la barre précédente. */
+function fBars(m) {
+  const X0 = 70, W = 130, rowH = 34, Y0 = 12, u = m.unit ? ' ' + m.unit : ''; const items = m.items || [];
+  const x = v => v / m.max * W;
+  const out = items.map((it, i) => { const y = Y0 + i * rowH, w = x(it.v), p = it.part != null ? x(it.part) : w;
+    const d = m.deltas && i > 0 ? ` (${fFmt(it.v - items[i - 1].v, true)}${u})` : '';
+    return `<text class="br-lab" x="${X0 - 6}" y="${y + 18}">${fEsc(it.label)}</text><rect class="br ${i === m.hi ? 'hi' : ''}" x="${X0}" y="${y + 3}" width="${p}" height="${rowH - 10}" rx="4"/>${w > p ? `<rect class="br-x" x="${X0 + p}" y="${y + 3}" width="${w - p}" height="${rowH - 10}"/>` : ''}
+      <text class="br-val" x="${X0 + Math.max(w, m.ref ? x(m.ref) : 0) + 6}" y="${y + 18}">${fFmt(it.v)}${u}${d}${i === m.hi ? ' · réf.' : ''}</text>`; }).join('');
+  const H = Y0 + items.length * rowH;
+  const ref = m.ref ? `<line class="br-ref" x1="${X0 + x(m.ref)}" x2="${X0 + x(m.ref)}" y1="${Y0 - 6}" y2="${H}"/><text class="br-rl" x="${X0 + x(m.ref)}" y="${H + 14}">${fFmt(m.ref)}${u}</text>` : '';
+  const lab = items.map((it, i) => `${it.label} : ${fFmt(it.v)}${u}${m.deltas && i > 0 ? ` (${fFmt(it.v - items[i - 1].v, true)}${u})` : ''}${i === m.hi ? ', référence' : ''}`).join(' ; ');
+  return `<svg viewBox="0 0 320 ${H + (m.ref ? 22 : 6)}" role="img" aria-label="${fEsc(lab)}">${out}${ref}</svg>`;
+}
+
+/* Retours automatiques pour une réponse exacte fausse, quand aucun piège écrit ne correspond exactement :
+   piège proche (saisie arrondie), bon nombre au signe près, virgule décalée (×10, ×100, ×1000). */
+function fAutoTrap(q, val) {
+  if (val == null || q.answer == null) return null;
+  for (const [k, msg] of Object.entries(q.traps || {})) { const t = fParse(k); if (!t.err && Math.abs(val - fVal(t)) <= Math.max(1e-6, Math.abs(fVal(t)) * .005)) return msg; }
+  const a = fVal(fParse(q.answer)); if (!a) return null;
+  const close = (x, y) => Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(y));
+  if (close(val, -a)) return q.type === 'place' ? 'Bonne distance à 0, mauvais côté : le signe dit de quel côté de 0 se placer.' : 'Bonne valeur au signe près : vérifie le sens (avancer ou reculer, hausse ou baisse).';
+  for (const f of [10, 100, 1000]) if (close(val, a * f) || close(val, a / f))
+    return `Les bons chiffres, mais ta réponse est ${f} fois trop ${Math.abs(val) > Math.abs(a) ? 'grande' : 'petite'} : vérifie la virgule avec un ordre de grandeur.`;
+  return null;
 }
 
 /* ---------- Chargement du contenu ---------- */
@@ -251,8 +337,10 @@ function viewFond(app) {
   $('#fback').onclick = () => go('path');
   $$('[data-lesson]').forEach(b => b.onclick = () => startLesson(b.dataset.lesson));
 }
+let fNextId = null;
+const fondAfter = lid => { const k = F.order.indexOf(lid); return [...F.order.slice(k + 1), ...F.order.slice(0, k)].find(id => !S.fond.done[id]); };
 function fondEndExtra(lid) {
-  const L = F.lessons[lid]; const nx = F.order.find(id => !S.fond.done[id]);
+  const L = F.lessons[lid]; const nx = fNextId = fondAfter(lid);
   const parked = S.session && !S.session.mode.startsWith('lesson:');
   return `<div class="card" style="text-align:left"><h3>Objectif de l’activité</h3><p>${rich(L.goal)}</p>
     <div class="btns">${parked ? `<button class="btn yellow" id="fresume">Reprendre ma séance · ${S.session.idx + 1}/${S.session.items.length}</button>` : ''}
@@ -260,10 +348,10 @@ function fondEndExtra(lid) {
     <button class="btn ghost" id="fall">Toutes les activités</button></div></div>`;
 }
 function fondBindEnd() {
-  const nx = F && F.order.find(id => !S.fond.done[id]);
+  const nx = fNextId;
   if ($('#fnext')) $('#fnext').onclick = () => startLesson(nx);
   if ($('#fall')) $('#fall').onclick = () => go('fond');
   if ($('#fresume')) $('#fresume').onclick = () => go('player');
 }
 
-if (typeof module !== 'undefined') module.exports = { fParse, fCheckNumber, fApply, fDerive, fx, fTpl, fModel, fRat, fEqR, fVal };
+if (typeof module !== 'undefined') module.exports = { fParse, fCheckNumber, fApply, fDerive, fx, fTpl, fModel, fRat, fEqR, fVal, fFmt, fAutoTrap };

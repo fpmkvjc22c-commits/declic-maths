@@ -372,3 +372,35 @@ h1 em, h2 em, h3 em { font-style: italic; color: var(--amber); font-weight: 400;
 .bl-box text { font: italic 700 14px var(--math); fill: var(--ink); text-anchor: middle; }
 .bl-unit { fill: var(--sun2); stroke: var(--ink); stroke-width: 1.3; }
 .bl-sign { font: 700 20px var(--math); fill: var(--ink); text-anchor: middle; }
+
+/* Fondations, lot 2 : sauts sur la droite, quadrillages, deux fractions, double droite, barres, calculs */
+.nl-at { fill: var(--sun2); stroke: var(--ink); stroke-width: 2.2; }
+.nl-hop, .nl-hop-h { fill: none; stroke: var(--amber); stroke-width: 2; stroke-linecap: round; }
+.nl-hop-l { font: 700 12px var(--font); fill: var(--amber); text-anchor: middle; }
+.fb-cell.b { fill: #F4B183; }
+.gd-cell { fill: #FFFCF4; stroke: var(--ink); stroke-width: .7; }
+.gd-cell.on { fill: var(--yellow); }
+.gd-cell.half { fill: var(--yellow-soft); }
+.gd-frame { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+.gd-grp { fill: var(--yellow-soft); stroke: var(--ink); stroke-width: 1.2; }
+.gd-dot { fill: var(--honey); stroke: var(--ink); stroke-width: 1; }
+.dl-unit { font: 700 13px var(--font); fill: var(--muted); }
+.dl-lab { font: 600 12px var(--font); fill: var(--ink); text-anchor: middle; }
+.dl-pt { fill: var(--honey); stroke: var(--ink); stroke-width: 1.3; }
+.dl-link { stroke: var(--ok); stroke-width: 2.2; }
+.dl-link.tilt { stroke: var(--ko); stroke-dasharray: 5 4; }
+.dl-link.last { stroke-width: 3.2; }
+.br { fill: var(--sun2); stroke: var(--ink); stroke-width: 1.2; }
+.br.hi { fill: var(--honey); }
+.br-x { fill: var(--ko-soft); stroke: var(--ko); stroke-width: 1.2; }
+.br-lab, .br-val { font: 600 13px var(--font); fill: var(--ink); }
+.br-lab { text-anchor: end; }
+.br-ref { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 4 4; }
+.br-rl { font: 600 11px var(--font); fill: var(--muted); text-anchor: middle; }
+.fexpr { padding: 10px 14px; }
+.fexpr div { font-size: 18px; line-height: 1.6; }
+.fexpr div:last-child { font-weight: 700; }
+.tbl.ratio { margin: 0 auto; max-width: none; font-size: 17px; }
+.tbl.ratio th { padding: 10px 8px; text-align: left; white-space: nowrap; }
+.tbl.ratio td { text-align: center; padding: 10px 6px; width: auto; }
+.tbl.ratio tr td:first-child { color: var(--ink); width: auto; }

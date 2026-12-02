@@ -618,7 +618,7 @@ function playQuestion(stage, it, q) {
       return;
     }
     if (state === 'ko') {
-      const trap = trapMsg(q, res.val);
+      const trap = trapMsg(q, res.val) || (q.exact && typeof fAutoTrap === 'function' ? fAutoTrap(q, res.val) : null);
       const close = q.type === 'number' && !q.exact && res.val != null && Math.abs(res.val - q.answer) < .02 && !trap;
       fb.innerHTML = `<div class="fb ko"><h4>Pas encore</h4><div>${trap ? rich(trap) : close ? 'Presque : donne la valeur exacte (une fraction comme 5/6) ou plus de décimales.' : cur.hint ? 'Relis l’indice et corrige ta réponse.' : 'Modifie ta réponse, ou prends un indice.'}</div>
         ${cur.hint ? `<div class="fb hint" style="margin:10px 0 0"><b>Indice :</b> ${rich(q.hint)}</div>` : ''}</div>`;

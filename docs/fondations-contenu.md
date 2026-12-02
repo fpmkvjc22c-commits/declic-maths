@@ -8,11 +8,20 @@ Fichier : `content/fondations.json` (validé par `node scripts/check-fondations.
 - Étape : `id`, `role` (comprendre, predire, manipuler, relier, ecrire, pratiquer) et `type` :
   - non notées : `read` (texte + modèle), `predict` (options, `expect` ; jamais jugée), `explore` (modèle + `actions` {label, do: {champ: expression}, guard, refuse} + `goal` + `checks` + `say` avec `[[expression]]` + `reveal` + `recall` d'une prédiction) ;
   - notées : `choice`, `number` (`answer` exact en texte, `calc` recalculé indépendamment, `accept` : value | integer | irreducible | fraction), `rows` (tableau + Σ), `place` (droite graduée). Toutes ont `skill`, `hint`, `steps` (correction déroulable) et `traps` (retours ciblés par mauvaise réponse).
-- Modèles : `fracbar` (parts, colored, ref), `balance` (lx, lu, rx, ru, x caché), `numline` (min, max, den, points, marker), `table` (name, start, values).
+- Modèles : `fracbar` (parts, colored, ref), `balance` (lx, lu, rx, ru, x caché), `numline` (min, max, den, points, marker ; `at` = point mobile, `hops` = sauts `[de, à, étiquette]`), `table` (name, start, values), et depuis le lot 2 :
+  - `grid` : fraction d'une fraction (rows, cols, sc colonnes et sr bandes gardées), carré de 100 (`fill`, colonne par colonne) ou jetons en paquets (`dots`, rows paquets de cols) ;
+  - `fracadd` : deux fractions an/ad et bn/bd (la, lb = étiquettes) ; une barre « ensemble » apparaît quand ad = bd ;
+  - `dline` : double droite (top, bot, tmax, bmax, pairs) ; trait vertical = même rapport, trait penché = rapport différent ;
+  - `bars` : barres horizontales (items {label, v, part}, max, unit, ref = pointillé, hi = barre de référence, deltas = écart avec la précédente) ;
+  - `expr` (lines : calcul affiché ligne à ligne) et `ratio` (rows : tableau de proportion à 2 lignes), rendus en HTML.
+- Expressions (`do`, `goal`, `say`…) : champs du modèle + `fmt(v, signe)` pour écrire un nombre à la française (virgule, vrai −).
+- Exercice réemployé de Tilt : ajouter `"src": "<id dans content/bases.json>"` ; le validateur vérifie que la réponse est la même.
+- Retours : `traps` d'abord (valeur exacte, puis valeur saisie arrondie à 0,5 % près) ; sinon retour automatique « bon nombre au signe près » ou « virgule décalée » (`fAutoTrap`).
+- Socle (modules A…) : chaque compétence doit avoir au moins 2 exercices non guidés (transfert + réserves), contrôlé par le validateur.
 - Identifiants enregistrés : `f.<leçon>.<étape>` (étapes notées, marquées guidées), `f.<leçon>.t` (transfert), `f.<leçon>.r1…` (réserves, utilisées pour les variantes et révisions).
 
-## Ajouter une 4e leçon
+## Ajouter une leçon
 1. Ajouter ses compétences dans `skills`, puis la leçon dans le bon module (ou un nouveau module).
 2. Suivre l'ordre objectif → prédire → manipuler → écrire → pratiquer, puis `transfer` et 2 `reserve` différents.
-3. Donner un `calc` à chaque réponse numérique. Lancer `node scripts/check-fondations.mjs` : chaque erreur indique `module › leçon › étape`.
+3. Donner un `calc` à chaque réponse numérique. Lancer `node scripts/check-fondations.mjs` : chaque erreur indique `module › leçon › étape`. Puis `node scripts/e2e-lot2.mjs` (toutes les leçons du socle jouées par vrais clics, 390 et 320 px, hors ligne).
 4. Rien à changer dans le code si les modèles existants suffisent. Un nouveau modèle se code dans `fond.js` (rendu + `fDerive`).

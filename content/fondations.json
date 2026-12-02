@@ -1,18 +1,1130 @@
 {
   "version": 1,
-  "start": "a2-equiv",
+  "start": "a1-signes",
   "skills": {
     "f-frac-equiv":   { "title": "Reconnaître et fabriquer des fractions égales", "lesson": "a2-equiv", "prereq": [] },
     "f-eq-balance":   { "title": "Garder une égalité vraie (balance)", "lesson": "b1-balance", "prereq": [] },
     "f-sigma-select": { "title": "Repérer les lignes d’une somme Σ", "lesson": "b3-sigma", "prereq": [] },
     "f-idx-value":    { "title": "Distinguer indice et valeur", "lesson": "b3-sigma", "prereq": ["f-sigma-select"] },
     "f-sigma-sum":    { "title": "Calculer une somme Σ", "lesson": "b3-sigma", "prereq": ["f-idx-value"] },
-    "f-mean-count":   { "title": "Diviser par le bon nombre de termes", "lesson": "b3-sigma", "prereq": ["f-sigma-sum"] }
+    "f-mean-count":   { "title": "Diviser par le bon nombre de termes", "lesson": "b3-sigma", "prereq": ["f-sigma-sum"] },
+    "f-num-compare": {"title": "Comparer des nombres signés sur la droite", "lesson": "a1-signes", "prereq": []},
+    "f-num-move": {"title": "Ajouter et soustraire des nombres signés (sauts, écarts)", "lesson": "a1-soustraction", "prereq": ["f-num-compare"]},
+    "f-num-inverse": {"title": "Défaire une opération par l’opération inverse", "lesson": "a1-groupes", "prereq": []},
+    "f-num-priority": {"title": "Respecter les priorités et les parenthèses", "lesson": "a1-priorites", "prereq": []},
+    "f-num-estimate": {"title": "Contrôler un calcul par un ordre de grandeur", "lesson": "a1-priorites", "prereq": []},
+    "f-frac-line": {"title": "Placer une fraction sur la droite, même au-delà de 1", "lesson": "a2-droite", "prereq": []},
+    "f-frac-add": {"title": "Additionner et soustraire des fractions (parts de même taille)", "lesson": "a2-somme", "prereq": ["f-frac-equiv"]},
+    "f-frac-mul": {"title": "Multiplier des fractions : une fraction d’une fraction", "lesson": "a2-produit", "prereq": []},
+    "f-frac-div": {"title": "Diviser par une fraction : compter des portions", "lesson": "a2-division", "prereq": ["f-frac-mul"]},
+    "f-pct-convert": {"title": "Passer d’une fraction à un décimal et à un pourcentage", "lesson": "a3-ecritures", "prereq": []},
+    "f-prop-unit": {"title": "Trouver un taux unitaire (revenir à 1)", "lesson": "a3-unitaire", "prereq": []},
+    "f-prop-recognize": {"title": "Reconnaître une situation proportionnelle", "lesson": "a3-proportion", "prereq": ["f-prop-unit"]},
+    "f-pct-reference": {"title": "Choisir la valeur de référence d’un pourcentage", "lesson": "a3-reference", "prereq": ["f-pct-convert"]},
+    "f-pct-successive": {"title": "Enchaîner des évolutions en multipliant les coefficients", "lesson": "a3-successives", "prereq": ["f-pct-reference"]}
   },
   "modules": [
     {
+      "id": "A1",
+      "title": "Nombres et opérations",
+      "group": "Socle · porte d’entrée",
+      "lessons": [
+        {
+          "id": "a1-signes",
+          "title": "Les nombres négatifs sur la droite",
+          "goal": "Comparer deux nombres négatifs en regardant leur place sur la droite graduée, puis placer un décimal négatif.",
+          "minutes": 5,
+          "prereq": [],
+          "skills": [
+            "f-num-compare"
+          ],
+          "card": {
+            "intuition": "Sur la droite, plus on va à droite, plus le nombre est grand. −2 est à droite de −5, donc −2 est plus grand, même si 5 « paraît » plus grand que 2.",
+            "body": "Pour comparer, on regarde la position, pas le chiffre seul. Entre deux négatifs, le plus grand est le plus proche de 0 : $-2 > -5$ et $-0,5 > -1,2$. Tout nombre négatif est plus petit que tout nombre positif."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "model": {
+                "kind": "numline",
+                "min": -6,
+                "max": 6,
+                "den": 1,
+                "points": [
+                  {
+                    "v": "-5",
+                    "label": "matin"
+                  }
+                ]
+              },
+              "prompt": "Le matin il fait −5 °C, à midi −2 °C. À midi, fait-il plus chaud ou plus froid que le matin ?",
+              "options": [
+                "Plus froid : 2 est plus petit que 5",
+                "Plus chaud",
+                "Pareil : ce sont deux températures négatives"
+              ],
+              "expect": 1,
+              "after": "Vérifie avec ce thermomètre couché, à l’étape suivante."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Le point jaune part de −5 (le matin). Fais-le aller jusqu’à −2 et regarde dans quel sens il se déplace.",
+              "model": {
+                "kind": "numline",
+                "min": -6,
+                "max": 6,
+                "den": 1,
+                "at": -5,
+                "points": [
+                  {
+                    "v": "-5",
+                    "label": "matin"
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "label": "Monter d’un degré (+1)",
+                  "do": {
+                    "at": "at+1"
+                  },
+                  "guard": "at<6",
+                  "refuse": "On sort du thermomètre."
+                },
+                {
+                  "label": "Descendre d’un degré (−1)",
+                  "do": {
+                    "at": "at-1"
+                  },
+                  "guard": "at>-6",
+                  "refuse": "On sort du thermomètre."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "at<-5",
+                  "msg": "Tu descends : il fait de plus en plus froid, le point part vers la gauche. Pour atteindre −2, il faut monter."
+                }
+              ],
+              "say": "Il fait [[fmt(at)]] °C[[at>-5 ? ' : plus à droite que −5, donc plus chaud.' : at<-5 ? ' : plus à gauche que −5, donc plus froid.' : ', comme le matin.']]",
+              "goal": "at==-2",
+              "recall": "s1",
+              "hint": "Appuie sur « Monter d’un degré » jusqu’à lire −2.",
+              "reveal": "Pour aller de −5 à −2, tu as avancé de 3 graduations vers la droite : il fait 3 degrés de plus. Donc $-2 > -5$. Sur la droite, le plus grand est toujours le plus à droite."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "relier",
+              "title": "Lire la position, pas le chiffre",
+              "model": {
+                "kind": "numline",
+                "min": -3,
+                "max": 3,
+                "den": 2,
+                "points": [
+                  {
+                    "v": "-5/2",
+                    "label": "−2,5"
+                  },
+                  {
+                    "v": "-1/2",
+                    "label": "−0,5"
+                  },
+                  {
+                    "v": "1",
+                    "label": "1"
+                  }
+                ]
+              },
+              "body": "Le signe − dit « de l’autre côté de 0 », le nombre qui suit dit « à quelle distance ». Entre deux négatifs, le plus grand est le plus proche de 0 : $-0,5 > -2,5$. On écrit $a < b$ quand $a$ est à gauche de $b$ : la pointe du signe vise le plus petit."
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "ecrire",
+              "skill": "f-num-compare",
+              "prompt": "Quelle inégalité est vraie ?",
+              "options": [
+                "$-7 > -3$",
+                "$-3 > -7$",
+                "$-3 < -7$"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "−7 est plus loin à gauche de 0 que −3 : il fait plus froid à −7 °C qu’à −3 °C. C’est −7 le plus petit.",
+                "2": "La pointe du signe < vise le plus petit. −3 est à droite de −7 : c’est le plus grand."
+              },
+              "hint": "Imagine deux températures, −7 °C et −3 °C. Laquelle est la plus chaude ?",
+              "steps": [
+                "−3 est plus proche de 0 que −7.",
+                "Sur la droite, −3 est à droite de −7.",
+                "Donc $-3 > -7$."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "place",
+              "role": "pratiquer",
+              "skill": "f-num-compare",
+              "model": {
+                "kind": "numline",
+                "min": -3,
+                "max": 3,
+                "den": 2,
+                "marker": 0
+              },
+              "prompt": "Ici une graduation vaut 0,5. Place $-1,5$ (flèches ou appui sur une graduation).",
+              "answer": "-3/2",
+              "calc": "-1.5",
+              "answerLabel": "−1,5 : 3 graduations à gauche de 0",
+              "traps": {
+                "3/2": "Tu es à +1,5. Le signe − envoie à gauche de 0.",
+                "-1/2": "Tu es à −0,5. Une graduation vaut 0,5 : −1,5, c’est 3 graduations à gauche de 0.",
+                "-1": "Tu es à −1. Il reste encore une demi-unité : une graduation de plus vers la gauche."
+              },
+              "hint": "Combien de fois 0,5 dans 1,5 ? Pars vers la gauche de 0.",
+              "steps": [
+                "$1,5 = 3 × 0,5$ : 3 graduations.",
+                "Le signe − : on part vers la gauche.",
+                "Le point est 3 graduations à gauche de 0, entre −2 et −1."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "place",
+            "skill": "f-num-compare",
+            "model": {
+              "kind": "numline",
+              "min": -1,
+              "max": 1,
+              "den": 10,
+              "marker": 0
+            },
+            "prompt": "Autre échelle, en dixièmes : place $-0,4$.",
+            "answer": "-2/5",
+            "calc": "-0.4",
+            "answerLabel": "−0,4 : 4 dixièmes à gauche de 0",
+            "traps": {
+              "2/5": "Tu es à +0,4. Le signe − envoie à gauche de 0.",
+              "-3/5": "Tu es à −0,6. Compte 4 graduations depuis 0, pas depuis −1."
+            },
+            "hint": "Une graduation vaut 0,1. −0,4, c’est 4 graduations à gauche de 0.",
+            "steps": [
+              "$0,4 = 4 × 0,1$ : 4 graduations.",
+              "Signe − : vers la gauche.",
+              "Le point est à 4 graduations à gauche de 0."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "choice",
+              "skill": "f-num-compare",
+              "prompt": "Quel est le plus petit de ces nombres ?",
+              "options": [
+                "$-0,8$",
+                "$-0,25$",
+                "$0$",
+                "$-1,2$"
+              ],
+              "answer": 3,
+              "traps": {
+                "0": "−0,8 est à droite de −1,2 sur la droite : il est plus grand.",
+                "1": "−0,25 est tout près de 0 : c’est le plus grand des négatifs proposés.",
+                "2": "0 est plus grand que tout nombre négatif."
+              },
+              "hint": "Le plus petit est le plus à gauche : le plus loin de 0 du côté négatif.",
+              "steps": [
+                "Du plus à gauche au plus à droite : −1,2 ; −0,8 ; −0,25 ; 0.",
+                "Le plus petit est $-1,2$."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-num-compare",
+              "prompt": "Deux soldes de compte : −35 € et −120 €. Lequel est le plus grand nombre ?",
+              "options": [
+                "−120 €, car 120 est plus grand que 35",
+                "−35 €",
+                "Aucun : on ne compare pas deux négatifs"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "120 > 35, mais avec le signe −, −120 est plus loin à gauche : il manque plus d’argent. Donc −35 > −120.",
+                "2": "On compare toujours : le plus grand est le plus à droite sur la droite."
+              },
+              "hint": "Lequel des deux comptes est le moins à découvert ?",
+              "steps": [
+                "−35 est plus proche de 0 que −120.",
+                "Donc $-35 > -120$ : c’est le plus grand."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a1-soustraction",
+          "title": "Soustraire : reculer ou mesurer un écart",
+          "goal": "Calculer $3 - 7$ en reculant sur la droite, puis voir $5 - (-2)$ comme l’écart entre −2 et 5.",
+          "minutes": 6,
+          "prereq": [
+            "a1-signes"
+          ],
+          "skills": [
+            "f-num-move"
+          ],
+          "card": {
+            "intuition": "Ajouter, c’est avancer ; soustraire, c’est reculer. Et $a - b$ mesure aussi le chemin pour aller de $b$ à $a$.",
+            "body": "$3 - 7$ : on part de 3 et on recule de 7, on arrive à $-4$. $5 - (-2)$ : de −2 à 5, on avance de 7, donc $5 - (-2) = 7$. Soustraire un nombre négatif revient à ajouter son opposé : retirer une dette, c’est gagner."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Il fait 3 °C. La température baisse de 7 degrés. Quelle température après ?",
+              "options": [
+                "4 °C",
+                "−4 °C",
+                "−10 °C"
+              ],
+              "expect": 1,
+              "after": "Vérifie en reculant sur la droite."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Pars de 3 et recule de 7 au total. Chaque saut s’affiche au-dessus de la droite.",
+              "model": {
+                "kind": "numline",
+                "min": -8,
+                "max": 8,
+                "den": 1,
+                "at": 3,
+                "hops": []
+              },
+              "actions": [
+                {
+                  "label": "Reculer de 1",
+                  "do": {
+                    "at": "at-1",
+                    "hops": "hops.concat([[at, at-1, '−1']])"
+                  },
+                  "guard": "at>-8",
+                  "refuse": "On sort de la droite."
+                },
+                {
+                  "label": "Reculer de 5",
+                  "do": {
+                    "at": "at-5",
+                    "hops": "hops.concat([[at, at-5, '−5']])"
+                  },
+                  "guard": "at>=-3",
+                  "refuse": "Un saut de 5 sortirait de la droite."
+                },
+                {
+                  "label": "Avancer de 1",
+                  "do": {
+                    "at": "at+1",
+                    "hops": "hops.concat([[at, at+1, '+1']])"
+                  },
+                  "guard": "at<8",
+                  "refuse": "On sort de la droite."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "at<-4",
+                  "msg": "Tu as reculé de plus de 7 : avance d’un cran."
+                }
+              ],
+              "say": "Tu es à [[fmt(at)]] : déplacement total depuis 3 = [[fmt(at-3, true)]].",
+              "goal": "at==-4",
+              "recall": "s1",
+              "hint": "Recule de 5, puis de 1, puis encore de 1 : 5 + 1 + 1 = 7.",
+              "reveal": "$3 - 7 = -4$ : on recule de 3 pour atteindre 0, puis encore de 4. Passer sous zéro n’a rien de spécial : on continue de compter."
+            },
+            {
+              "id": "s3",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Le matin −2 °C, l’après-midi 5 °C. De combien de degrés la température a-t-elle monté ?",
+              "options": [
+                "3 degrés (5 − 2)",
+                "7 degrés",
+                "−7 degrés"
+              ],
+              "expect": 1,
+              "after": "Mesure l’écart sur la droite."
+            },
+            {
+              "id": "s4",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Mesure l’écart : pars de −2 et avance jusqu’à 5.",
+              "model": {
+                "kind": "numline",
+                "min": -8,
+                "max": 8,
+                "den": 1,
+                "at": -2,
+                "hops": []
+              },
+              "actions": [
+                {
+                  "label": "Avancer de 1",
+                  "do": {
+                    "at": "at+1",
+                    "hops": "hops.concat([[at, at+1, '+1']])"
+                  },
+                  "guard": "at<8",
+                  "refuse": "On sort de la droite."
+                },
+                {
+                  "label": "Avancer de 5",
+                  "do": {
+                    "at": "at+5",
+                    "hops": "hops.concat([[at, at+5, '+5']])"
+                  },
+                  "guard": "at<=3",
+                  "refuse": "Un saut de 5 sortirait de la droite."
+                },
+                {
+                  "label": "Reculer de 1",
+                  "do": {
+                    "at": "at-1",
+                    "hops": "hops.concat([[at, at-1, '−1']])"
+                  },
+                  "guard": "at>-8",
+                  "refuse": "On sort de la droite."
+                }
+              ],
+              "say": "Tu es à [[fmt(at)]] : [[at>=-2 ? 'tu as avancé de ' + (at+2) : 'tu as reculé de ' + (-2-at)]] depuis −2.",
+              "goal": "at==5",
+              "recall": "s3",
+              "hint": "Avance de 1 deux fois pour atteindre 0, puis de 5.",
+              "reveal": "De −2 à 5 : 2 pas pour atteindre 0, puis 5, soit 7 en tout. C’est $5 - (-2) = 7$ : une soustraction mesure l’écart du second nombre au premier. Retirer −2, c’est ajouter 2."
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-num-move",
+              "prompt": "Calcule $-3 - 4$. (Touche ± pour le signe.)",
+              "answer": "-7",
+              "calc": "-3-4",
+              "traps": {
+                "1": "Tu as fait $-3 + 4$. Soustraire 4, c’est reculer de 4 : de −3, on va vers la gauche.",
+                "-1": "C’est $3 - 4$. Ici on part de −3, à gauche de 0, puis on recule de 4.",
+                "7": "Bonne distance, mauvais côté : on part de −3 et on recule, on reste à gauche de 0."
+              },
+              "hint": "Pars de −3 sur la droite et recule de 4.",
+              "steps": [
+                "On part de −3.",
+                "Reculer de 4 : −4, −5, −6, −7.",
+                "$-3 - 4 = -7$."
+              ]
+            },
+            {
+              "id": "s6",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-num-move",
+              "prompt": "Calcule $2 - (-6)$.",
+              "answer": "8",
+              "calc": "2-(-6)",
+              "traps": {
+                "-4": "Tu as calculé $2 - 6$. Ici on retire −6 : c’est l’écart entre −6 et 2, ou bien ajouter 6.",
+                "-8": "Le sens s’est inversé : de −6 à 2, on avance vers la droite."
+              },
+              "hint": "Écart : combien de pas pour aller de −6 à 2 ?",
+              "steps": [
+                "De −6 à 0 : 6 pas.",
+                "De 0 à 2 : 2 pas.",
+                "$2 - (-6) = 8$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-num-move",
+            "prompt": "À 7 h il fait −6 °C, à 14 h il fait 3 °C. De combien de degrés la température a-t-elle monté ?",
+            "answer": "9",
+            "calc": "3-(-6)",
+            "traps": {
+              "-3": "$3 + (-6) = -3$ : c’est une somme. On cherche l’écart entre −6 et 3, c’est-à-dire $3 - (-6)$.",
+              "3": "De −6 à 0, il y a déjà 6 degrés, puis encore 3 jusqu’à 3 °C.",
+              "-9": "Bonne distance, mais la température a monté : l’écart est positif."
+            },
+            "hint": "Écart = arrivée − départ $= 3 - (-6)$. Compte les pas de −6 à 3.",
+            "steps": [
+              "De −6 à 0 : 6 degrés.",
+              "De 0 à 3 : 3 degrés.",
+              "$3 - (-6) = 9$ : la température a monté de 9 degrés."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-num-move",
+              "prompt": "Calcule $-2,5 - 1,5$.",
+              "answer": "-4",
+              "calc": "-2.5-1.5",
+              "traps": {
+                "-1": "C’est $-2,5 + 1,5$. Soustraire 1,5 fait reculer.",
+                "1": "Tu es parti de +2,5. Ici on part de −2,5, à gauche de 0.",
+                "4": "Bonne distance, mauvais côté : on part de −2,5 et on recule encore."
+              },
+              "hint": "Pars de −2,5 et recule de 1,5.",
+              "steps": [
+                "On part de −2,5.",
+                "Reculer de 1,5 : −2,5 − 1,5.",
+                "$= -4$."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-num-move",
+              "prompt": "Calcule $-4 - (-9)$.",
+              "answer": "5",
+              "calc": "-4-(-9)",
+              "traps": {
+                "-13": "Tu as reculé de 9. Retirer −9, c’est ajouter 9 : on avance.",
+                "-5": "Bonne distance, mauvais signe : de −9 à −4, on avance vers la droite."
+              },
+              "hint": "Écart de −9 à −4 : combien de pas, et dans quel sens ?",
+              "steps": [
+                "$-4 - (-9) = -4 + 9$.",
+                "De −4, avancer de 9 : on arrive à 5."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a1-groupes",
+          "title": "Multiplier, diviser : faire des paquets",
+          "goal": "Ranger 24 jetons en paquets pour voir qu’une multiplication et une division lisent la même image dans deux sens, puis défaire une suite d’opérations.",
+          "minutes": 5,
+          "prereq": [],
+          "skills": [
+            "f-num-inverse"
+          ],
+          "card": {
+            "intuition": "4 paquets de 6 font 24 : $4 × 6 = 24$. Lue à l’envers, la même image dit $24 ÷ 6 = 4$. Chaque opération a son inverse, qui la défait.",
+            "body": "× et ÷ se défont l’une l’autre, comme + et −. Pour retrouver un nombre caché, on défait les opérations dans l’ordre inverse : « × 3 puis + 4 » se défait par « − 4 puis ÷ 3 ». On vérifie en refaisant le chemin aller."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Je pense à un nombre. Je le multiplie par 6 et j’obtiens 24. Comment retrouver mon nombre ?",
+              "options": [
+                "$24 - 6$",
+                "$24 ÷ 6$",
+                "$24 × 6$"
+              ],
+              "expect": 1,
+              "after": "Range les jetons pour le voir."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Range les 24 jetons en paquets de 6. Essaie aussi d’autres tailles de paquets.",
+              "model": {
+                "kind": "grid",
+                "dots": true,
+                "rows": 1,
+                "cols": 24,
+                "total": 24
+              },
+              "actions": [
+                {
+                  "label": "Paquets de 4",
+                  "do": {
+                    "cols": 4,
+                    "rows": "total/4"
+                  }
+                },
+                {
+                  "label": "Paquets de 5",
+                  "do": {
+                    "cols": 5,
+                    "rows": "total/5"
+                  },
+                  "guard": "total%5==0",
+                  "refuse": "24 jetons ne se rangent pas en paquets de 5 : 4 paquets font 20, il resterait 4 jetons."
+                },
+                {
+                  "label": "Paquets de 6",
+                  "do": {
+                    "cols": 6,
+                    "rows": "total/6"
+                  }
+                },
+                {
+                  "label": "Paquets de 8",
+                  "do": {
+                    "cols": 8,
+                    "rows": "total/8"
+                  }
+                }
+              ],
+              "say": "[[rows==1 ? 'Les 24 jetons sont en vrac, sur une ligne.' : rows + ' paquets de ' + cols + ' : ' + rows + ' × ' + cols + ' = 24, donc 24 ÷ ' + cols + ' = ' + rows + '.']]",
+              "goal": "cols==6",
+              "recall": "s1",
+              "hint": "Appuie sur « Paquets de 6 », puis compte les paquets.",
+              "reveal": "4 paquets de 6 : $4 × 6 = 24$ et $24 ÷ 6 = 4$. La division défait la multiplication : le nombre caché était 4."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "comprendre",
+              "title": "Défaire dans l’ordre inverse",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$? × 3 + 4 = 25$",
+                  "défaire + 4 : $25 - 4 = 21$",
+                  "défaire × 3 : $21 ÷ 3 = 7$",
+                  "vérifier : $7 × 3 + 4 = 25$ ✓"
+                ]
+              },
+              "body": "Comme pour s’habiller puis se déshabiller : la dernière opération faite est la première défaite. C’est la méthode de la balance : le même geste des deux côtés."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-num-inverse",
+              "prompt": "$? × 7 = 56$. Quel est le nombre caché ?",
+              "answer": "8",
+              "calc": "56/7",
+              "traps": {
+                "49": "$56 - 7$ défait une addition. Ici le nombre a été multiplié par 7 : on divise.",
+                "392": "Tu as multiplié encore par 7. Pour défaire × 7, on divise par 7."
+              },
+              "hint": "Combien de paquets de 7 dans 56 ?",
+              "steps": [
+                "Pour défaire × 7, on divise par 7.",
+                "$56 ÷ 7 = 8$.",
+                "Vérification : $8 × 7 = 56$ ✓"
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-num-inverse",
+              "prompt": "Je multiplie un nombre par 4, puis j’ajoute 5 : j’obtiens 33. Quel était le nombre ?",
+              "answer": "7",
+              "calc": "(33-5)/4",
+              "traps": {
+                "13/4": "Tu as divisé avant de retirer 5. On défait d’abord la dernière opération faite : + 5.",
+                "19/2": "Pour défaire « + 5 », on retire 5 : $33 - 5 = 28$.",
+                "28": "28, c’est quatre fois le nombre. Il reste à défaire × 4."
+              },
+              "hint": "Dernière opération faite : + 5. Défais-la d’abord, puis défais × 4.",
+              "steps": [
+                "Défaire + 5 : $33 - 5 = 28$.",
+                "Défaire × 4 : $28 ÷ 4 = 7$.",
+                "Vérification : $7 × 4 + 5 = 33$ ✓"
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-num-inverse",
+            "prompt": "Je retire 15 à un nombre, puis je divise le résultat par 3 : j’obtiens 4. Quel était le nombre ?",
+            "answer": "27",
+            "calc": "4*3+15",
+            "traps": {
+              "-3": "Pour défaire « retirer 15 », on ajoute 15.",
+              "19/3": "Tu as défait les opérations dans l’ordre de l’énoncé. On défait d’abord la dernière : ÷ 3.",
+              "12": "12, c’est le nombre moins 15. Il reste à défaire « retirer 15 »."
+            },
+            "hint": "Défais d’abord ÷ 3, puis « retirer 15 ».",
+            "steps": [
+              "Défaire ÷ 3 : $4 × 3 = 12$.",
+              "Défaire « retirer 15 » : $12 + 15 = 27$.",
+              "Vérification : $(27 - 15) ÷ 3 = 4$ ✓"
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-num-inverse",
+              "prompt": "$? ÷ 5 = 7$. Quel est le nombre caché ?",
+              "answer": "35",
+              "calc": "7*5",
+              "traps": {
+                "7/5": "Tu as divisé encore. Pour défaire ÷ 5, on multiplie par 5.",
+                "2": "$7 - 5$ défait une addition, pas une division.",
+                "12": "$7 + 5$ défait une soustraction. Ici, il faut défaire ÷ 5."
+              },
+              "hint": "Pour défaire ÷ 5, on multiplie par 5.",
+              "steps": [
+                "$7 × 5 = 35$.",
+                "Vérification : $35 ÷ 5 = 7$ ✓"
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-num-inverse",
+              "prompt": "Un nombre multiplié par 8 donne 6. Quel est ce nombre ? (une fraction est acceptée)",
+              "answer": "3/4",
+              "calc": "6/8",
+              "traps": {
+                "4/3": "Tu as calculé $8 ÷ 6$. Le nombre caché est $6 ÷ 8$ : l’ordre d’une division compte.",
+                "48": "Tu as multiplié encore par 8. Pour défaire × 8, on divise par 8.",
+                "-2": "$6 - 8$ défait une addition, pas une multiplication."
+              },
+              "hint": "Défais × 8 : divise 6 par 8.",
+              "steps": [
+                "$6 ÷ 8 = @frac{6}{8} = @frac{3}{4}$, soit 0,75.",
+                "Vérification : $0,75 × 8 = 6$ ✓"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a1-priorites",
+          "title": "Parenthèses et ordre de grandeur",
+          "goal": "Savoir quel calcul faire d’abord dans $3 + 4 × 5$, puis repérer un résultat absurde en l’estimant de tête.",
+          "minutes": 6,
+          "prereq": [],
+          "skills": [
+            "f-num-priority",
+            "f-num-estimate"
+          ],
+          "card": {
+            "intuition": "« 3 € de frais et 4 articles à 5 € » : on calcule d’abord les 4 articles. La multiplication passe avant l’addition, sauf si des parenthèses disent autre chose.",
+            "body": "Ordre : les parenthèses, puis × et ÷, puis + et −, de gauche à droite à priorité égale. $3 + 4 × 5 = 23$ mais $(3 + 4) × 5 = 35$. Pour contrôler un résultat, arrondis : $49 × 21 ≈ 50 × 20 = 1000$."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Panier : 3 € de frais de port et 4 articles à 5 €. On écrit $3 + 4 × 5$. Combien paie-t-on ?",
+              "options": [
+                "35 €",
+                "23 €",
+                "27 €"
+              ],
+              "expect": 1,
+              "after": "Essaie les deux ordres de calcul à l’étape suivante."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Choisis quel calcul faire en premier et regarde ce que chaque ordre raconte.",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$3 + 4 × 5$"
+                ],
+                "res": 0
+              },
+              "actions": [
+                {
+                  "label": "Faire d’abord 3 + 4",
+                  "do": {
+                    "lines": "['$3 + 4 × 5$', '$= 7 × 5$', '$= 35$ : comme si on achetait 7 articles']",
+                    "res": 35
+                  }
+                },
+                {
+                  "label": "Faire d’abord 4 × 5",
+                  "do": {
+                    "lines": "['$3 + 4 × 5$', '$= 3 + 20$', '$= 23$ : 3 € de frais et 4 articles à 5 €']",
+                    "res": 23
+                  }
+                }
+              ],
+              "checks": [
+                {
+                  "if": "res==35",
+                  "msg": "35 € serait le prix de 7 articles. Pour additionner d’abord, il faudrait des parenthèses : $(3 + 4) × 5$."
+                }
+              ],
+              "say": "[[res==0 ? 'Aucun calcul pour l’instant.' : res==23 ? 'Multiplication d’abord : le calcul raconte bien le panier.' : 'Addition d’abord : le calcul ne raconte plus le panier.']]",
+              "goal": "res==23",
+              "recall": "s1",
+              "hint": "Combien coûtent les 4 articles ? Ajoute ensuite les frais.",
+              "reveal": "Sans parenthèses, la multiplication se fait d’abord : $3 + 4 × 5 = 3 + 20 = 23$. Les parenthèses servent justement à changer cet ordre : $(3 + 4) × 5 = 35$."
+            },
+            {
+              "id": "s3",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-num-priority",
+              "prompt": "Calcule $20 - 2 × (3 + 4)$.",
+              "answer": "6",
+              "calc": "20-2*(3+4)",
+              "traps": {
+                "126": "Tu as fait $20 - 2$ d’abord. La multiplication passe avant la soustraction : $2 × 7$ d’abord.",
+                "18": "Les parenthèses n’ont pas été calculées en premier : $3 + 4 = 7$ d’abord."
+              },
+              "hint": "Parenthèses d’abord, puis la multiplication, puis la soustraction.",
+              "steps": [
+                "$3 + 4 = 7$.",
+                "$2 × 7 = 14$.",
+                "$20 - 14 = 6$."
+              ]
+            },
+            {
+              "id": "s4",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Sans poser le calcul : $49 × 21$ vaut à peu près…",
+              "options": [
+                "100",
+                "1 000",
+                "10 000"
+              ],
+              "expect": 1,
+              "after": "Vérifie en arrondissant à l’étape suivante."
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-num-estimate",
+              "prompt": "Arrondis : $49 ≈ 50$ et $21 ≈ 20$. Combien vaut $50 × 20$ ?",
+              "answer": "1000",
+              "calc": "50*20",
+              "traps": {
+                "100": "$5 × 2 = 10$, puis on remet les deux zéros : $50 × 20 = 1000$.",
+                "70": "C’est $50 + 20$ : ici on multiplie."
+              },
+              "hint": "$5 × 2 = 10$, puis ajoute les deux zéros.",
+              "steps": [
+                "$5 × 2 = 10$.",
+                "On ajoute les deux zéros de 50 et 20 : 1 000.",
+                "Le vrai résultat, $49 × 21 = 1029$, est bien proche de 1 000."
+              ]
+            },
+            {
+              "id": "s6",
+              "type": "choice",
+              "role": "ecrire",
+              "skill": "f-num-estimate",
+              "prompt": "La calculatrice affiche $3,9 × 52 = 2028$. Ce résultat est-il plausible ?",
+              "options": [
+                "Oui : la calculatrice ne se trompe pas",
+                "Non : environ $4 × 50 = 200$, une virgule a été oubliée",
+                "Non : environ $4 × 50 = 20$"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "La machine calcule ce qu’on tape : ici « 39 » au lieu de « 3,9 ». L’estimation de tête, $4 × 50 = 200$, détecte l’erreur.",
+                "2": "$4 × 50 = 200$, pas 20 : 4 fois 5 dizaines font 20 dizaines."
+              },
+              "hint": "Arrondis 3,9 à 4 et 52 à 50.",
+              "steps": [
+                "$3,9 ≈ 4$ et $52 ≈ 50$.",
+                "$4 × 50 = 200$.",
+                "2 028 est dix fois trop grand : 3,9 a été tapé 39. Le bon résultat est 202,8."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "choice",
+            "skill": "f-num-estimate",
+            "prompt": "$0,48 × 2010$ vaut environ :",
+            "options": [
+              "10",
+              "100",
+              "1 000",
+              "10 000"
+            ],
+            "answer": 2,
+            "traps": {
+              "0": "0,48 est presque une moitié : la moitié de 2 000, c’est 1 000.",
+              "1": "0,48 est presque une moitié, pas un vingtième : la moitié de 2 000, c’est 1 000.",
+              "3": "Multiplier par 0,48 rend plus petit, pas plus grand : c’est environ la moitié."
+            },
+            "hint": "0,48 ≈ 0,5, c’est-à-dire la moitié.",
+            "steps": [
+              "$0,48 ≈ 0,5$ et $2010 ≈ 2000$.",
+              "La moitié de 2 000 : 1 000.",
+              "Le vrai résultat, 964,8, est bien de l’ordre de 1 000."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-num-priority",
+              "prompt": "Calcule $(8 - 3) × 2 + 4$.",
+              "answer": "14",
+              "calc": "(8-3)*2+4",
+              "traps": {
+                "30": "Tu as calculé $(8 - 3) × (2 + 4)$. Sans parenthèses autour de $2 + 4$, la multiplication passe d’abord.",
+                "6": "Les parenthèses d’abord : $8 - 3 = 5$."
+              },
+              "hint": "Parenthèses, puis ×, puis +.",
+              "steps": [
+                "$8 - 3 = 5$.",
+                "$5 × 2 = 10$.",
+                "$10 + 4 = 14$."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-num-priority",
+              "prompt": "Calcule $18 ÷ 3 × 2$.",
+              "answer": "12",
+              "calc": "18/3*2",
+              "traps": {
+                "3": "× et ÷ ont la même priorité : on calcule de gauche à droite. D’abord $18 ÷ 3 = 6$, puis $6 × 2$."
+              },
+              "hint": "À priorité égale, de gauche à droite.",
+              "steps": [
+                "$18 ÷ 3 = 6$.",
+                "$6 × 2 = 12$."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-num-estimate",
+              "prompt": "Une facture : $19,8 × 31$. Quel ordre de grandeur ?",
+              "options": [
+                "60",
+                "600",
+                "6 000"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "$20 × 30$ : $2 × 3 = 6$, puis on remet les deux zéros, donc 600.",
+                "2": "$20 × 30$ n’a que deux zéros en tout : 600."
+              },
+              "hint": "Arrondis à $20 × 30$.",
+              "steps": [
+                "$19,8 ≈ 20$ et $31 ≈ 30$.",
+                "$20 × 30 = 600$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "A2", "title": "Fractions et décimaux", "group": "Socle",
       "lessons": [
+        {
+          "id": "a2-droite",
+          "title": "Une fraction est un point, même au-delà de 1",
+          "goal": "Compter des quarts sur la droite jusqu’à $@frac{5}{4}$, voir que $@frac{5}{4} = 1 + @frac{1}{4}$, puis placer une fraction plus grande que 1.",
+          "minutes": 5,
+          "prereq": [],
+          "skills": [
+            "f-frac-line"
+          ],
+          "card": {
+            "intuition": "Le dénominateur dit la taille d’un pas (un quart), le numérateur dit combien de pas on fait. Rien n’empêche de faire 5 pas d’un quart : on dépasse 1.",
+            "body": "$@frac{5}{4}$, c’est 5 pas de $@frac{1}{4}$ : 4 quarts (une unité) plus 1 quart, donc $1 + @frac{1}{4} = 1,25$. Une fraction est plus grande que 1 quand son numérateur dépasse son dénominateur."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "$@frac{5}{4}$ est-il plus petit que 1, égal à 1, ou plus grand ?",
+              "options": [
+                "Plus petit : une fraction est toujours une partie",
+                "Égal à 1",
+                "Plus grand que 1"
+              ],
+              "expect": 2,
+              "after": "Vérifie en comptant des quarts sur la droite."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Avance par pas d’un quart jusqu’à $@frac{5}{4}$.",
+              "model": {
+                "kind": "numline",
+                "min": 0,
+                "max": 2,
+                "den": 4,
+                "at": 0,
+                "n": 0,
+                "hops": []
+              },
+              "actions": [
+                {
+                  "label": "Avancer d’un quart",
+                  "do": {
+                    "n": "n+1",
+                    "at": "(n+1)/4",
+                    "hops": "hops.concat([[n/4, (n+1)/4, '']])"
+                  },
+                  "guard": "n<8",
+                  "refuse": "On est au bout de la droite."
+                },
+                {
+                  "label": "Reculer d’un quart",
+                  "do": {
+                    "n": "n-1",
+                    "at": "(n-1)/4",
+                    "hops": "hops.slice(0, -1)"
+                  },
+                  "guard": "n>0",
+                  "refuse": "On est déjà à 0."
+                }
+              ],
+              "say": "[[n]] pas d’un quart : $@frac{[[n]]}{4}[[n==4 ? ' = 1' : n==8 ? ' = 2' : n>4 ? ' = 1 + @frac{' + (n-4) + '}{4}' : '']]$",
+              "goal": "n==5",
+              "recall": "s1",
+              "hint": "Appuie 5 fois sur « Avancer d’un quart ». Que se passe-t-il au 4e pas ?",
+              "reveal": "Au 4e pas, tu es sur 1 : $@frac{4}{4} = 1$. Le 5e pas dépasse : $@frac{5}{4} = 1 + @frac{1}{4} = 1,25$. Une fraction peut être plus grande que 1."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "relier",
+              "title": "Combien d’unités entières ?",
+              "model": {
+                "kind": "numline",
+                "min": 0,
+                "max": 3,
+                "den": 3,
+                "points": [
+                  {
+                    "v": "7/3",
+                    "label": "7/3"
+                  }
+                ]
+              },
+              "body": "$@frac{7}{3}$ : des pas d’un tiers. 3 tiers font 1, 6 tiers font 2, il reste 1 tiers. Donc $@frac{7}{3} = 2 + @frac{1}{3}$ : le point est entre 2 et 3, juste après 2."
+            },
+            {
+              "id": "s4",
+              "type": "place",
+              "role": "pratiquer",
+              "skill": "f-frac-line",
+              "model": {
+                "kind": "numline",
+                "min": 0,
+                "max": 2,
+                "den": 4,
+                "marker": 0
+              },
+              "prompt": "Place $@frac{7}{4}$ (flèches ou appui sur une graduation).",
+              "answer": "7/4",
+              "calc": "7/4",
+              "answerLabel": "7 quarts : 1 + 3 quarts, juste avant 2",
+              "traps": {
+                "3/4": "Tu es à $@frac{3}{4}$, avant 1. $@frac{7}{4}$ dépasse 1 : 4 quarts pour atteindre 1, puis encore 3.",
+                "1": "Tu es sur 1, c’est-à-dire $@frac{4}{4}$. Il faut encore 3 quarts."
+              },
+              "hint": "Compte 7 pas d’un quart depuis 0.",
+              "steps": [
+                "4 quarts font 1.",
+                "Encore 3 quarts : $@frac{7}{4} = 1 + @frac{3}{4}$.",
+                "Le point est 3 graduations après 1."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "choice",
+              "role": "ecrire",
+              "skill": "f-frac-line",
+              "prompt": "Entre quels entiers se trouve $@frac{11}{4}$ ?",
+              "options": [
+                "Entre 0 et 1",
+                "Entre 2 et 3",
+                "Entre 11 et 12"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Une fraction n’est pas toujours plus petite que 1 : 11 quarts, c’est plus que 4 quarts.",
+                "2": "11 compte des quarts, pas des unités : 8 quarts font 2, 12 quarts font 3."
+              },
+              "hint": "Combien de quarts font 2 ? Et 3 ?",
+              "steps": [
+                "$@frac{8}{4} = 2$ et $@frac{12}{4} = 3$.",
+                "8 < 11 < 12, donc $@frac{11}{4}$ est entre 2 et 3.",
+                "$@frac{11}{4} = 2 + @frac{3}{4} = 2,75$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "place",
+            "skill": "f-frac-line",
+            "model": {
+              "kind": "numline",
+              "min": 0,
+              "max": 2,
+              "den": 3,
+              "marker": 0
+            },
+            "prompt": "Autre droite, graduée en tiers : place $@frac{5}{3}$.",
+            "answer": "5/3",
+            "calc": "5/3",
+            "answerLabel": "5 tiers : 1 + 2 tiers",
+            "traps": {
+              "2/3": "Tu es à $@frac{2}{3}$, avant 1. $@frac{5}{3}$ dépasse 1 : 3 tiers pour atteindre 1, puis encore 2.",
+              "1": "Tu es sur 1, soit $@frac{3}{3}$. Il faut encore 2 tiers."
+            },
+            "hint": "Ici une graduation vaut un tiers : compte 5 graduations.",
+            "steps": [
+              "3 tiers font 1.",
+              "Encore 2 tiers : $@frac{5}{3} = 1 + @frac{2}{3}$.",
+              "Le point est 2 graduations après 1."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-frac-line",
+              "prompt": "Complète : $2 + @frac{1}{4} = @frac{?}{4}$. Quel est le numérateur ?",
+              "answer": "9",
+              "calc": "2*4+1",
+              "accept": "integer",
+              "traps": {
+                "3": "Tu as ajouté 2 + 1. Mais 2 unités font 8 quarts : 8 + 1.",
+                "5": "Une unité fait 4 quarts, donc 2 unités font 8 quarts, pas 4."
+              },
+              "hint": "Combien de quarts dans 2 unités ?",
+              "steps": [
+                "1 unité = 4 quarts, donc 2 unités = 8 quarts.",
+                "8 quarts + 1 quart = 9 quarts.",
+                "$2 + @frac{1}{4} = @frac{9}{4}$."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-frac-line",
+              "prompt": "Quelle fraction est plus grande que 1 ?",
+              "options": [
+                "$@frac{3}{5}$",
+                "$@frac{5}{5}$",
+                "$@frac{6}{5}$",
+                "$@frac{1}{6}$"
+              ],
+              "answer": 2,
+              "traps": {
+                "0": "3 pas d’un cinquième n’atteignent pas 1 : il en faut 5.",
+                "1": "$@frac{5}{5} = 1$ exactement, pas plus.",
+                "3": "Un seul pas d’un sixième : c’est bien moins que 1."
+              },
+              "hint": "Plus grande que 1 : plus de pas que la taille d’une unité.",
+              "steps": [
+                "5 cinquièmes font 1.",
+                "$@frac{6}{5}$ = 5 cinquièmes + 1 cinquième : plus que 1."
+              ]
+            }
+          ]
+        },
         {
           "id": "a2-equiv", "title": "Pourquoi deux fractions peuvent être égales",
           "goal": "Montrer avec une barre que $@frac{2}{3}$ et $@frac{4}{6}$ ont la même longueur, puis trouver une fraction égale avec un dénominateur imposé.",
@@ -108,6 +1220,1552 @@
               },
               "hint": "Une fraction égale s’obtient en multipliant le haut et le bas par le même nombre.",
               "steps": [ "$@frac{5 × 2}{6 × 2} = @frac{10}{12}$.", "On a coupé chaque sixième en deux : même longueur." ]
+            }
+          ]
+        },
+        {
+          "id": "a2-somme",
+          "title": "Additionner des fractions : des parts de même taille",
+          "goal": "Recouper $@frac{1}{2}$ et $@frac{1}{3}$ en parts de même taille pour les additionner, puis calculer une somme et une différence.",
+          "minutes": 6,
+          "prereq": [
+            "a2-equiv"
+          ],
+          "skills": [
+            "f-frac-add"
+          ],
+          "card": {
+            "intuition": "On ne compte ensemble que des parts de même taille. Une demie et un tiers, ce n’est pas « 2 parts » : on recoupe d’abord en sixièmes.",
+            "body": "$@frac{1}{2} + @frac{1}{3} = @frac{3}{6} + @frac{2}{6} = @frac{5}{6}$. Une fois les parts à la même taille, on additionne les numérateurs ; le dénominateur, la taille des parts, ne s’additionne pas. Même méthode pour soustraire."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Que vaut $@frac{1}{2} + @frac{1}{3}$ ?",
+              "options": [
+                "$@frac{2}{5}$ : on ajoute les hauts et les bas",
+                "Un peu moins que 1",
+                "Plus que 1"
+              ],
+              "expect": 1,
+              "after": "Vérifie en recoupant les barres."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Recoupe les barres pour que leurs parts aient la même taille. Une barre « ensemble » apparaît quand c’est possible.",
+              "model": {
+                "kind": "fracadd",
+                "an": 1,
+                "ad": 2,
+                "bn": 1,
+                "bd": 3,
+                "la": "1/2",
+                "lb": "1/3"
+              },
+              "actions": [
+                {
+                  "label": "Couper les demis en 2",
+                  "do": {
+                    "an": "an*2",
+                    "ad": "ad*2"
+                  },
+                  "guard": "ad<12",
+                  "refuse": "Les parts sont déjà très fines : recommence pour essayer un autre découpage."
+                },
+                {
+                  "label": "Couper les demis en 3",
+                  "do": {
+                    "an": "an*3",
+                    "ad": "ad*3"
+                  },
+                  "guard": "ad<12",
+                  "refuse": "Les parts sont déjà très fines : recommence pour essayer un autre découpage."
+                },
+                {
+                  "label": "Couper les tiers en 2",
+                  "do": {
+                    "bn": "bn*2",
+                    "bd": "bd*2"
+                  },
+                  "guard": "bd<12",
+                  "refuse": "Les parts sont déjà très fines : recommence pour essayer un autre découpage."
+                },
+                {
+                  "label": "Couper les tiers en 3",
+                  "do": {
+                    "bn": "bn*3",
+                    "bd": "bd*3"
+                  },
+                  "guard": "bd<12",
+                  "refuse": "Les parts sont déjà très fines : recommence pour essayer un autre découpage."
+                }
+              ],
+              "say": "Haut : $@frac{[[an]]}{[[ad]]}$. Bas : $@frac{[[bn]]}{[[bd]]}$. [[ad==bd ? 'Même taille de parts : ' + an + ' + ' + bn + ' = ' + (an+bn) + ' parts de 1/' + ad + '.' : 'Parts de tailles différentes : impossible de les compter ensemble.']]",
+              "goal": "ad==bd",
+              "recall": "s1",
+              "hint": "Coupe les demis en 3 et les tiers en 2 : tout passe en sixièmes.",
+              "reveal": "$@frac{1}{2} = @frac{3}{6}$ et $@frac{1}{3} = @frac{2}{6}$. Avec des parts de même taille, on compte : 3 + 2 = 5 sixièmes. $@frac{1}{2} + @frac{1}{3} = @frac{5}{6}$, un peu moins que 1. Le faux résultat $@frac{2}{5}$ serait même plus petit que $@frac{1}{2}$ !"
+            },
+            {
+              "id": "s3",
+              "type": "choice",
+              "role": "ecrire",
+              "skill": "f-frac-add",
+              "prompt": "Pourquoi $@frac{1}{2} + @frac{1}{3}$ ne fait pas $@frac{2}{5}$ ?",
+              "options": [
+                "Parce qu’il faut additionner les numérateurs et multiplier les dénominateurs",
+                "Parce que $@frac{2}{5}$ compte ensemble des parts de tailles différentes : il faut d’abord des parts de même taille",
+                "En fait si, $@frac{2}{5}$ est juste"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Il n’y a pas de règle « multiplier les dénominateurs » pour une somme : on cherche une taille de part commune (ici des sixièmes), puis on recalcule les numérateurs.",
+                "2": "$@frac{2}{5}$ est plus petit que $@frac{1}{2}$ : ajouter $@frac{1}{3}$ ne peut pas faire diminuer."
+              },
+              "hint": "Compare $@frac{2}{5}$ et $@frac{1}{2}$ : lequel est le plus grand ?",
+              "steps": [
+                "Une demie et un tiers sont des parts de tailles différentes.",
+                "On les recoupe en sixièmes : $@frac{3}{6} + @frac{2}{6}$.",
+                "On peut alors compter : $@frac{5}{6}$."
+              ]
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-frac-add",
+              "prompt": "Calcule $@frac{2}{5} + @frac{1}{3}$ (toute fraction égale est acceptée).",
+              "answer": "11/15",
+              "calc": "2/5+1/3",
+              "traps": {
+                "3/8": "Tu as additionné les hauts et les bas. Mets d’abord les parts à la même taille : des quinzièmes.",
+                "3/15": "Bon dénominateur commun, mais les numérateurs n’ont pas suivi : $@frac{2}{5} = @frac{6}{15}$ et $@frac{1}{3} = @frac{5}{15}$."
+              },
+              "hint": "En quinzièmes : $@frac{2}{5} = @frac{?}{15}$ et $@frac{1}{3} = @frac{?}{15}$.",
+              "steps": [
+                "$@frac{2}{5} = @frac{6}{15}$ et $@frac{1}{3} = @frac{5}{15}$.",
+                "$6 + 5 = 11$.",
+                "$@frac{2}{5} + @frac{1}{3} = @frac{11}{15}$."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-frac-add",
+              "prompt": "Calcule $@frac{3}{4} - @frac{1}{6}$.",
+              "answer": "7/12",
+              "calc": "3/4-1/6",
+              "traps": {
+                "-1": "Tu as soustrait les hauts et les bas. Mets d’abord des parts de même taille : des douzièmes.",
+                "1/6": "Dénominateur commun 12, mais les numérateurs n’ont pas été multipliés : $@frac{3}{4} = @frac{9}{12}$ et $@frac{1}{6} = @frac{2}{12}$."
+              },
+              "hint": "En douzièmes : $@frac{3}{4} = @frac{9}{12}$. Et $@frac{1}{6}$ ?",
+              "steps": [
+                "$@frac{3}{4} = @frac{9}{12}$ et $@frac{1}{6} = @frac{2}{12}$.",
+                "$9 - 2 = 7$.",
+                "$@frac{3}{4} - @frac{1}{6} = @frac{7}{12}$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-frac-add",
+            "src": "b-ca-fractions-01",
+            "prompt": "Tu passes $@frac{1}{4}$ de ton temps d’écran sur des jeux et $@frac{2}{3}$ sur des vidéos. Quelle part prennent les deux ensemble ? Donne une fraction irréductible.",
+            "answer": "11/12",
+            "calc": "1/4+2/3",
+            "accept": "irreducible",
+            "traps": {
+              "3/7": "Tu as traité les numérateurs entre eux et les dénominateurs entre eux. Pour une somme, il faut d’abord un dénominateur commun.",
+              "1/4": "Tu as bien pris un dénominateur commun, mais sans multiplier les numérateurs par le même nombre que les dénominateurs.",
+              "-11/12": "La valeur est juste au signe près : compte les signes moins avant de conclure."
+            },
+            "hint": "Passe les deux fractions en douzièmes, puis additionne les numérateurs.",
+            "steps": [
+              "Dénominateur commun : 12. $@frac{1}{4} = @frac{3}{12}$ et $@frac{2}{3} = @frac{8}{12}$.",
+              "On additionne les numérateurs : $3 + 8 = 11$.",
+              "$@frac{11}{12}$, déjà irréductible."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-frac-add",
+              "src": "b-ca-fractions-02",
+              "prompt": "Calcule $@frac{5}{6} - @frac{3}{4}$. Donne une fraction irréductible.",
+              "answer": "1/12",
+              "calc": "5/6-3/4",
+              "accept": "irreducible",
+              "traps": {
+                "1": "Tu as traité les numérateurs entre eux et les dénominateurs entre eux. Pour une différence, il faut d’abord un dénominateur commun.",
+                "1/6": "Tu as bien pris un dénominateur commun, mais sans multiplier les numérateurs par le même nombre que les dénominateurs.",
+                "-1/12": "La valeur est juste au signe près : compte les signes moins avant de conclure."
+              },
+              "hint": "Passe les deux fractions en douzièmes, puis soustrais les numérateurs.",
+              "steps": [
+                "$@frac{5}{6} = @frac{10}{12}$ et $@frac{3}{4} = @frac{9}{12}$.",
+                "$10 - 9 = 1$.",
+                "$@frac{1}{12}$, déjà irréductible."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-frac-add",
+              "prompt": "Il reste $@frac{7}{8}$ d’une pizza. Tu manges la moitié de la pizza entière. Quelle part de la pizza reste-t-il ?",
+              "answer": "3/8",
+              "calc": "7/8-1/2",
+              "traps": {
+                "1": "Tu as soustrait les hauts et les bas. En huitièmes, une moitié vaut $@frac{4}{8}$.",
+                "3/4": "Tu as retiré un huitième. La moitié de la pizza, c’est 4 huitièmes."
+              },
+              "hint": "Une moitié, c’est combien de huitièmes ?",
+              "steps": [
+                "$@frac{1}{2} = @frac{4}{8}$.",
+                "$@frac{7}{8} - @frac{4}{8} = @frac{3}{8}$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a2-produit",
+          "title": "Multiplier des fractions : une fraction d’une fraction",
+          "goal": "Prendre les $@frac{3}{4}$ de $@frac{2}{3}$ d’une tablette en coupant dans l’autre sens, et voir pourquoi on multiplie les hauts et les bas.",
+          "minutes": 6,
+          "prereq": [
+            "a2-equiv"
+          ],
+          "skills": [
+            "f-frac-mul"
+          ],
+          "card": {
+            "intuition": "« les $@frac{3}{4}$ de » veut dire « × $@frac{3}{4}$ ». Prendre une partie d’une partie donne moins que la partie de départ.",
+            "body": "$@frac{3}{4} × @frac{2}{3}$ : on coupe la tablette en 3 dans un sens et en 4 dans l’autre, soit $3 × 4 = 12$ carrés ; on en garde $2 × 3 = 6$. Donc $@frac{3}{4} × @frac{2}{3} = @frac{6}{12} = @frac{1}{2}$. On multiplie les numérateurs entre eux et les dénominateurs entre eux, sans dénominateur commun."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Il te reste $@frac{2}{3}$ d’une tablette de chocolat. Tu en manges les $@frac{3}{4}$. Tu as mangé…",
+              "options": [
+                "plus que $@frac{2}{3}$ de la tablette",
+                "moins que $@frac{2}{3}$ de la tablette",
+                "exactement $@frac{3}{4}$ de la tablette"
+              ],
+              "expect": 1,
+              "after": "Vérifie en découpant la tablette."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "La partie colorée, c’est $@frac{2}{3}$ de la tablette. Prends-en les $@frac{3}{4}$.",
+              "model": {
+                "kind": "grid",
+                "rows": 1,
+                "cols": 3,
+                "sc": 2,
+                "sr": 1
+              },
+              "actions": [
+                {
+                  "label": "Couper en 4 bandes dans l’autre sens",
+                  "do": {
+                    "rows": 4,
+                    "sr": 4
+                  },
+                  "guard": "rows==1",
+                  "refuse": "C’est déjà coupé en 4 bandes."
+                },
+                {
+                  "label": "Garder 3 bandes sur 4",
+                  "do": {
+                    "sr": 3
+                  },
+                  "guard": "rows==4",
+                  "refuse": "Coupe d’abord en 4 bandes : un quart de quoi ?"
+                }
+              ],
+              "say": "[[rows==1 ? 'Partie colorée : 2 colonnes sur 3.' : sr==4 ? 'Chaque colonne est coupée en 4 : 8 carrés colorés sur 12.' : 'Mangé : ' + (sc*sr) + ' carrés sur ' + (rows*cols) + ' (en jaune foncé).']]",
+              "goal": "rows==4 && sr==3",
+              "recall": "s1",
+              "hint": "Coupe d’abord en 4 bandes, puis garde-en 3.",
+              "reveal": "On a gardé $2 × 3 = 6$ carrés sur $3 × 4 = 12$ : $@frac{3}{4} × @frac{2}{3} = @frac{6}{12} = @frac{1}{2}$. C’est moins que $@frac{2}{3}$ : multiplier par une fraction plus petite que 1 fait diminuer."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "relier",
+              "title": "« de » se traduit par ×",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "les $@frac{3}{4}$ de $@frac{2}{3}$",
+                  "$= @frac{3 × 2}{4 × 3}$",
+                  "$= @frac{6}{12} = @frac{1}{2}$"
+                ]
+              },
+              "body": "En haut, on compte les carrés gardés ; en bas, les carrés de la tablette entière. Même chose avec un entier : les $@frac{3}{8}$ de 240, c’est $240 × @frac{3}{8} = 90$."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-frac-mul",
+              "prompt": "Calcule les $@frac{2}{5}$ de $@frac{3}{4}$, c’est-à-dire $@frac{2}{5} × @frac{3}{4}$ (toute fraction égale est acceptée).",
+              "answer": "3/10",
+              "calc": "2/5*3/4",
+              "traps": {
+                "5/9": "Tu as additionné les hauts et les bas. Pour un produit, on multiplie : $2 × 3$ en haut, $5 × 4$ en bas.",
+                "8/15": "Tu as croisé ($2 × 4$ et $5 × 3$) : c’est la règle de la division. Pour un produit, haut × haut et bas × bas.",
+                "23/20": "C’est la somme $@frac{2}{5} + @frac{3}{4}$. « de » veut dire ×."
+              },
+              "hint": "Haut × haut, bas × bas.",
+              "steps": [
+                "$2 × 3 = 6$ et $5 × 4 = 20$.",
+                "$@frac{6}{20} = @frac{3}{10}$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-frac-mul",
+            "src": "b-ca-fractions-03",
+            "prompt": "Calcule $@frac{3}{5} × @frac{10}{9}$. Donne une fraction irréductible.",
+            "answer": "2/3",
+            "calc": "3/5*10/9",
+            "accept": "irreducible",
+            "traps": {
+              "27/50": "Tu as inversé la deuxième fraction : c’est la règle de la division, pas celle du produit.",
+              "-2/3": "La valeur est juste au signe près : compte les signes moins avant de conclure."
+            },
+            "hint": "Haut × haut, bas × bas, puis simplifie.",
+            "steps": [
+              "$@frac{3}{5} × @frac{10}{9} = @frac{30}{45}$.",
+              "On divise le haut et le bas par 15.",
+              "$@frac{2}{3}$."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-frac-mul",
+              "src": "b-ca-q003",
+              "prompt": "Dans un collège de 240 élèves, les $@frac{3}{8}$ jouent à un jeu en ligne. Combien d’élèves cela fait-il ?",
+              "answer": "90",
+              "calc": "240*3/8",
+              "traps": {
+                "640": "On multiplie 240 par $@frac{3}{8}$ (on prend une partie), on ne divise pas par $@frac{3}{8}$.",
+                "30": "$240 ÷ 8 = 30$ donne $@frac{1}{8}$ ; il faut encore multiplier par 3."
+              },
+              "hint": "Prendre les $@frac{3}{8}$ de 240, c’est calculer $240 × @frac{3}{8}$.",
+              "steps": [
+                "$240 ÷ 8 = 30$.",
+                "$30 × 3 = 90$.",
+                "90 élèves."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-frac-mul",
+              "prompt": "Sans calculer : quel produit est plus petit que $@frac{4}{5}$ ?",
+              "options": [
+                "$@frac{4}{5} × @frac{3}{2}$",
+                "$@frac{4}{5} × @frac{2}{3}$",
+                "$@frac{4}{5} × 1$"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "$@frac{3}{2}$ est plus grand que 1 : on prend plus que $@frac{4}{5}$.",
+                "2": "Multiplier par 1 ne change rien : on retrouve $@frac{4}{5}$."
+              },
+              "hint": "Multiplier par un nombre plus petit que 1, c’est en prendre une partie.",
+              "steps": [
+                "$@frac{2}{3}$ est plus petit que 1.",
+                "Prendre les $@frac{2}{3}$ de $@frac{4}{5}$ donne moins que $@frac{4}{5}$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a2-division",
+          "title": "Diviser par une fraction : combien de portions ?",
+          "goal": "Compter combien de verres de $@frac{3}{4}$ de litre on remplit avec 3 litres, puis relier cette division à la multiplication par l’inverse.",
+          "minutes": 6,
+          "prereq": [
+            "a2-produit"
+          ],
+          "skills": [
+            "f-frac-div"
+          ],
+          "card": {
+            "intuition": "$3 ÷ @frac{3}{4}$ demande : combien de portions de $@frac{3}{4}$ tiennent dans 3 ? Des portions plus petites que 1 tiennent plus de 3 fois.",
+            "body": "$3 ÷ @frac{3}{4} = 4$, car $4 × @frac{3}{4} = 3$. Règle : diviser par $@frac{a}{b}$, c’est multiplier par son inverse $@frac{b}{a}$ : $3 × @frac{4}{3} = 4$. On ne retourne que la fraction par laquelle on divise."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Une gourde de 3 litres remplit des verres de $@frac{3}{4}$ de litre. Combien de verres ?",
+              "options": [
+                "Moins de 3 : diviser rend toujours plus petit",
+                "Exactement 3",
+                "Plus de 3"
+              ],
+              "expect": 2,
+              "after": "Vérifie en remplissant les verres."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Remplis des verres de $@frac{3}{4}$ L jusqu’à vider la gourde de 3 L.",
+              "model": {
+                "kind": "numline",
+                "min": 0,
+                "max": 3,
+                "den": 4,
+                "at": 0,
+                "n": 0,
+                "hops": []
+              },
+              "actions": [
+                {
+                  "label": "Remplir un verre (3/4 L)",
+                  "do": {
+                    "n": "n+1",
+                    "at": "(n+1)*3/4",
+                    "hops": "hops.concat([[n*3/4, (n+1)*3/4, '3/4']])"
+                  },
+                  "guard": "n<4",
+                  "refuse": "La gourde est vide : les 3 litres sont versés."
+                },
+                {
+                  "label": "Reverser le dernier verre",
+                  "do": {
+                    "n": "n-1",
+                    "at": "(n-1)*3/4",
+                    "hops": "hops.slice(0, -1)"
+                  },
+                  "guard": "n>0",
+                  "refuse": "Aucun verre n’est rempli."
+                }
+              ],
+              "say": "[[n]] verre[[n>1 ? 's' : '']] : $[[n]] × @frac{3}{4} = @frac{[[3*n]]}{4}$ L versés[[n==4 ? ', soit 3 L : la gourde est vide.' : '.']]",
+              "goal": "n==4",
+              "recall": "s1",
+              "hint": "Remplis des verres jusqu’à atteindre 3 sur la droite.",
+              "reveal": "4 verres de $@frac{3}{4}$ L font 3 L : $3 ÷ @frac{3}{4} = 4$. Diviser par un nombre plus petit que 1 donne un résultat plus grand. Et $3 × @frac{4}{3} = 4$ aussi : diviser par $@frac{3}{4}$, c’est multiplier par $@frac{4}{3}$."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "comprendre",
+              "title": "Pourquoi on retourne la fraction",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$3 ÷ @frac{3}{4}$ : combien de fois 3 quarts dans 3 ?",
+                  "3 litres font $3 × 4 = 12$ quarts",
+                  "par verres de 3 quarts : $12 ÷ 3 = 4$",
+                  "donc $3 ÷ @frac{3}{4} = 3 × @frac{4}{3} = 4$"
+                ]
+              },
+              "body": "Diviser par $@frac{3}{4}$, c’est compter les quarts (× 4) puis les regrouper par 3 (÷ 3) : c’est multiplier par $@frac{4}{3}$, l’inverse de $@frac{3}{4}$."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-frac-div",
+              "prompt": "Combien de portions de $@frac{1}{3}$ dans 2 ? Calcule $2 ÷ @frac{1}{3}$.",
+              "answer": "6",
+              "calc": "2/(1/3)",
+              "traps": {
+                "2/3": "$2 × @frac{1}{3}$ prend un tiers de 2. Ici on compte combien de tiers tiennent dans 2.",
+                "1/6": "C’est $@frac{1}{3} ÷ 2$ : l’ordre d’une division compte."
+              },
+              "hint": "Combien de tiers dans une unité ? Et dans 2 ?",
+              "steps": [
+                "1 contient 3 tiers.",
+                "2 contient $2 × 3 = 6$ tiers.",
+                "$2 ÷ @frac{1}{3} = 2 × 3 = 6$."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-frac-div",
+              "prompt": "Calcule $@frac{3}{4} ÷ @frac{1}{8}$ : combien de huitièmes dans trois quarts ?",
+              "answer": "6",
+              "calc": "(3/4)/(1/8)",
+              "traps": {
+                "3/32": "Tu as multiplié sans retourner $@frac{1}{8}$ : diviser par $@frac{1}{8}$, c’est multiplier par 8.",
+                "1/6": "Tu as retourné la première fraction. On retourne celle par laquelle on divise : $@frac{1}{8}$ devient 8."
+              },
+              "hint": "Un quart, c’est 2 huitièmes. Et trois quarts ?",
+              "steps": [
+                "$@frac{3}{4} = @frac{6}{8}$.",
+                "Il y a 6 huitièmes dans trois quarts.",
+                "$@frac{3}{4} ÷ @frac{1}{8} = @frac{3}{4} × 8 = 6$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-frac-div",
+            "src": "b-ca-fractions-04",
+            "prompt": "Calcule $@frac{4}{7} ÷ @frac{8}{21}$. Donne une fraction irréductible.",
+            "answer": "3/2",
+            "calc": "(4/7)/(8/21)",
+            "accept": "irreducible",
+            "traps": {
+              "32/147": "Tu as multiplié sans inverser : pour diviser par une fraction, on multiplie par son inverse.",
+              "2/3": "Tu as inversé la première fraction. C’est la deuxième (celle par laquelle on divise) qu’il faut inverser.",
+              "-3/2": "La valeur est juste au signe près : compte les signes moins avant de conclure."
+            },
+            "hint": "Diviser par $@frac{8}{21}$, c’est multiplier par $@frac{21}{8}$.",
+            "steps": [
+              "$@frac{4}{7} ÷ @frac{8}{21} = @frac{4}{7} × @frac{21}{8}$.",
+              "$= @frac{84}{56}$.",
+              "On simplifie par 28 : $@frac{3}{2}$."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-frac-div",
+              "prompt": "Une bouteille de 1,5 L remplit des verres de $@frac{1}{4}$ L. Combien de verres ?",
+              "answer": "6",
+              "calc": "1.5/(1/4)",
+              "traps": {
+                "3/8": "$1,5 × @frac{1}{4}$ donne le quart de la bouteille. On cherche combien de quarts de litre tiennent dans 1,5 L.",
+                "1/6": "Tu as calculé $@frac{1}{4} ÷ 1,5$ : l’ordre d’une division compte."
+              },
+              "hint": "Combien de quarts de litre dans 1 L ? Et dans 1,5 L ?",
+              "steps": [
+                "1 L = 4 quarts de litre.",
+                "1,5 L = $1,5 × 4 = 6$ quarts de litre.",
+                "6 verres."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-frac-div",
+              "src": "b-ca-q002",
+              "prompt": "Calcule $@frac{3}{5} ÷ @frac{6}{25}$. Donne l’écriture décimale.",
+              "answer": "5/2",
+              "calc": "(3/5)/(6/25)",
+              "answerLabel": "2,5",
+              "traps": {
+                "2/5": "C’est la deuxième fraction (celle par laquelle on divise) qu’on inverse, pas la première.",
+                "18/125": "Pour diviser par une fraction, on multiplie par son inverse : $@frac{3}{5} × @frac{25}{6}$."
+              },
+              "hint": "Diviser par une fraction, c’est multiplier par son inverse.",
+              "steps": [
+                "$@frac{3}{5} ÷ @frac{6}{25} = @frac{3}{5} × @frac{25}{6}$.",
+                "$= @frac{75}{30} = @frac{5}{2}$.",
+                "Réponse : 2,5."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A3",
+      "title": "Proportions et pourcentages",
+      "group": "Socle",
+      "lessons": [
+        {
+          "id": "a3-ecritures",
+          "title": "Fraction, décimal, pourcentage : trois noms d’un même nombre",
+          "goal": "Colorier les $@frac{3}{4}$ d’un carré de 100 cases et lire le même nombre en décimal (0,75) et en pourcentage (75 %).",
+          "minutes": 5,
+          "prereq": [
+            "a2-equiv"
+          ],
+          "skills": [
+            "f-pct-convert"
+          ],
+          "card": {
+            "intuition": "« Pour cent » veut dire « sur 100 ». 75 cases sur 100, c’est $@frac{75}{100}$ = 0,75 = 75 %, et c’est aussi les $@frac{3}{4}$ du carré.",
+            "body": "Fraction → décimal : on divise le haut par le bas ($3 ÷ 4 = 0,75$). Décimal → pourcentage : × 100 (0,75 → 75 %). Pourcentage → décimal : ÷ 100 (6 % → 0,06). Exemple : $@frac{3}{8} = 0,375$ = 37,5 %."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Que vaut $@frac{3}{4}$ en pourcentage ?",
+              "options": [
+                "34 %",
+                "75 %",
+                "0,75 %"
+              ],
+              "expect": 1,
+              "after": "Vérifie en coloriant un carré de 100 cases."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Colorie les $@frac{3}{4}$ de ce carré de 100 cases.",
+              "model": {
+                "kind": "grid",
+                "rows": 10,
+                "cols": 10,
+                "fill": 0
+              },
+              "actions": [
+                {
+                  "label": "+ un quart (25 cases)",
+                  "do": {
+                    "fill": "fill+25"
+                  },
+                  "guard": "fill<=75",
+                  "refuse": "Le carré n’a plus la place pour un quart entier."
+                },
+                {
+                  "label": "+ un dixième (une colonne)",
+                  "do": {
+                    "fill": "fill+10"
+                  },
+                  "guard": "fill<=90",
+                  "refuse": "Le carré n’a plus la place pour une colonne."
+                },
+                {
+                  "label": "+ un centième (une case)",
+                  "do": {
+                    "fill": "fill+1"
+                  },
+                  "guard": "fill<100",
+                  "refuse": "Le carré est plein."
+                },
+                {
+                  "label": "− un centième",
+                  "do": {
+                    "fill": "fill-1"
+                  },
+                  "guard": "fill>0",
+                  "refuse": "Le carré est vide."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "fill>75",
+                  "msg": "Tu dépasses les trois quarts : enlève des cases ou recommence."
+                }
+              ],
+              "say": "[[fill]] case[[fill>1 ? 's' : '']] sur 100 : $@frac{[[fill]]}{100}$ = [[fmt(fill/100)]] = [[fill]] %",
+              "goal": "fill==75",
+              "recall": "s1",
+              "hint": "Un quart du carré, c’est 25 cases. Il en faut trois.",
+              "reveal": "75 cases sur 100 : $@frac{3}{4} = @frac{75}{100} = 0,75$, soit 75 %. Trois écritures, un seul nombre : la même surface colorée."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "relier",
+              "title": "Passer d’une écriture à l’autre",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$@frac{3}{4}$ → $3 ÷ 4 = 0,75$",
+                  "0,75 → $0,75 × 100 = 75$ %",
+                  "6 % → $6 ÷ 100 = 0,06$"
+                ]
+              },
+              "body": "Le pourcentage, c’est le décimal multiplié par 100 : la virgule saute de deux rangs. Un dixième (0,1), c’est 10 % ; un centième (0,01), c’est 1 %."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-pct-convert",
+              "prompt": "Écris 0,4 en pourcentage (le nombre seul, sans %).",
+              "answer": "40",
+              "calc": "0.4*100",
+              "traps": {
+                "4": "0,4, ce sont 4 dixièmes, donc 40 centièmes : 40 %.",
+                "0.004": "Tu as divisé par 100. Pour passer au pourcentage, on multiplie par 100."
+              },
+              "hint": "× 100 : la virgule avance de deux rangs.",
+              "steps": [
+                "$0,4 × 100 = 40$.",
+                "0,4 = 40 %."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-pct-convert",
+              "prompt": "Écris 6 % en nombre décimal.",
+              "answer": "0.06",
+              "calc": "6/100",
+              "answerLabel": "0,06",
+              "traps": {
+                "0.6": "0,6, c’est 60 %. 6 %, c’est 6 centièmes : 0,06.",
+                "600": "Pour passer d’un pourcentage à un décimal, on divise par 100."
+              },
+              "hint": "6 %, c’est 6 centièmes.",
+              "steps": [
+                "$6 ÷ 100 = 0,06$.",
+                "6 % = 0,06."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-pct-convert",
+            "src": "b-ca-q007",
+            "prompt": "Écris $@frac{3}{8}$ sous forme de pourcentage. Donne le nombre (sans le signe %).",
+            "answer": "37.5",
+            "calc": "3/8*100",
+            "answerLabel": "37,5",
+            "traps": {
+              "3.75": "Pour un pourcentage, on multiplie par 100.",
+              "0.375": "0,375 est la proportion ; en pourcentage, c’est $0,375 × 100$."
+            },
+            "hint": "Divise 3 par 8, puis multiplie par 100.",
+            "steps": [
+              "$3 ÷ 8 = 0,375$.",
+              "$0,375 × 100 = 37,5$.",
+              "37,5 %."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-pct-convert",
+              "prompt": "Écris $@frac{2}{5}$ en nombre décimal.",
+              "answer": "0.4",
+              "calc": "2/5",
+              "answerLabel": "0,4",
+              "traps": {
+                "2.5": "Tu as divisé 5 par 2. Une fraction se lit « haut ÷ bas » : $2 ÷ 5$.",
+                "40": "40 est le pourcentage. Le nombre décimal est 0,4."
+              },
+              "hint": "Une fraction, c’est le haut divisé par le bas.",
+              "steps": [
+                "$@frac{2}{5} = @frac{4}{10}$.",
+                "4 dixièmes : 0,4."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-pct-convert",
+              "prompt": "Écris 125 % en nombre décimal.",
+              "answer": "1.25",
+              "calc": "125/100",
+              "answerLabel": "1,25",
+              "traps": {
+                "0.125": "125 %, c’est plus que 100 %, donc plus que 1 : $125 ÷ 100 = 1,25$.",
+                "12.5": "La virgule doit sauter de deux rangs : $125 ÷ 100 = 1,25$."
+              },
+              "hint": "100 % vaut 1. Et 125 % ?",
+              "steps": [
+                "$125 ÷ 100 = 1,25$.",
+                "125 % = 1,25 : plus que le tout."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a3-unitaire",
+          "title": "Revenir à 1 : le taux unitaire",
+          "goal": "Passer de « 3 kg pour 7,50 € » au prix d’un kilo, puis au prix de 5 kg, en faisant la même opération sur les deux lignes.",
+          "minutes": 6,
+          "prereq": [
+            "a1-groupes"
+          ],
+          "skills": [
+            "f-prop-unit"
+          ],
+          "card": {
+            "intuition": "Pour comparer ou prévoir, on revient à 1 : le prix d’un kilo, la consommation pour 1 km, le nombre de mots par minute.",
+            "body": "3 kg → 7,50 €. ÷ 3 sur les deux lignes : 1 kg → 2,50 € (le taux unitaire : 2,50 € par kilo). Puis × 5 : 5 kg → 12,50 €. On multiplie ou on divise les deux lignes par le même nombre ; on n’ajoute jamais le même nombre en haut et en bas."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "3 kg de pommes coûtent 7,50 €. Combien coûtent 5 kg ?",
+              "options": [
+                "9,50 € : 2 kg de plus, 2 € de plus",
+                "12,50 €",
+                "15 €"
+              ],
+              "expect": 1,
+              "after": "Vérifie sur la double droite."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "En haut les kilos, en bas les euros. Trouve le prix de 5 kg. Un trait vertical veut dire « même prix au kilo ».",
+              "model": {
+                "kind": "dline",
+                "top": "kg",
+                "bot": "€",
+                "tmax": 6,
+                "bmax": 15,
+                "pairs": [
+                  [
+                    3,
+                    7.5
+                  ]
+                ],
+                "a": 3,
+                "b": 7.5
+              },
+              "actions": [
+                {
+                  "label": "Diviser les deux lignes par 3",
+                  "do": {
+                    "a": "a/3",
+                    "b": "b/3",
+                    "pairs": "pairs.concat([[a/3, b/3]])"
+                  },
+                  "guard": "a==3",
+                  "refuse": "On divise par 3 en partant de 3 kg : appuie sur « Recommencer »."
+                },
+                {
+                  "label": "Multiplier les deux lignes par 5",
+                  "do": {
+                    "a": "a*5",
+                    "b": "b*5",
+                    "pairs": "pairs.concat([[a*5, b*5]])"
+                  },
+                  "guard": "a==1",
+                  "refuse": "Reviens d’abord à 1 kg : 3 × 5 = 15 kg sortirait de la droite."
+                },
+                {
+                  "label": "Ajouter 2 en haut et en bas",
+                  "do": {
+                    "a": "a+2",
+                    "b": "b+2",
+                    "pairs": "pairs.concat([[a+2, b+2]])"
+                  },
+                  "guard": "a+2<=6",
+                  "refuse": "On sort de la droite."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "Math.abs(b/a-2.5)>1e-9",
+                  "msg": "Le prix au kilo a changé : ajouter 2 kg et 2 € ne respecte pas la proportion, le trait penche. Recommence et divise plutôt."
+                }
+              ],
+              "say": "Dernière ligne : [[fmt(a)]] kg ↔ [[b.toFixed(2).replace('.', ',')]] €, soit [[(b/a).toFixed(2).replace('.', ',')]] € le kilo.",
+              "goal": "a==5 && Math.abs(b-12.5)<1e-9",
+              "recall": "s1",
+              "hint": "Divise d’abord les deux lignes par 3 pour revenir à 1 kg, puis multiplie-les par 5.",
+              "reveal": "1 kg coûte 2,50 €, donc 5 kg coûtent $5 × 2,50 = 12,50$ €. Les traits restent verticaux : le prix au kilo ne change pas. Ajouter 2 kg et 2 € donnerait 9,50 €, soit seulement 1,90 € le kilo."
+            },
+            {
+              "id": "s3",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-prop-unit",
+              "prompt": "Un plein de 40 L coûte 72 €. Combien coûte un litre, en € ?",
+              "answer": "1.8",
+              "calc": "72/40",
+              "answerLabel": "1,80 €",
+              "traps": {
+                "5/9": "Tu as divisé les litres par les euros : c’est le nombre de litres pour 1 €. On veut des euros pour 1 litre : $72 ÷ 40$.",
+                "32": "$72 - 40$ n’a pas de sens ici : on partage 72 € entre 40 litres."
+              },
+              "hint": "Revenir à 1 litre : divise les deux lignes par 40.",
+              "steps": [
+                "40 L → 72 €.",
+                "÷ 40 : 1 L → $72 ÷ 40 = 1,8$ €.",
+                "Un litre coûte 1,80 €."
+              ]
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-prop-unit",
+              "prompt": "Au même prix (1,80 € le litre), combien coûtent 25 L, en € ?",
+              "answer": "45",
+              "calc": "25*1.8",
+              "traps": {
+                "57": "$72 - 15$ : retirer 15 litres ne retire pas 15 €. Passe par le prix d’un litre.",
+                "125/9": "Tu as divisé par 1,80 : on multiplie le nombre de litres par le prix d’un litre."
+              },
+              "hint": "1 L → 1,80 €. Multiplie par 25.",
+              "steps": [
+                "1 L → 1,80 €.",
+                "× 25 : $25 × 1,8 = 45$.",
+                "25 L coûtent 45 €."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-prop-unit",
+            "prompt": "Une voiture consomme 6 L pour 100 km. Combien consomme-t-elle pour 250 km, en litres ?",
+            "answer": "15",
+            "calc": "6/100*250",
+            "traps": {
+              "156": "Ajouter 150 km n’ajoute pas 150 L. Passe par la consommation pour 1 km, ou remarque que $250 = 2,5 × 100$.",
+              "125/3": "Tu as divisé 250 par 6. Il faut 6 L pour chaque tranche de 100 km : $2,5 × 6$."
+            },
+            "hint": "Pour 1 km : $6 ÷ 100 = 0,06$ L. Puis multiplie par 250.",
+            "steps": [
+              "1 km → $6 ÷ 100 = 0,06$ L.",
+              "250 km → $250 × 0,06 = 15$ L."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-prop-unit",
+              "prompt": "5 cahiers coûtent 8,50 €. Combien coûtent 3 cahiers, en € ?",
+              "answer": "5.1",
+              "calc": "8.5/5*3",
+              "answerLabel": "5,10 €",
+              "traps": {
+                "6.5": "Retirer 2 cahiers ne retire pas 2 € : passe par le prix d’un cahier, $8,50 ÷ 5$.",
+                "1.7": "1,70 €, c’est le prix d’un cahier. Il en faut 3."
+              },
+              "hint": "Prix d’un cahier : $8,50 ÷ 5$.",
+              "steps": [
+                "1 cahier → $8,50 ÷ 5 = 1,70$ €.",
+                "3 cahiers → $3 × 1,70 = 5,10$ €."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-prop-unit",
+              "prompt": "Un pack de 6 yaourts coûte 2,70 €, un pack de 8 coûte 3,20 €. Quel est le prix d’un yaourt dans le pack le moins cher à l’unité, en € ?",
+              "answer": "0.4",
+              "calc": "3.2/8",
+              "answerLabel": "0,40 €",
+              "traps": {
+                "0.45": "0,45 € est le prix d’un yaourt du pack de 6. Celui de 8 revient moins cher : $3,20 ÷ 8$.",
+                "2.5": "Tu as divisé 8 par 3,20 : on veut des euros par yaourt, $3,20 ÷ 8$."
+              },
+              "hint": "Calcule le prix d’un yaourt dans chaque pack, puis garde le plus petit.",
+              "steps": [
+                "Pack de 6 : $2,70 ÷ 6 = 0,45$ €.",
+                "Pack de 8 : $3,20 ÷ 8 = 0,40$ €.",
+                "Le moins cher à l’unité : 0,40 €."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a3-proportion",
+          "title": "Reconnaître une situation proportionnelle",
+          "goal": "Comparer deux tarifs de taxi sur une double droite pour voir lequel est proportionnel, puis le vérifier par le quotient.",
+          "minutes": 6,
+          "prereq": [
+            "a3-unitaire"
+          ],
+          "skills": [
+            "f-prop-recognize"
+          ],
+          "card": {
+            "intuition": "Proportionnel veut dire : doubler l’un double l’autre, et 0 donne 0. Le quotient (prix ÷ km) est le même partout.",
+            "body": "Test rapide : calculer $y ÷ x$ dans chaque colonne. S’il est toujours le même (le coefficient), c’est proportionnel. Un forfait de départ casse la proportionnalité : 0 km coûterait déjà quelque chose. Sur un graphique, une situation proportionnelle est une droite qui passe par l’origine."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Taxi A : 2 € par km. Taxi B : 4 € au départ, puis 2 € par km. Pour lequel le prix est-il proportionnel à la distance ?",
+              "options": [
+                "Les deux : le prix augmente avec la distance",
+                "Seulement A",
+                "Seulement B"
+              ],
+              "expect": 1,
+              "after": "Compare les deux taxis sur la double droite."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Affiche les prix pour 1, 2 et 3 km avec chaque taxi. Les traits sont verticaux quand le prix au km reste le même.",
+              "model": {
+                "kind": "dline",
+                "top": "km",
+                "bot": "€",
+                "tmax": 6,
+                "bmax": 12,
+                "pairs": [],
+                "sit": "",
+                "seenA": false,
+                "seenB": false
+              },
+              "actions": [
+                {
+                  "label": "Taxi A : 2 € par km",
+                  "do": {
+                    "pairs": "[[1, 2], [2, 4], [3, 6]]",
+                    "sit": "'A'",
+                    "seenA": true
+                  }
+                },
+                {
+                  "label": "Taxi B : 4 € + 2 € par km",
+                  "do": {
+                    "pairs": "[[1, 6], [2, 8], [3, 10]]",
+                    "sit": "'B'",
+                    "seenB": true
+                  }
+                }
+              ],
+              "say": "[[sit=='' ? 'Choisis un taxi.' : sit=='A' ? 'Taxi A : 2 ÷ 1 = 4 ÷ 2 = 6 ÷ 3 = 2 € par km, partout.' : 'Taxi B : 6 ÷ 1 = 6, 8 ÷ 2 = 4, 10 ÷ 3 ≈ 3,33 : le prix au km change.']]",
+              "goal": "seenA && seenB",
+              "recall": "s1",
+              "hint": "Essaie les deux boutons et regarde si les traits penchent.",
+              "reveal": "Taxi A : traits verticaux, 2 € par km partout, c’est proportionnel. Taxi B : traits penchés, car les 4 € du départ sont dus même pour 0 km. Doubler la distance (1 → 2 km) ne double pas le prix (6 € → 8 €)."
+            },
+            {
+              "id": "s3",
+              "type": "choice",
+              "role": "ecrire",
+              "skill": "f-prop-recognize",
+              "prompt": "Ce tableau est-il proportionnel ?",
+              "model": {
+                "kind": "ratio",
+                "rows": [
+                  [
+                    "Quantité",
+                    2,
+                    4,
+                    6,
+                    9
+                  ],
+                  [
+                    "Prix (€)",
+                    5,
+                    10,
+                    15,
+                    22.5
+                  ]
+                ]
+              },
+              "options": [
+                "Oui : prix ÷ quantité vaut 2,5 dans chaque colonne",
+                "Non : de 6 à 9 on ajoute 3, mais de 15 à 22,5 on ajoute 7,5",
+                "Non : 22,5 n’est pas un nombre entier"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "Les écarts ne sont pas égaux, et c’est normal : dans une proportion, on multiplie, on n’ajoute pas. Calcule le quotient de chaque colonne.",
+                "2": "Les décimaux n’empêchent rien : $22,5 ÷ 9 = 2,5$, comme dans les autres colonnes."
+              },
+              "hint": "Calcule prix ÷ quantité dans chaque colonne.",
+              "steps": [
+                "$5 ÷ 2 = 2,5$ ; $10 ÷ 4 = 2,5$ ; $15 ÷ 6 = 2,5$ ; $22,5 ÷ 9 = 2,5$.",
+                "Le quotient est constant : proportionnel, de coefficient 2,5."
+              ]
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-prop-recognize",
+              "prompt": "Ce tableau est proportionnel. Par quel nombre multiplie-t-on la ligne du haut pour obtenir celle du bas ?",
+              "model": {
+                "kind": "ratio",
+                "rows": [
+                  [
+                    "Temps (h)",
+                    2,
+                    3,
+                    5
+                  ],
+                  [
+                    "Distance (km)",
+                    150,
+                    225,
+                    375
+                  ]
+                ]
+              },
+              "answer": "75",
+              "calc": "150/2",
+              "traps": {
+                "1/75": "Tu as divisé le haut par le bas. Le coefficient transforme le haut en bas : distance ÷ temps.",
+                "148": "$150 - 2$ : dans une proportion, on passe d’une ligne à l’autre en multipliant."
+              },
+              "hint": "Calcule distance ÷ temps dans une colonne, puis vérifie dans une autre.",
+              "steps": [
+                "$150 ÷ 2 = 75$.",
+                "Vérification : $225 ÷ 3 = 75$ et $375 ÷ 5 = 75$.",
+                "Coefficient : 75 (km par heure)."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "choice",
+            "skill": "f-prop-recognize",
+            "prompt": "Streaming : 10 € par mois, plus 0,50 € par film loué. Le prix mensuel est-il proportionnel au nombre de films ?",
+            "options": [
+              "Oui : plus de films, plus cher",
+              "Non : avec 0 film, on paie déjà 10 €",
+              "Oui, de coefficient 0,50"
+            ],
+            "answer": 1,
+            "traps": {
+              "0": "« Plus de films, plus cher » ne suffit pas. 2 films : 11 € ; 4 films : 12 €. Doubler les films ne double pas le prix.",
+              "2": "0,50 € est le prix d’un film de plus, mais les 10 € fixes s’ajoutent : 2 films coûtent 11 €, pas 1 €."
+            },
+            "hint": "Que paie-t-on pour 0 film ? Le prix double-t-il quand le nombre de films double ?",
+            "steps": [
+              "0 film : 10 €, pas 0 €.",
+              "2 films : 11 € ; 4 films : 12 € : le prix ne double pas.",
+              "Ce n’est pas proportionnel."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "choice",
+              "skill": "f-prop-recognize",
+              "prompt": "Quelle situation est proportionnelle ?",
+              "options": [
+                "La taille d’un enfant et son âge",
+                "Le prix payé à la pompe et le nombre de litres",
+                "Le prix d’un taxi avec prise en charge et la distance",
+                "La note sur 20 et le temps de révision"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Un enfant de 10 ans ne mesure pas deux fois la taille d’un enfant de 5 ans.",
+                "2": "La prise en charge est payée même pour 0 km : ce n’est pas proportionnel.",
+                "3": "Réviser deux fois plus longtemps ne double pas la note."
+              },
+              "hint": "Cherche la situation où doubler l’un double toujours l’autre, et où 0 donne 0.",
+              "steps": [
+                "À la pompe, 0 L coûte 0 €.",
+                "2 fois plus de litres coûtent 2 fois plus cher : proportionnel."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-prop-recognize",
+              "prompt": "Ce tableau est-il proportionnel ?",
+              "model": {
+                "kind": "ratio",
+                "rows": [
+                  [
+                    "Places",
+                    2,
+                    3,
+                    5
+                  ],
+                  [
+                    "Prix (€)",
+                    18,
+                    27,
+                    40
+                  ]
+                ]
+              },
+              "options": [
+                "Oui, de coefficient 9",
+                "Non : $40 ÷ 5 = 8$, alors que $18 ÷ 2 = 27 ÷ 3 = 9$",
+                "On ne peut pas savoir sans graphique"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Vérifie toutes les colonnes : $40 ÷ 5 = 8$, pas 9. Une seule colonne différente suffit.",
+                "2": "Le calcul des quotients suffit : s’ils ne sont pas tous égaux, ce n’est pas proportionnel."
+              },
+              "hint": "Calcule prix ÷ places dans chaque colonne, y compris la dernière.",
+              "steps": [
+                "$18 ÷ 2 = 9$ et $27 ÷ 3 = 9$.",
+                "$40 ÷ 5 = 8$.",
+                "Les quotients diffèrent : pas proportionnel (sans doute une réduction de groupe)."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a3-reference",
+          "title": "Pourcentage de quoi ? La valeur de référence",
+          "goal": "Voir qu’un même écart de 20 € fait +25 % ou −20 % selon la valeur à laquelle on le compare, puis retrouver un prix avant une hausse.",
+          "minutes": 6,
+          "prereq": [
+            "a3-ecritures"
+          ],
+          "skills": [
+            "f-pct-reference"
+          ],
+          "card": {
+            "intuition": "Un pourcentage se calcule toujours par rapport à une valeur de référence : la valeur de départ pour une évolution, le total pour une proportion. Changer de référence change le pourcentage.",
+            "body": "De 80 € à 100 € : $20 ÷ 80 = 0,25$, soit +25 %. De 100 € à 80 € : $20 ÷ 100 = 0,2$, soit −20 %. Taux d’évolution = (arrivée − départ) ÷ départ. Pour retrouver le prix avant une hausse de 25 %, on divise par 1,25 ; on ne retire pas 25 % du prix d’arrivée."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Un jean passe de 80 € à 100 €, puis revient à 80 €. Le pourcentage de la hausse et celui de la baisse sont-ils égaux ?",
+              "options": [
+                "Oui : 20 % chaque fois",
+                "Non : hausse de 25 %, baisse de 20 %",
+                "Non : hausse de 20 %, baisse de 25 %"
+              ],
+              "expect": 1,
+              "after": "Compare l’écart aux deux prix, à l’étape suivante."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "L’écart vaut toujours 20 € (en rouge). Compare-le au prix de départ de la hausse (80 €), puis à celui de la baisse (100 €).",
+              "model": {
+                "kind": "bars",
+                "unit": "€",
+                "max": 110,
+                "items": [
+                  {
+                    "label": "80 €",
+                    "v": 80
+                  },
+                  {
+                    "label": "100 €",
+                    "v": 100,
+                    "part": 80
+                  }
+                ],
+                "hi": -1,
+                "ref": 0,
+                "seen80": false,
+                "seen100": false
+              },
+              "actions": [
+                {
+                  "label": "Hausse : comparer 20 € à 80 €",
+                  "do": {
+                    "hi": 0,
+                    "ref": 80,
+                    "seen80": true
+                  }
+                },
+                {
+                  "label": "Baisse : comparer 20 € à 100 €",
+                  "do": {
+                    "hi": 1,
+                    "ref": 100,
+                    "seen100": true
+                  }
+                }
+              ],
+              "say": "[[ref==0 ? 'Choisis la valeur de référence.' : 'Écart ÷ référence : 20 ÷ ' + ref + ' = ' + fmt(20/ref) + ', soit ' + fmt(2000/ref) + ' %.']]",
+              "goal": "seen80 && seen100",
+              "recall": "s1",
+              "hint": "Appuie sur les deux boutons et compare les deux pourcentages.",
+              "reveal": "Même écart de 20 €, mais 20 € pèsent plus sur 80 € que sur 100 € : +25 % à la hausse, −20 % à la baisse. Un pourcentage n’a de sens qu’avec sa référence."
+            },
+            {
+              "id": "s3",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-pct-reference",
+              "prompt": "Un salaire passe de 2 000 € à 2 100 €. Quel est le taux d’évolution, en % (le nombre seul) ?",
+              "answer": "5",
+              "calc": "(2100-2000)/2000*100",
+              "traps": {
+                "100/21": "Tu as divisé l’écart par la valeur d’arrivée (2 100 €). La référence d’une évolution est la valeur de départ : $100 ÷ 2000$.",
+                "100": "100 € est l’écart en euros. En pourcentage : $100 ÷ 2000 × 100$."
+              },
+              "hint": "Écart ÷ valeur de départ, puis × 100.",
+              "steps": [
+                "Écart : $2100 - 2000 = 100$ €.",
+                "$100 ÷ 2000 = 0,05$.",
+                "+5 %."
+              ]
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "ecrire",
+              "skill": "f-pct-reference",
+              "prompt": "Une classe compte 12 filles et 8 garçons. Quelle phrase est juste ?",
+              "options": [
+                "Les garçons représentent 40 % de la classe",
+                "Les garçons représentent $8 ÷ 12 ≈ 67$ % de la classe",
+                "Il y a 4 % de filles en plus"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "$8 ÷ 12$ compare les garçons aux filles, pas à la classe. La référence « la classe » compte 20 élèves : $8 ÷ 20 = 0,4$.",
+                "2": "4 est un écart en élèves, pas un pourcentage. Par rapport aux garçons, il y a $4 ÷ 8 = 50$ % de filles en plus."
+              },
+              "hint": "« de la classe » : la référence est l’effectif total, $12 + 8 = 20$.",
+              "steps": [
+                "Classe : $12 + 8 = 20$ élèves.",
+                "$8 ÷ 20 = 0,4$.",
+                "Les garçons font 40 % de la classe."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-pct-reference",
+            "src": "b-pe-initiale-01",
+            "prompt": "Après une hausse de 25 %, un jeu coûte 50 €. Quel était son prix avant la hausse, en € ?",
+            "answer": "40",
+            "calc": "50/1.25",
+            "traps": {
+              "37.5": "Enlever 25 % à 50 ne redonne pas la valeur de départ : les 25 % portaient sur la valeur de départ. Divise par 1,25.",
+              "62.5": "Tu as appliqué l’évolution une deuxième fois. Pour revenir en arrière, on divise par 1,25.",
+              "25": "On ne retire pas 25 unités : on divise par le coefficient 1,25."
+            },
+            "hint": "Départ × 1,25 = 50. Pour retrouver le départ, divise 50 par 1,25.",
+            "steps": [
+              "Prix de départ × 1,25 = 50.",
+              "Prix de départ = $50 ÷ 1,25 = 40$ €.",
+              "Vérification : $40 × 1,25 = 50$ ✓"
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-pct-reference",
+              "src": "b-pe-reciproque-01",
+              "prompt": "Le prix d’un jeu a connu une hausse de 25 %. Quel taux d’évolution, en %, le ramènerait à sa valeur de départ ? Écris le nombre signé, sans le symbole %.",
+              "answer": "-20",
+              "calc": "(1/1.25-1)*100",
+              "traps": {
+                "-25": "L’opposé ne suffit pas : −25 % porte sur la nouvelle valeur, plus grande que celle de départ. Calcule $1 ÷ 1,25$.",
+                "80": "80 % est la part à garder ; le taux est $80 - 100$."
+              },
+              "hint": "Le coefficient du retour est l’inverse : $1 ÷ 1,25$.",
+              "steps": [
+                "Coefficient de la hausse : 1,25.",
+                "Retour : $1 ÷ 1,25 = 0,8$.",
+                "$0,8 - 1 = -0,2$ : −20 %."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-pct-reference",
+              "src": "b-pe-initiale-02",
+              "prompt": "Après une baisse de 20 %, des baskets coûtent 48 €. Quel était leur prix avant la baisse, en € ?",
+              "answer": "60",
+              "calc": "48/0.8",
+              "traps": {
+                "57.6": "Ajouter 20 % à 48 ne redonne pas la valeur de départ : les 20 % portaient sur la valeur de départ. Divise par 0,8.",
+                "38.4": "Tu as appliqué l’évolution une deuxième fois. Pour revenir en arrière, on divise par 0,8.",
+                "68": "On ne rajoute pas 20 unités : on divise par le coefficient 0,8."
+              },
+              "hint": "Départ × 0,8 = 48. Divise 48 par 0,8.",
+              "steps": [
+                "Prix de départ × 0,8 = 48.",
+                "Prix de départ = $48 ÷ 0,8 = 60$ €.",
+                "Vérification : $60 × 0,8 = 48$ ✓"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a3-successives",
+          "title": "Évolutions successives : pourquoi −20 % puis +20 % ne ramène pas à 100 €",
+          "goal": "Appliquer à 100 € une baisse de 20 % puis une hausse de 20 %, voir pourquoi on arrive à 96 €, puis enchaîner des évolutions en multipliant les coefficients.",
+          "minutes": 7,
+          "prereq": [
+            "a3-reference"
+          ],
+          "skills": [
+            "f-pct-successive"
+          ],
+          "card": {
+            "intuition": "Chaque pourcentage s’applique à la valeur du moment. Après −20 %, il reste 80 € : les +20 % portent sur 80 €, soit seulement +16 €.",
+            "body": "Baisse de $t$ % : on multiplie par $1 - @frac{t}{100}$ ; hausse : par $1 + @frac{t}{100}$. Évolutions successives : on multiplie les coefficients. $100 × 0,8 × 1,2 = 100 × 0,96 = 96$ : −4 % au total. Les taux ne s’additionnent pas."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Un article à 100 € baisse de 20 %, puis augmente de 20 %. Son prix final ?",
+              "options": [
+                "100 € : −20 % et +20 % s’annulent",
+                "96 €",
+                "104 €"
+              ],
+              "expect": 1,
+              "after": "Applique les deux évolutions à l’étape suivante."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Applique des évolutions au prix de 100 €. Chaque barre montre le nouveau prix et l’écart en euros ; le pointillé marque 100 €.",
+              "model": {
+                "kind": "bars",
+                "unit": "€",
+                "max": 130,
+                "ref": 100,
+                "deltas": true,
+                "v": 100,
+                "items": [
+                  {
+                    "label": "départ",
+                    "v": 100
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "label": "Baisser de 20 %",
+                  "do": {
+                    "v": "v*8/10",
+                    "items": "items.concat([{ label: '−20 %', v: v*8/10 }])"
+                  },
+                  "guard": "items.length<5",
+                  "refuse": "Assez de barres : appuie sur « Recommencer » pour essayer un autre ordre."
+                },
+                {
+                  "label": "Augmenter de 20 %",
+                  "do": {
+                    "v": "v*12/10",
+                    "items": "items.concat([{ label: '+20 %', v: v*12/10 }])"
+                  },
+                  "guard": "items.length<5",
+                  "refuse": "Assez de barres : appuie sur « Recommencer » pour essayer un autre ordre."
+                }
+              ],
+              "say": "Prix : [[fmt(v)]] €[[items.length>1 ? ' — la dernière évolution a porté sur ' + fmt(items[items.length-2].v) + ' €' + (items[items.length-2].v==100 ? '.' : ', pas sur 100 €.') : '.']]",
+              "goal": "items.length>=3 && Math.abs(v-96)<1e-9",
+              "recall": "s1",
+              "hint": "Baisse de 20 %, puis augmente de 20 %. Compare les deux écarts en euros.",
+              "reveal": "−20 % de 100 € = −20 € → 80 €. Puis +20 % de 80 € = +16 € seulement → 96 €. La hausse porte sur une base plus petite. Avec les coefficients : $100 × 0,8 × 1,2 = 96$, soit −4 % au total, et dans l’autre ordre aussi : $100 × 1,2 × 0,8 = 96$."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "comprendre",
+              "title": "Le coefficient multiplicateur",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "baisse de 20 % : $× 0,8$",
+                  "hausse de 20 % : $× 1,2$",
+                  "les deux : $× 0,8 × 1,2 = × 0,96$",
+                  "$0,96 = 1 - 0,04$ : baisse de 4 %"
+                ]
+              },
+              "body": "Pour enchaîner des évolutions, on multiplie les coefficients ; on n’additionne jamais les taux. Le taux global se lit dans le coefficient global : 0,96 veut dire « il reste 96 % », donc −4 %."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-pct-successive",
+              "src": "b-pe-coefficient-02",
+              "prompt": "Le prix d’un forfait baisse de 30 %. Par quel nombre le prix est-il multiplié ?",
+              "answer": "0.7",
+              "calc": "1-0.3",
+              "answerLabel": "0,7",
+              "traps": {
+                "1.3": "C’est le coefficient d’une hausse de 30 %. Ici la valeur diminue : le coefficient est plus petit que 1.",
+                "0.3": "0,3 correspond seulement aux 30 % enlevés : il reste $1 - 0,3$.",
+                "30": "30 est le pourcentage, pas le coefficient : $1 - 0,3$."
+              },
+              "hint": "Après une baisse de 30 %, quelle part du prix reste-t-il ?",
+              "steps": [
+                "Il reste $100 - 30 = 70$ % du prix.",
+                "Coefficient : 0,7."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-pct-successive",
+              "prompt": "Un loyer de 500 € augmente de 2 % deux années de suite. Quel est le loyer final, en € ?",
+              "answer": "520.2",
+              "calc": "500*1.02*1.02",
+              "answerLabel": "520,20 €",
+              "traps": {
+                "520": "Tu as ajouté deux fois 2 % de 500 €. La deuxième hausse porte sur 510 €, pas sur 500 € : $500 × 1,02 × 1,02$.",
+                "510": "C’est le loyer après une seule année. Applique la deuxième hausse à 510 €."
+              },
+              "hint": "Multiplie 500 par 1,02, puis encore par 1,02.",
+              "steps": [
+                "Année 1 : $500 × 1,02 = 510$ €.",
+                "Année 2 : $510 × 1,02 = 520,2$ €.",
+                "Loyer final : 520,20 €."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-pct-successive",
+            "src": "b-pe-successives-03",
+            "prompt": "Le prix d’une console baisse de 50 %, puis augmente de 50 %. Quel est le taux d’évolution global, en % ? Écris le nombre signé, sans le symbole %.",
+            "answer": "-25",
+            "calc": "(0.5*1.5-1)*100",
+            "traps": {
+              "0": "Les taux successifs ne s’additionnent pas : la deuxième évolution porte sur la valeur déjà modifiée. Multiplie les coefficients.",
+              "75": "75 % est ce que vaut la valeur finale par rapport au départ ; le taux est $75 - 100$.",
+              "50": "Tu as gardé seulement la deuxième évolution : il faut combiner les deux coefficients."
+            },
+            "hint": "Coefficients : 0,5 puis 1,5. Multiplie-les.",
+            "steps": [
+              "$0,5 × 1,5 = 0,75$.",
+              "$0,75 - 1 = -0,25$.",
+              "−25 %."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-pct-successive",
+              "src": "b-pe-successives-01",
+              "prompt": "Le prix d’un jeu augmente de 20 %, puis baisse de 20 %. Quel est le taux d’évolution global, en % ? Écris le nombre signé, sans le symbole %.",
+              "answer": "-4",
+              "calc": "(1.2*0.8-1)*100",
+              "traps": {
+                "0": "Les taux successifs ne s’additionnent pas : la deuxième évolution porte sur la valeur déjà modifiée. Multiplie les coefficients.",
+                "96": "96 % est ce que vaut la valeur finale par rapport au départ ; le taux est $96 - 100$.",
+                "-20": "Tu as gardé seulement la deuxième évolution : il faut combiner les deux coefficients."
+              },
+              "hint": "Coefficients : 1,2 puis 0,8. Multiplie-les.",
+              "steps": [
+                "$1,2 × 0,8 = 0,96$.",
+                "$0,96 - 1 = -0,04$.",
+                "−4 %."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-pct-successive",
+              "src": "b-pe-successives-02",
+              "prompt": "Le nombre d’abonnés d’une chaîne augmente de 10 % en janvier, puis de 10 % en février. Quel est le taux d’évolution global, en % ?",
+              "answer": "21",
+              "calc": "(1.1*1.1-1)*100",
+              "traps": {
+                "20": "Les taux successifs ne s’additionnent pas : la deuxième évolution porte sur la valeur déjà modifiée. Multiplie les coefficients.",
+                "121": "121 % est ce que vaut la valeur finale par rapport au départ ; le taux est $121 - 100$.",
+                "10": "Tu as gardé seulement la deuxième évolution : il faut combiner les deux coefficients."
+              },
+              "hint": "Coefficients : 1,1 puis 1,1. Multiplie-les.",
+              "steps": [
+                "$1,1 × 1,1 = 1,21$.",
+                "$1,21 - 1 = 0,21$.",
+                "+21 %."
+              ]
             }
           ]
         }
