@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "start": "a2-equiv",
+  "skills": {
+    "f-frac-equiv":   { "title": "Reconnaître et fabriquer des fractions égales", "lesson": "a2-equiv", "prereq": [] },
+    "f-eq-balance":   { "title": "Garder une égalité vraie (balance)", "lesson": "b1-balance", "prereq": [] },
+    "f-sigma-select": { "title": "Repérer les lignes d’une somme Σ", "lesson": "b3-sigma", "prereq": [] },
+    "f-idx-value":    { "title": "Distinguer indice et valeur", "lesson": "b3-sigma", "prereq": ["f-sigma-select"] },
+    "f-sigma-sum":    { "title": "Calculer une somme Σ", "lesson": "b3-sigma", "prereq": ["f-idx-value"] },
+    "f-mean-count":   { "title": "Diviser par le bon nombre de termes", "lesson": "b3-sigma", "prereq": ["f-sigma-sum"] }
+  },
+  "modules": [
+    {
+      "id": "A2", "title": "Fractions et décimaux", "group": "Socle",
+      "lessons": [
+        {
+          "id": "a2-equiv", "title": "Pourquoi deux fractions peuvent être égales",
+          "goal": "Montrer avec une barre que $@frac{2}{3}$ et $@frac{4}{6}$ ont la même longueur, puis trouver une fraction égale avec un dénominateur imposé.",
+          "minutes": 5, "prereq": [], "skills": ["f-frac-equiv"],
+          "card": {
+            "intuition": "Couper chaque part en deux donne deux fois plus de parts, chacune deux fois plus petite : la longueur colorée ne bouge pas.",
+            "body": "$@frac{a}{b} = @frac{a × k}{b × k}$ pour tout $k$ non nul : on redécoupe chaque part en $k$ morceaux. Exemple : $@frac{2}{3} = @frac{4}{6} = @frac{8}{12}$. Changer seulement le dénominateur change la taille des parts, donc la quantité."
+          },
+          "steps": [
+            {
+              "id": "s1", "type": "predict", "role": "predire",
+              "model": { "kind": "fracbar", "parts": 3, "colored": 2 },
+              "prompt": "Cette barre représente une unité. Deux tiers sont colorés. Si on coupe chaque tiers en deux, que devient la longueur colorée ?",
+              "options": ["Elle grandit", "Elle diminue", "Elle reste la même"], "expect": 2,
+              "after": "Vérifie en coupant toi-même, à l’étape suivante."
+            },
+            {
+              "id": "s2", "type": "explore", "role": "manipuler",
+              "prompt": "Coupe chaque part de la barre du bas en deux, puis compare avec la barre du haut.",
+              "model": { "kind": "fracbar", "parts": 3, "colored": 2, "label": "après", "ref": { "parts": 3, "colored": 2, "label": "avant" } },
+              "actions": [ { "label": "Couper chaque part en deux", "do": { "parts": "parts*2", "colored": "colored*2" }, "guard": "parts<12", "refuse": "Les parts sont déjà très fines : l’essentiel est visible." } ],
+              "say": "Barre du bas : [[colored]] parts colorées sur [[parts]].",
+              "goal": "parts==6", "recall": "s1",
+              "hint": "Appuie sur « Couper chaque part en deux », puis regarde où s’arrête la partie colorée.",
+              "reveal": "$@frac{2}{3}$ est devenu $@frac{4}{6}$ : deux fois plus de parts, chacune deux fois plus petite. La partie colorée s’arrête exactement au même endroit."
+            },
+            {
+              "id": "s3", "type": "read", "role": "relier", "title": "Le même point sur la droite",
+              "model": { "kind": "numline", "min": 0, "max": 1, "den": 6, "points": [ { "v": "2/3", "label": "2/3" }, { "v": "4/6", "label": "4/6" } ] },
+              "body": "Sur une droite graduée en sixièmes, $@frac{4}{6}$ est à 4 graduations de 0. C’est aussi le point $@frac{2}{3}$. Deux fractions égales sont deux noms d’un même nombre."
+            },
+            {
+              "id": "s4", "type": "choice", "role": "ecrire", "skill": "f-frac-equiv",
+              "prompt": "Quelle phrase explique $@frac{2}{3} = @frac{4}{6}$ ?",
+              "options": [
+                "On a ajouté 2 au numérateur et au dénominateur.",
+                "Il y a 2 fois plus de parts et 2 fois plus de parts colorées : même longueur, découpée plus finement.",
+                "$@frac{4}{6}$ est plus grand, car 6 est plus grand que 3."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Ajouter ne garde pas la longueur : avec +2, $@frac{1}{2}$ deviendrait $@frac{3}{4}$, qui est plus grand. Sur la barre, tu as multiplié par 2.",
+                "2": "Un plus grand dénominateur veut dire des parts plus petites. Ici il y a plus de parts, mais chacune est deux fois plus petite."
+              },
+              "hint": "Repense au geste : qu’est-il arrivé à chaque part, et aux parts colorées ?",
+              "steps": [
+                "Couper chaque tiers en 2 donne 6 parts : le dénominateur est multiplié par 2.",
+                "Chaque part colorée devient 2 parts colorées : le numérateur est multiplié par 2.",
+                "La longueur colorée n’a pas changé, donc $@frac{2}{3} = @frac{4}{6}$."
+              ]
+            },
+            {
+              "id": "s5", "type": "number", "role": "pratiquer", "skill": "f-frac-equiv",
+              "model": { "kind": "fracbar", "parts": 4, "colored": 3 },
+              "prompt": "Complète $@frac{3}{4} = @frac{?}{12}$. Quel est le numérateur ?",
+              "answer": "9", "calc": "3*12/4", "accept": "integer",
+              "traps": {
+                "3": "Des douzièmes sont 3 fois plus petits que des quarts : $@frac{3}{12}$ est bien plus petit que $@frac{3}{4}$. Il faut 3 fois plus de parts.",
+                "11": "Ajouter 8 en haut et en bas ne garde pas la longueur. De 4 à 12, on multiplie par 3 : fais pareil en haut."
+              },
+              "hint": "Pour passer des quarts aux douzièmes, chaque quart est coupé en 3. Combien de douzièmes dans 3 quarts ?",
+              "steps": [ "$4 × 3 = 12$ : chaque quart est coupé en 3 morceaux.", "Les 3 quarts colorés deviennent $3 × 3 = 9$ douzièmes.", "Donc $@frac{3}{4} = @frac{9}{12}$." ]
+            }
+          ],
+          "transfer": {
+            "type": "place", "skill": "f-frac-equiv",
+            "model": { "kind": "numline", "min": 0, "max": 1, "den": 10, "marker": 0 },
+            "prompt": "Autre droite, autre échelle : elle est graduée en dixièmes. Place $@frac{3}{5}$ (flèches ou appui sur une graduation).",
+            "answer": "3/5", "calc": "3/5", "answerLabel": "6 dixièmes, car $@frac{3}{5} = @frac{6}{10}$",
+            "traps": { "3/10": "Tu as avancé de 3 graduations, mais ici une graduation vaut $@frac{1}{10}$, pas $@frac{1}{5}$. Un cinquième, c’est 2 dixièmes." },
+            "hint": "Combien de dixièmes dans un cinquième ? Imagine chaque cinquième coupé en 2.",
+            "steps": [ "Un cinquième vaut deux dixièmes : $@frac{1}{5} = @frac{2}{10}$.", "Donc $@frac{3}{5} = @frac{6}{10}$.", "Le point est à 6 graduations après 0." ]
+          },
+          "reserve": [
+            {
+              "type": "number", "skill": "f-frac-equiv",
+              "model": { "kind": "fracbar", "parts": 5, "colored": 2 },
+              "prompt": "Complète $@frac{2}{5} = @frac{?}{15}$. Quel est le numérateur ?",
+              "answer": "6", "calc": "2*15/5", "accept": "integer",
+              "traps": { "2": "Des quinzièmes sont 3 fois plus petits que des cinquièmes : il en faut 3 fois plus.", "12": "Ajouter 10 en haut et en bas ne garde pas la longueur. De 5 à 15, on multiplie par 3." },
+              "hint": "Chaque cinquième est coupé en 3 pour obtenir des quinzièmes.",
+              "steps": [ "$5 × 3 = 15$.", "$2 × 3 = 6$.", "$@frac{2}{5} = @frac{6}{15}$." ]
+            },
+            {
+              "type": "choice", "skill": "f-frac-equiv",
+              "prompt": "Quelle fraction est égale à $@frac{5}{6}$ ?",
+              "options": ["$@frac{6}{7}$", "$@frac{10}{12}$", "$@frac{5}{12}$", "$@frac{10}{6}$"], "answer": 1,
+              "values": ["6/7", "10/12", "5/12", "10/6"], "target": "5/6",
+              "traps": {
+                "0": "Ajouter 1 en haut et en bas change la quantité : $@frac{6}{7}$ est un peu plus grand que $@frac{5}{6}$.",
+                "2": "Seul le dénominateur a doublé : les parts sont deux fois plus petites, la quantité est divisée par 2.",
+                "3": "Seul le numérateur a doublé : c’est deux fois plus que $@frac{5}{6}$."
+              },
+              "hint": "Une fraction égale s’obtient en multipliant le haut et le bas par le même nombre.",
+              "steps": [ "$@frac{5 × 2}{6 × 2} = @frac{10}{12}$.", "On a coupé chaque sixième en deux : même longueur." ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B1", "title": "Premiers pas en algèbre", "group": "Algèbre",
+      "lessons": [
+        {
+          "id": "b1-balance", "title": "Garder l’égalité",
+          "goal": "Résoudre $2x + 3 = 11$ en faisant toujours le même geste des deux côtés, puis vérifier la solution.",
+          "minutes": 5, "prereq": [], "skills": ["f-eq-balance"],
+          "card": {
+            "intuition": "Une équation est une balance équilibrée : si tu fais le même geste des deux côtés, elle reste équilibrée.",
+            "body": "Pour isoler $x$, on défait les opérations en faisant la même chose aux deux membres : retirer 3 des deux côtés, puis partager les deux côtés en 2. On vérifie en remplaçant $x$ dans l’équation de départ : $2 × 4 + 3 = 11$."
+          },
+          "steps": [
+            {
+              "id": "s1", "type": "read", "role": "comprendre", "title": "Une égalité est une balance",
+              "model": { "kind": "balance", "lx": 2, "lu": 3, "rx": 0, "ru": 11, "x": 4 },
+              "body": "$2x + 3 = 11$ dit : deux boîtes identiques et 3 unités pèsent autant que 11 unités. Chaque boîte contient le même nombre inconnu $x$. Le signe = veut dire « même quantité des deux côtés »."
+            },
+            {
+              "id": "s2", "type": "predict", "role": "predire",
+              "prompt": "Tu veux te débarrasser des 3 unités de gauche. Que faire pour que la balance reste équilibrée ?",
+              "options": ["Les retirer seulement à gauche", "Retirer 3 unités des deux côtés", "Retirer 3 unités seulement à droite"], "expect": 1,
+              "after": "Essaie les gestes sur la balance, à l’étape suivante."
+            },
+            {
+              "id": "s3", "type": "explore", "role": "manipuler",
+              "prompt": "Trouve ce que vaut une boîte. Essaie les gestes et regarde la balance.",
+              "model": { "kind": "balance", "lx": 2, "lu": 3, "rx": 0, "ru": 11, "x": 4 },
+              "actions": [
+                { "label": "Retirer 3 à gauche", "do": { "lu": "lu-3" }, "guard": "lu>=3", "refuse": "Il n’y a plus 3 unités à gauche." },
+                { "label": "Retirer 3 à droite", "do": { "ru": "ru-3" }, "guard": "ru>=3", "refuse": "Il n’y a plus 3 unités à droite." },
+                { "label": "Retirer 3 des deux côtés", "do": { "lu": "lu-3", "ru": "ru-3" }, "guard": "lu>=3 && ru>=3", "refuse": "Il faut au moins 3 unités de chaque côté pour les retirer." },
+                { "label": "Partager chaque côté en 2 groupes égaux", "do": { "lx": "lx/2", "lu": "lu/2", "rx": "rx/2", "ru": "ru/2" }, "guard": "lx%2==0 && lu%2==0 && rx%2==0 && ru%2==0 && lx+rx>1", "refuse": "Impossible de faire deux groupes égaux sans couper une unité : retire d’abord les unités en trop." }
+              ],
+              "checks": [ { "if": "!bal", "msg": "La balance penche : la nouvelle écriture n’est plus une égalité vraie. Appuie sur « Recommencer » et fais le même geste des deux côtés." } ],
+              "say": "Écriture : $[[eq]]$",
+              "goal": "lx==1 && lu==0 && rx==0 && bal", "recall": "s2",
+              "hint": "Commence par « Retirer 3 des deux côtés ». Il reste alors 2 boîtes d’un côté : partage chaque côté en 2.",
+              "reveal": "Une boîte vaut 4. Chaque geste a été fait des deux côtés, donc l’égalité est restée vraie à chaque étape."
+            },
+            {
+              "id": "s4", "type": "number", "role": "pratiquer", "skill": "f-eq-balance",
+              "prompt": "Vérifie la solution : remplace $x$ par 4 dans $2x + 3$. Quel nombre obtiens-tu ?",
+              "answer": "11", "calc": "2*4+3",
+              "traps": { "27": "$2x$ ne veut pas dire « 24 » : $2x$ veut dire $2 × x$, donc $2 × 4$." },
+              "hint": "$2x$ veut dire $2 × x$. Calcule $2 × 4$, puis ajoute 3.",
+              "steps": [ "$2 × 4 = 8$.", "$8 + 3 = 11$.", "On retrouve 11, le membre de droite : $x = 4$ est bien la solution." ]
+            }
+          ],
+          "transfer": {
+            "type": "number", "skill": "f-eq-balance",
+            "prompt": "Autre équation, autre ordre : résous $3x − 5 = 16$. Combien vaut $x$ ?",
+            "answer": "7", "calc": "(16+5)/3",
+            "traps": {
+              "11/3": "Tu as retiré 5 des deux côtés. Mais à gauche il y a « − 5 » : pour l’annuler, on ajoute 5 des deux côtés. Les deux membres ont-ils subi le même geste, et le bon ?",
+              "21": "$3x = 21$ : c’est la valeur de trois $x$. Il reste à partager les deux côtés en 3."
+            },
+            "hint": "Pour défaire « − 5 », ajoute 5 des deux côtés. Puis partage les deux côtés en 3. À chaque étape, vérifie que les deux membres ont reçu le même geste.",
+            "steps": [ "$3x − 5 + 5 = 16 + 5$, donc $3x = 21$.", "On partage les deux côtés en 3 : $x = 7$.", "Vérification : $3 × 7 − 5 = 21 − 5 = 16$ ✓" ]
+          },
+          "reserve": [
+            {
+              "type": "number", "skill": "f-eq-balance",
+              "prompt": "Résous $4x + 1 = 13$. Combien vaut $x$ ?",
+              "answer": "3", "calc": "(13-1)/4",
+              "traps": { "12": "$4x = 12$ : c’est la valeur de quatre $x$. Partage les deux côtés en 4.", "7/2": "Tu as ajouté 1 au lieu de le retirer : pour défaire « + 1 », on retire 1 des deux côtés." },
+              "hint": "Retire 1 des deux côtés, puis partage en 4.",
+              "steps": [ "$4x + 1 − 1 = 13 − 1$, donc $4x = 12$.", "$x = 12 ÷ 4 = 3$.", "Vérification : $4 × 3 + 1 = 13$ ✓" ]
+            },
+            {
+              "type": "number", "skill": "f-eq-balance",
+              "prompt": "Résous $2x − 7 = 9$. Combien vaut $x$ ?",
+              "answer": "8", "calc": "(9+7)/2",
+              "traps": { "1": "Tu as retiré 7. Pour défaire « − 7 », on ajoute 7 des deux côtés.", "16": "$2x = 16$ : il reste à partager les deux côtés en 2." },
+              "hint": "Ajoute 7 des deux côtés, puis partage en 2.",
+              "steps": [ "$2x − 7 + 7 = 9 + 7$, donc $2x = 16$.", "$x = 16 ÷ 2 = 8$.", "Vérification : $2 × 8 − 7 = 9$ ✓" ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B3", "title": "Lire le langage des maths", "group": "Algèbre",
+      "lessons": [
+        {
+          "id": "b3-sigma", "title": "Une somme Σ est une liste qu’on additionne",
+          "goal": "Sélectionner les termes d’une somme Σ dans un tableau, les additionner, puis diviser par le bon nombre de termes.",
+          "minutes": 6, "prereq": [], "skills": ["f-sigma-select", "f-idx-value", "f-sigma-sum", "f-mean-count"],
+          "card": {
+            "intuition": "L’indice $i$ est le numéro de la ligne ; $x_i$ est ce qui est écrit sur cette ligne. Σ dit quelles lignes additionner.",
+            "body": "$@sum{i=2}{4} x_i = x_2 + x_3 + x_4$ : les bornes sont comprises. On additionne les valeurs, pas les numéros. Pour une moyenne, on divise par le nombre de termes, ici 3."
+          },
+          "steps": [
+            {
+              "id": "s1", "type": "read", "role": "comprendre", "title": "Indice et valeur",
+              "model": { "kind": "table", "name": "x", "start": 1, "values": [5, 2, 8, 4] },
+              "body": "$x_i$ se lit « x indice i » : c’est la valeur écrite sur la ligne numéro $i$. Ici $x_3 = 8$. Et $@sum{i=2}{4} x_i$ se lit « somme des $x_i$ pour $i$ allant de 2 à 4 » : on additionne les valeurs des lignes 2, 3 et 4."
+            },
+            {
+              "id": "s2", "type": "rows", "role": "manipuler", "skill": "f-sigma-select",
+              "prompt": "Touche les lignes utilisées par $@sum{i=2}{4} x_i$.",
+              "table": { "name": "x", "start": 1, "values": [5, 2, 8, 4] }, "answer": [2, 3, 4],
+              "hint": "Les bornes sont sous et sur le Σ : de $i = 2$ jusqu’à $i = 4$, bornes comprises.",
+              "steps": [ "Borne du bas : $i = 2$. Borne du haut : $i = 4$.", "On prend toutes les lignes de 2 à 4 : lignes 2, 3 et 4." ]
+            },
+            {
+              "id": "s3", "type": "choice", "role": "ecrire", "skill": "f-idx-value",
+              "prompt": "Quelle écriture développe $@sum{i=2}{4} x_i$ ?",
+              "table": { "name": "x", "start": 1, "values": [5, 2, 8, 4] },
+              "options": ["$2 + 3 + 4$", "$2 + 8 + 4$", "$5 + 2 + 8 + 4$"], "answer": 1,
+              "traps": {
+                "0": "$2 + 3 + 4$ reprend les étiquettes des lignes (les indices $i$), pas les valeurs. On additionne $x_2$, $x_3$ et $x_4$, lus dans la colonne valeur.",
+                "2": "Ce sont toutes les lignes. La somme commence à $i = 2$ : $x_1$ n’en fait pas partie."
+              },
+              "hint": "Pour chaque ligne choisie, lis ce qui est écrit dans la colonne « valeur ».",
+              "steps": [ "$x_2 = 2$, $x_3 = 8$, $x_4 = 4$.", "Donc $@sum{i=2}{4} x_i = 2 + 8 + 4$." ]
+            },
+            {
+              "id": "s4", "type": "number", "role": "pratiquer", "skill": "f-sigma-sum",
+              "prompt": "Calcule $@sum{i=2}{4} x_i$.",
+              "table": { "name": "x", "start": 1, "values": [5, 2, 8, 4] },
+              "answer": "14", "calc": "2+8+4",
+              "traps": { "9": "$2 + 3 + 4 = 9$ additionne les numéros des lignes. Additionne les valeurs $x_2$, $x_3$, $x_4$.", "19": "Tu as pris toutes les lignes. La somme commence à $i = 2$." },
+              "hint": "Additionne $x_2 + x_3 + x_4$.",
+              "steps": [ "$x_2 + x_3 + x_4 = 2 + 8 + 4$.", "$= 14$." ]
+            },
+            {
+              "id": "s5", "type": "number", "role": "pratiquer", "skill": "f-mean-count",
+              "prompt": "Les valeurs 2, 8 et 4 ont pour somme 14. Quelle est leur moyenne ? (valeur exacte, une fraction est acceptée)",
+              "answer": "14/3", "calc": "(2+8+4)/3",
+              "traps": {
+                "7/2": "Tu as divisé par 4 : c’est la borne du haut, ou le nombre de lignes du tableau. La somme a 3 termes ($i = 2, 3, 4$) : on divise par 3.",
+                "14": "14 est la somme. La moyenne partage cette somme entre les 3 valeurs."
+              },
+              "hint": "Moyenne = somme ÷ nombre de valeurs additionnées. Combien de termes dans la somme ?",
+              "steps": [ "La somme a 3 termes : $x_2$, $x_3$, $x_4$.", "Moyenne $= @frac{14}{3}$, environ 4,67." ]
+            }
+          ],
+          "transfer": {
+            "type": "number", "skill": "f-sigma-sum",
+            "prompt": "Nouveau tableau, qui commence à $i = 0$. Calcule $@sum{i=0}{2} y_i$.",
+            "table": { "name": "y", "start": 0, "values": [3, 7, 1, 6] },
+            "answer": "11", "calc": "3+7+1",
+            "traps": {
+              "14": "Tu as pris les lignes 1 à 3. Ici la première ligne est $i = 0$ : $y_0 = 3$ fait partie de la somme.",
+              "3": "$0 + 1 + 2 = 3$ : ce sont les indices. Additionne les valeurs $y_0$, $y_1$, $y_2$."
+            },
+            "hint": "Repère d’abord les lignes $i = 0$, $1$ et $2$, puis additionne leurs valeurs.",
+            "steps": [ "Lignes $i = 0, 1, 2$ : $y_0 = 3$, $y_1 = 7$, $y_2 = 1$.", "$3 + 7 + 1 = 11$." ]
+          },
+          "reserve": [
+            {
+              "type": "number", "skill": "f-sigma-sum",
+              "prompt": "Les deux bornes sont égales : calcule $@sum{i=3}{3} x_i$.",
+              "table": { "name": "x", "start": 1, "values": [5, 2, 8, 4] },
+              "answer": "8", "calc": "8",
+              "traps": { "3": "3 est l’indice. La somme a un seul terme : $x_3$, la valeur de la ligne 3.", "0": "La somme de $i = 3$ à $3$ n’est pas vide : elle contient un terme, $x_3$." },
+              "hint": "De $i = 3$ à $i = 3$ : une seule ligne.",
+              "steps": [ "Un seul terme : $x_3$.", "$x_3 = 8$." ]
+            },
+            {
+              "type": "rows", "skill": "f-sigma-select",
+              "prompt": "Touche les lignes de $@sum{i=0}{2} z_i$.",
+              "table": { "name": "z", "start": 0, "values": [4, 9, 2, 5, 1] }, "answer": [0, 1, 2],
+              "hint": "Le tableau commence à $i = 0$. Prends les lignes de 0 à 2, bornes comprises.",
+              "steps": [ "Lignes $i = 0$, $1$ et $2$ : trois lignes." ]
+            },
+            {
+              "type": "choice", "skill": "f-idx-value",
+              "prompt": "Dans ce tableau, que vaut $w_3$ ?",
+              "table": { "name": "w", "start": 1, "values": [7, 3, 9] },
+              "options": ["3", "9", "7"], "answer": 1,
+              "traps": { "0": "3 est l’indice, le numéro de la ligne. $w_3$ est la valeur écrite sur la ligne 3.", "2": "7 est sur la ligne 1. Cherche la ligne $i = 3$." },
+              "hint": "Trouve la ligne $i = 3$ et lis sa valeur.",
+              "steps": [ "Ligne $i = 3$ : la valeur est 9.", "Donc $w_3 = 9$." ]
+            },
+            {
+              "type": "number", "skill": "f-mean-count",
+              "prompt": "Calcule la moyenne de $v_2$, $v_3$ et $v_4$.",
+              "table": { "name": "v", "start": 1, "values": [6, 4, 9, 2] },
+              "answer": "5", "calc": "(4+9+2)/3",
+              "traps": { "15/4": "Tu as divisé par 4. Il y a 3 termes : $v_2$, $v_3$, $v_4$.", "15": "15 est la somme. Divise par le nombre de termes." },
+              "hint": "Additionne les trois valeurs, puis divise par 3.",
+              "steps": [ "$v_2 + v_3 + v_4 = 4 + 9 + 2 = 15$.", "Moyenne $= 15 ÷ 3 = 5$." ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

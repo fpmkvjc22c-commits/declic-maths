@@ -5,7 +5,8 @@ const ASSETS = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'content/meta.json', 'content/questions.json', 'content/cartes.json', 'content/flash.json',
-  'content/videos.json', 'content/programme.json', 'content/bases.json', 'content/visuels.json'
+  'content/videos.json', 'content/programme.json', 'content/bases.json', 'content/visuels.json',
+  'fond.js', 'content/fondations.json'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));

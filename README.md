@@ -13,6 +13,8 @@ Puis ouvrir http://localhost:8765 (le mode hors ligne demande http(s), pas `file
 ```
 node scripts/check-content.mjs   # recalcule toutes les réponses du contenu
 node scripts/e2e.mjs             # parcours complet dans Chrome sans fenêtre (390 px, hors ligne, mise à jour, export/import)
+node scripts/check-fondations.mjs  # fondations interactives : structure, réponses recalculées, manipulations rejouées
+node scripts/e2e-fondations.mjs    # pilote des fondations dans Chrome sans fenêtre (voir docs/fondations-reprise.md)
 ```
 
 ## Organisation

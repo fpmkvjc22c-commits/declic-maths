@@ -3,7 +3,7 @@
 const APP_VERSION = '0.4.0';
 const STORE_KEY = 'declic-maths';
 const DATA_VERSION = 1;
-const ANSWERABLE = ['choice', 'number', 'rows', 'terms'];
+const ANSWERABLE = ['choice', 'number', 'rows', 'terms', 'place'];
 const PLAN = {
   5:  { flash: 1, review: 1, fresh: 3,  paper: 0 },
   15: { flash: 2, review: 3, fresh: 7,  paper: 0 },
@@ -18,7 +18,8 @@ const BLOCK = {
   parcours: { ic: '◇', label: 'Parcours Statistics' },
   melange: { ic: '✦', label: 'Mélange des compétences' },
   papier: { ic: '✎', label: 'Exercice sur papier' },
-  diag: { ic: '◎', label: 'Diagnostic' }
+  diag: { ic: '◎', label: 'Diagnostic' },
+  fond: { ic: '◆', label: 'Fondations' }
 };
 
 let C = null;   // contenu
@@ -81,7 +82,8 @@ const rich = str => str == null ? '' : String(str).split('$').map((seg, k) => k 
 function freshState() {
   return { v: DATA_VERSION, created: Date.now(), attempts: [], seen: {}, flashSeen: {}, pathPos: {}, session: null,
     days: {}, diag: { idx: 0, results: {}, done: false }, videos: {}, videoOfDay: null,
-    settings: { duration: 30, exams: [] }, firstDone: false, lastExport: null };
+    settings: { duration: 30, exams: [] }, firstDone: false, lastExport: null,
+    fond: { done: {}, pred: {} }, parked: null };
 }
 function migrate(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.attempts)) return freshState();
@@ -119,7 +121,7 @@ function streak() {
 function skillInfo(skill) {
   const at = S.attempts.filter(a => a.s === skill);
   if (!at.length) return { state: 'new', fails: 0 };
-  const clean = at.filter(a => a.ok && !a.help);
+  const clean = at.filter(a => a.ok && !a.help && !a.g); // une étape guidée d'activité ne prouve pas la maîtrise
   const qs = new Set(clean.map(a => a.q));
   const first = clean[0];
   const delayed = !!first && clean.some(a => dayKey(new Date(a.t)) !== dayKey(new Date(first.t)) && a.t - first.t >= 12 * 3600e3);
@@ -132,12 +134,12 @@ function skillInfo(skill) {
 }
 function record(q, qid, ok, help, ctx) {
   if (!q.skill) return;
-  S.attempts.push({ t: Date.now(), q: qid, s: q.skill, ok: !!ok, help: !!help, ctx });
+  S.attempts.push({ t: Date.now(), q: qid, s: q.skill, ok: !!ok, help: !!help, ctx, ...(q.guided ? { g: 1 } : {}) });
   if (S.attempts.length > 3000) S.attempts = S.attempts.slice(-3000);
 }
 function pickVariant(skill, exclude = []) {
   const ahead = aheadIds();
-  const ids = Object.keys(C.q).filter(id => C.q[id].skill === skill && ANSWERABLE.includes(C.q[id].type) && !exclude.includes(id) && !ahead.includes(id));
+  const ids = Object.keys(C.q).filter(id => C.q[id].skill === skill && ANSWERABLE.includes(C.q[id].type) && !C.q[id].guided && !exclude.includes(id) && !ahead.includes(id));
   if (!ids.length) return null;
   const min = Math.min(...ids.map(id => S.seen[id] || 0));
   return rnd(ids.filter(id => (S.seen[id] || 0) === min));
@@ -224,13 +226,13 @@ function go(v) {
   view = v;
   const tabs = $('#tabs');
   tabs.hidden = v === 'player' || v === 'end';
-  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === v));
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === (v === 'fond' ? 'path' : v)));
   render(); window.scrollTo(0, 0);
 }
 function render() {
   const app = $('#app');
   app.className = '';
-  const fn = { home: viewHome, path: viewPath, progress: viewProgress, more: viewMore, player: viewPlayer, end: viewEnd }[view] || viewHome;
+  const fn = { home: viewHome, path: viewPath, progress: viewProgress, more: viewMore, player: viewPlayer, end: viewEnd, fond: viewFond }[view] || viewHome;
   app.innerHTML = '';
   fn(app);
 }
@@ -337,6 +339,8 @@ function viewHome(app) {
     </div>
     ${S.firstDone ? `<div class="seg dur" role="group" aria-label="Durée">${[5, 15, 30].map(d => `<button data-d="${d}" class="${S.settings.duration === d ? 'on' : ''}">${d} min</button>`).join('')}</div>` : ''}
 
+    ${fondHomeCard()}
+
     ${rev.length ? `<h2>À revoir maintenant</h2>
       <button class="li" id="rev"><div><b>${rev.length} compétence${rev.length > 1 ? 's' : ''} à reprendre</b><div class="meta">${rev.map(sk => esc(C.meta.skills[sk].title)).join(' · ')}</div></div><span class="chip ko">↺ ${rev.length}</span></button>` : ''}
 
@@ -366,6 +370,7 @@ function viewHome(app) {
   if ($('#rev')) $('#rev').onclick = () => startSession('review');
   if ($('#diag')) $('#diag').onclick = () => startSession('diag');
   if ($('#upd')) $('#upd').onclick = applyUpdate;
+  fondBind();
   if ($('#addex')) $('#addex').onclick = () => { go('more'); setTimeout(() => $('#exams')?.scrollIntoView({ block: 'center' }), 50); };
   $('#vlink').onclick = () => { (S.videos[v.id] ||= {}).opened = Date.now(); save(); };
   $$('#vq .opt').forEach(b => b.onclick = () => {
@@ -394,13 +399,14 @@ function viewPlayer(app) {
   app.innerHTML = `
     <div class="ptop"><button class="close" id="quit" aria-label="Fermer et garder ma place">✕</button>
       <div class="bar-prog"><i style="width:${pct}%"></i></div><span class="pcount">${s.idx + 1}/${s.items.length}</span></div>
-    <div class="tag">${BLOCK[it.block]?.ic || ''} ${BLOCK[it.block]?.label || ''}</div>
+    <div class="tag">${BLOCK[it.block]?.ic || ''} ${BLOCK[it.block]?.label || ''}${it.role && F_ROLE[it.role] ? ` · <b>${F_ROLE[it.role]}</b>` : ''}</div>
     <div id="stage"></div>
     <div style="height:${it.kind === 'q' && ['number', 'terms'].includes(C.q[it.id]?.type) ? 330 : 150}px"></div>
     <div class="dock"><div class="in" id="dock"></div></div>`;
   $('#quit').onclick = () => { save(); toast('Place gardée. Tu reprendras ici.'); go('home'); };
   const stage = $('#stage');
   if (it.kind === 'flash') return playFlash(stage, it);
+  if (it.kind === 'fstep') return playFStep(stage, it);
   const q = C.q[it.id];
   if (!q) { s.idx++; return render(); }
   if (!s.cur.countedSeen) { S.seen[it.id] = (S.seen[it.id] || 0) + 1; s.cur.countedSeen = true; }
@@ -500,7 +506,8 @@ const near = (a, b, tol = 1e-9) => a != null && Math.abs(a - b) <= tol;
 function trapMsg(q, value) {
   if (!q.traps) return null;
   for (const [k, msg] of Object.entries(q.traps)) {
-    if (q.type === 'choice' ? String(value) === k : near(value, parseFloat(k), 1e-6)) return msg;
+    const kv = k.includes('/') ? k.split('/')[0] / k.split('/')[1] : parseFloat(k);
+    if (q.type === 'choice' ? String(value) === k : near(value, kv, 1e-6)) return msg;
   }
   return null;
 }
@@ -512,21 +519,24 @@ function playQuestion(stage, it, q) {
   let ui = '';
   if (q.type === 'choice') ui = `<div class="opts">${q.options.map((o, k) => `<button class="opt" data-k="${k}">${rich(o)}</button>`).join('')}</div>`;
   if (q.type === 'number') ui = `<div class="row"><span class="field wide on" data-f="0"></span></div>`;
+  if (q.type === 'place') ui = `<div id="place"></div><div class="fact two"><button class="opt" data-mv="-1" aria-label="Reculer d’une graduation">← Reculer</button><button class="opt" data-mv="1" aria-label="Avancer d’une graduation">Avancer →</button></div>`;
   if (q.type === 'terms') ui = `<div class="terms">${q.labels.map((l, k) => `${k ? '<span class="op">+</span>' : ''}<div class="slot"><span class="lbl">${rich(l)}</span><span class="field" data-f="${k}"></span></div>`).join('')}<span class="op">=</span><div class="slot"><span class="lbl">total</span><span class="field" data-f="${q.labels.length}"></span></div></div>`;
-  stage.innerHTML = `${laterBadge}${varBadge}${enHtml(q)}<div class="qtitle">${rich(q.prompt)}</div>${q.type === 'rows' ? tableHtml(q.table, true) : tableHtml(q.table)}${freqHtml(q.freq)}${ui}<div id="fb"></div>`;
+  stage.innerHTML = `${laterBadge}${varBadge}${enHtml(q)}<div class="qtitle">${rich(q.prompt)}</div>${q.type === 'rows' ? tableHtml(q.table, true) : tableHtml(q.table)}${freqHtml(q.freq)}${q.type !== 'place' && q.model ? fModel(q.model) : ''}${ui}<div id="fb"></div>`;
   bindEn();
 
   // état de la saisie (gardé pour la reprise)
-  if (!cur.vals) cur.vals = q.type === 'choice' ? { k: null } : q.type === 'rows' ? { sel: [] } : { f: Array((q.labels?.length || 0) + 1).fill(''), on: 0 };
+  if (!cur.vals) cur.vals = q.type === 'choice' ? { k: null } : q.type === 'rows' ? { sel: [] } : q.type === 'place' ? { pos: fNum(q.model.marker ?? q.model.min) } : { f: Array((q.labels?.length || 0) + 1).fill(''), on: 0 };
   const paint = () => {
     if (q.type === 'choice') $$('#stage .opt').forEach(b => b.classList.toggle('sel', +b.dataset.k === cur.vals.k));
     if (q.type === 'rows') $$('#stage tbody tr').forEach(r => r.classList.toggle('sel', cur.vals.sel.includes(+r.dataset.i)));
     if (q.type === 'number' || q.type === 'terms') $$('#stage .field').forEach(f => { const k = +f.dataset.f; f.textContent = cur.vals.f[k] || ''; f.classList.toggle('on', k === cur.vals.on && !cur.solved); });
+    if (q.type === 'place') fPlaceDraw(q, cur);
     const btn = $('#check'); if (btn) btn.disabled = !complete();
   };
-  const complete = () => q.type === 'choice' ? cur.vals.k != null : q.type === 'rows' ? cur.vals.sel.length > 0 : cur.vals.f.slice(0, q.type === 'number' ? 1 : undefined).every(x => x !== '');
+  const complete = () => q.type === 'place' ? true : q.type === 'choice' ? cur.vals.k != null : q.type === 'rows' ? cur.vals.sel.length > 0 : cur.vals.f.slice(0, q.type === 'number' ? 1 : undefined).every(x => x !== '');
   if (q.type === 'choice') $$('#stage .opt').forEach(b => b.onclick = () => { if (cur.solved) return; cur.vals.k = +b.dataset.k; clearMarks(); paint(); });
   if (q.type === 'rows') $$('#stage tbody tr').forEach(r => r.onclick = () => { if (cur.solved) return; const i = +r.dataset.i; const a = cur.vals.sel; a.includes(i) ? a.splice(a.indexOf(i), 1) : a.push(i); clearMarks(); paint(); });
+  if (q.type === 'place') $$('#stage [data-mv]').forEach(b => b.onclick = () => { fPlaceMove(q, cur, +b.dataset.mv); clearMarks(); });
   if (q.type === 'number' || q.type === 'terms') $$('#stage .field').forEach(f => f.onclick = () => { if (cur.solved) return; cur.vals.on = +f.dataset.f; paint(); });
   const clearMarks = () => $$('#stage .wrong, #stage .bad, #stage .miss').forEach(e => e.classList.remove('wrong', 'bad', 'miss'));
   const key = k => {
@@ -539,17 +549,26 @@ function playQuestion(stage, it, q) {
     f[cur.vals.on] = v; clearMarks(); paint(); save();
   };
   window.onkeydown = e => {
+    if (view === 'player' && q.type === 'place') {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); fPlaceMove(q, cur, e.key === 'ArrowLeft' ? -1 : 1); clearMarks(); }
+      else if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') $('#check')?.click();
+      return;
+    }
     if (view !== 'player' || !(q.type === 'number' || q.type === 'terms')) return;
     if (/^[0-9]$/.test(e.key)) key(e.key); else if (e.key === 'Backspace') key('del'); else if (e.key === '-') key('-');
     else if (e.key === '/' || e.key === ',' || e.key === '.') key(e.key === '.' ? ',' : e.key);
     else if (e.key === 'Tab') { e.preventDefault(); key('next'); } else if (e.key === 'Enter') $('#check')?.click();
   };
 
+  const padHtml = () => (q.type === 'number' || q.type === 'terms') ? `<div class="pad">${['7', '8', '9', 'del', '4', '5', '6', '-', '1', '2', '3', '/', ',', '0', 'next'].map(k => `<button data-key="${k}" class="${k === 'del' ? 'k-del' : ''}" aria-label="${k}">${{ del: '⌫', '-': '±', next: '→', ',': ',' }[k] || k}</button>`).join('')}<span></span></div>` : '';
+  const bindPad = () => $$('#dock [data-key]').forEach(b => b.onclick = () => key(b.dataset.key));
   function check() {
     let ok = false, val = null;
     if (q.type === 'choice') { val = cur.vals.k; ok = val === q.answer; }
     if (q.type === 'rows') { const a = [...cur.vals.sel].sort((x, y) => x - y); ok = a.length === q.answer.length && a.every((x, k) => x === q.answer[k]); val = a; }
-    if (q.type === 'number') { val = parseNum(cur.vals.f[0]); ok = near(val, q.answer, q.tol ?? 1e-9); }
+    if (q.type === 'number' && q.exact) { const r = fCheckNumber(q, cur.vals.f[0]); return { ok: !!r.ok, val: r.val ?? null, input: r.input }; }
+    if (q.type === 'number') { val = parseNum(cur.vals.f[0]); if (val == null) return { ok: false, val, input: 'Écriture incomplète ou illisible : termine ton nombre.' }; ok = near(val, q.answer, q.tol ?? 1e-9); }
+    if (q.type === 'place') { val = cur.vals.pos; ok = near(val, fNum(q.answer), 1e-9); }
     if (q.type === 'terms') {
       const nums = cur.vals.f.map(parseNum); const want = [...q.answers, q.total];
       ok = nums.every((n, k) => near(n, want[k]));
@@ -562,13 +581,15 @@ function playQuestion(stage, it, q) {
     if (q.type === 'rows') $$('#stage tbody tr').forEach(r => { const i = +r.dataset.i; if (cur.vals.sel.includes(i) && !q.answer.includes(i)) r.classList.add('bad'); });
     if (q.type === 'terms') { const want = [...q.answers, q.total]; $$('#stage .field').forEach(f => { const k = +f.dataset.f; f.classList.toggle('bad', !near(parseNum(cur.vals.f[k]), want[k])); }); }
     if (q.type === 'number') $('#stage .field').classList.add('bad');
+    if (q.type === 'place') $('#place').classList.add('bad');
   }
   function markRight() {
     if (q.type === 'choice') $$('#stage .opt').forEach(b => { if (+b.dataset.k === q.answer) b.classList.add('right'); });
     if (q.type === 'rows') $$('#stage tbody tr').forEach(r => { if (q.answer.includes(+r.dataset.i)) r.classList.add(cur.vals.sel.includes(+r.dataset.i) ? 'sel' : 'miss'); });
     if (q.type === 'number' || q.type === 'terms') $$('#stage .field').forEach(f => f.classList.add('good'));
+    if (q.type === 'place') { $('#place').classList.remove('bad'); $('#place').classList.add('good'); if (cur.vals.pos !== fNum(q.answer)) { cur.vals.pos = fNum(q.answer); fPlaceDraw(q, cur); } }
   }
-  const answerText = () => q.type === 'choice' ? rich(q.options[q.answer]) : q.type === 'rows' ? 'lignes ' + q.answer.join(', ') : q.type === 'terms' ? q.answers.join(' + ') + ' = ' + q.total : String(Math.round(q.answer * 1000) / 1000).replace('.', ',');
+  const answerText = () => q.answerLabel ? rich(q.answerLabel) : q.exact ? String(q.answer).replace('.', ',') : q.type === 'choice' ? rich(q.options[q.answer]) : q.type === 'rows' ? 'lignes ' + q.answer.join(', ') : q.type === 'terms' ? q.answers.join(' + ') + ' = ' + q.total : String(Math.round(q.answer * 1000) / 1000).replace('.', ',');
 
   function resolve(ok, help) { // fin de la question
     if (cur.solved) return; cur.solved = true;
@@ -598,10 +619,10 @@ function playQuestion(stage, it, q) {
     }
     if (state === 'ko') {
       const trap = trapMsg(q, res.val);
-      const close = q.type === 'number' && res.val != null && Math.abs(res.val - q.answer) < .02 && !trap;
+      const close = q.type === 'number' && !q.exact && res.val != null && Math.abs(res.val - q.answer) < .02 && !trap;
       fb.innerHTML = `<div class="fb ko"><h4>Pas encore</h4><div>${trap ? rich(trap) : close ? 'Presque : donne la valeur exacte (une fraction comme 5/6) ou plus de décimales.' : cur.hint ? 'Relis l’indice et corrige ta réponse.' : 'Modifie ta réponse, ou prends un indice.'}</div>
         ${cur.hint ? `<div class="fb hint" style="margin:10px 0 0"><b>Indice :</b> ${rich(q.hint)}</div>` : ''}</div>`;
-      dock(`<div class="aux"><button id="h">${cur.hint ? '' : '💡 Un indice'}</button><button id="corr">Voir la correction</button></div><button class="btn" id="check">Valider à nouveau</button>`);
+      dock(`${padHtml()}<div class="aux"><button id="h">${cur.hint ? '' : '💡 Un indice'}</button><button id="corr">Voir la correction</button></div><button class="btn" id="check">Valider à nouveau</button>`); bindPad();
       if (!cur.hint) $('#h').onclick = showHint; else $('#h').remove();
       $('#corr').onclick = showSteps; $('#check').onclick = onCheck; paint();
       return;
@@ -631,6 +652,9 @@ function playQuestion(stage, it, q) {
   function onCheck() {
     if (cur.solved || !complete()) return;
     const res = check();
+    if (res.input) { // saisie à corriger : ce n'est pas une erreur de compétence
+      $('#fb').innerHTML = `<div class="fb hint"><h4>À corriger avant de valider</h4>${rich(res.input)}</div>`; return;
+    }
     if (res.ok) { markRight(); resolve(true, cur.hint || cur.tries > 0); feedback('ok', res); return; }
     cur.tries++; save(); markWrong();
     if (diag) { resolve(false, false); markRight(); feedback('ko-diag', res); return; }
@@ -638,11 +662,10 @@ function playQuestion(stage, it, q) {
   }
   function baseDock() {
     const numeric = q.type === 'number' || q.type === 'terms';
-    const padHtml = numeric ? `<div class="pad">${['7', '8', '9', 'del', '4', '5', '6', '-', '1', '2', '3', '/', ',', '0', 'next'].map(k => `<button data-key="${k}" class="${k === 'del' ? 'k-del' : ''}" aria-label="${k}">${{ del: '⌫', '-': '±', next: '→', ',': ',' }[k] || k}</button>`).join('')}<span></span></div>` : '';
     const aux = diag ? `<div class="aux"><button id="block">Je bloque</button><button id="skip">Passer</button></div>`
       : `<div class="aux"><button id="block">${cur.hint || it.later ? '' : 'Je bloque 💡'}</button><button id="cards">Carte de secours</button></div>`;
-    dock(`${padHtml}${aux}<button class="btn" id="check" disabled>Valider</button>`);
-    $$('#dock [data-key]').forEach(b => b.onclick = () => key(b.dataset.key));
+    dock(`${padHtml()}${aux}<button class="btn" id="check" disabled>Valider</button>`);
+    bindPad();
     $('#check').onclick = onCheck;
     if (diag) {
       $('#block').onclick = () => { resolve(false, false); S.diag.results[it.id] = 'bloque'; save(); markRight(); feedback('block'); };
@@ -673,11 +696,14 @@ function openCard(skill) {
 function finishSession() {
   const s = S.session; if (!s) return go('home');
   const wasFirst = s.mode === 'first'; const wasDiag = s.mode === 'diag';
+  if (s.mode.startsWith('lesson:')) S.fond.done[s.mode.slice(7)] = { at: Date.now(), results: s.results };
   logDay('sessions');
   if (wasFirst) S.firstDone = true;
   if (wasDiag) S.diag.done = true;
   S.lastSession = { mode: s.mode, results: s.results, n: s.items.length, at: Date.now() };
-  S.session = null; save();
+  S.session = null;
+  if (S.parked) { S.session = S.parked; S.parked = null; } // la séance du jour mise de côté redevient la séance en cours
+  save();
   go('end');
 }
 function diagSummary() {
@@ -693,7 +719,9 @@ function viewEnd(app) {
   const L = S.lastSession || { results: { clean: 0, help: 0, fail: 0 }, mode: 'daily' };
   const r = L.results; const st = streak();
   let extra = '';
-  if (L.mode === 'first') extra = `<div class="card" style="text-align:left"><h3>En 3 minutes, tu sais :</h3><p>• lire $x_i$ comme « la valeur de la case $i$ »<br>• sélectionner les lignes de $@sum{i=1}{3}$<br>• développer une somme et calculer $@bar{x}$</p>
+  const lessonEnd = L.mode.startsWith('lesson:') && F?.lessons[L.mode.slice(7)];
+  if (lessonEnd) extra = fondEndExtra(L.mode.slice(7));
+  else if (L.mode === 'first') extra = `<div class="card" style="text-align:left"><h3>En 3 minutes, tu sais :</h3><p>• lire $x_i$ comme « la valeur de la case $i$ »<br>• sélectionner les lignes de $@sum{i=1}{3}$<br>• développer une somme et calculer $@bar{x}$</p>
       <h3 style="margin-top:12px">La suite, à ton rythme</h3><div class="seg" id="durs">${[5, 15, 30].map(d => `<button data-d="${d}" class="${S.settings.duration === d ? 'on' : ''}">${d} min</button>`).join('')}</div>
       <div class="btns"><button class="btn yellow" id="dgo">Diagnostic express (facultatif, ~4 min)</button><button class="btn ghost" id="cont">Continuer le parcours</button></div></div>`;
   else if (L.mode === 'diag') {
@@ -701,7 +729,7 @@ function viewEnd(app) {
     extra = `<div class="card" style="text-align:left"><h3>Ton diagnostic</h3>${rows.map(x => `<div class="skill"><span>${esc(C.meta.areas[x.a])}</span><span class="chip ${x.rate >= .99 ? 'ok' : x.rate >= .5 ? 'blue' : 'ko'}">${x.ok}/${x.n}</span></div>`).join('')}
       ${weak && weak.rate < 1 ? `<p><b>Prochaine action :</b> ${esc(C.meta.advice[weak.a])}</p>` : '<p><b>Tout juste.</b> On fonce sur le parcours.</p>'}</div>`;
   }
-  app.innerHTML = `<div class="end">${mascot('happy')}<h1>${L.mode === 'first' ? 'Premier déclic !' : L.mode === 'diag' ? 'Diagnostic terminé' : 'Séance bouclée'}</h1>
+  app.innerHTML = `<div class="end">${mascot('happy')}<h1>${lessonEnd ? 'Activité terminée' : L.mode === 'first' ? 'Premier déclic !' : L.mode === 'diag' ? 'Diagnostic terminé' : 'Séance bouclée'}</h1>
     <p class="muted">🔥 ${st} jour${st > 1 ? 's' : ''} d’affilée${st ? '' : ' (ça démarre demain)'}</p>
     <div class="stats"><div><b>${r.clean}</b><span>sans aide</span></div><div><b>${r.help}</b><span>avec aide</span></div><div><b>${r.fail}</b><span>à revoir</span></div></div>
     ${extra}
@@ -711,6 +739,7 @@ function viewEnd(app) {
   $$('#durs button').forEach(b => b.onclick = () => { S.settings.duration = +b.dataset.d; save(); render(); });
   if ($('#dgo')) $('#dgo').onclick = () => startSession('diag');
   if ($('#cont')) $('#cont').onclick = () => startSession('daily');
+  if (lessonEnd) fondBindEnd();
 }
 
 /* ---------------- Parcours ---------------- */
@@ -731,10 +760,12 @@ function viewPath(app) {
   };
   const order = [...C.meta.paths].sort((a, b) => (b.id === 'bases') - (a.id === 'bases'));
   app.innerHTML = `<h1>Parcours</h1><p class="muted">Fil principal : les bases et l’intuition, en petites marches. Les parcours d’examen viennent en plus.</p>
+    ${fondPathCard()}
     ${order.map(card).join('<div style="height:12px"></div>')}
     <h2>Programme jusqu’aux finals</h2>
     ${prog.length ? Object.entries(byCourse).map(([m, chs]) => `<div class="card"><h3>${esc(m)}</h3>${chs.map(ch => `<div class="skill"><div><b>${esc(ch.titre_fr)}</b><div class="meta small muted">${esc(ch.titre_en || '')}${ch.examen ? ' · examen ' + esc(ch.examen) : ''}</div></div><div style="text-align:right"><span class="chip ${statut[ch.statut]?.[0] || 'line'}">${statut[ch.statut]?.[1] || '?'}</span><div class="small muted" style="margin-top:4px">${ch.pret ? 'jouable' : 'à préparer'}</div></div></div>`).join('')}</div>`).join('')
       : `<div class="card"><p>La carte complète (Foundations, Linear Algebra, Statistics) est en préparation à partir de tes supports. Les chapitres apparaîtront ici avec l’état « à préparer » tant que leurs exercices ne sont pas prêts.</p></div>`}`;
+  fondBind();
 }
 
 /* ---------------- Progrès ---------------- */
@@ -855,6 +886,8 @@ async function boot() {
       Object.assign(C.q, bases.questions || {}); Object.assign(meta.skills, bases.skills || {}); Object.assign(meta.areas, bases.areas || {});
       C.flash.push(...(bases.flash || [])); meta.paths.push(...bases.paths);
     }
+    const fond = await get('content/fondations.json').catch(() => null);
+    if (fond && Array.isArray(fond.modules)) fondRegister(fond);
   } catch (e) {
     $('#app').innerHTML = `<div class="card"><h3>Contenu introuvable</h3><p>Ouvre l’appli une première fois avec Internet pour la mettre en cache.</p></div>`; return;
   }
