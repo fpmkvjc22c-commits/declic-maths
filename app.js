@@ -1,6 +1,6 @@
 'use strict';
 /* Déclic Maths — moteur. Le contenu vit dans content/*.json. */
-const APP_VERSION = '0.2.0';
+const APP_VERSION = '0.3.0';
 const STORE_KEY = 'declic-maths';
 const DATA_VERSION = 1;
 const ANSWERABLE = ['choice', 'number', 'rows', 'terms'];
@@ -238,19 +238,19 @@ function render() {
 /* ---------------- Mascotte ---------------- */
 function mascot(mood = '') {
   return `<svg class="mascot ${mood}" viewBox="0 0 120 120" aria-hidden="true">
-    <g class="sat"><circle cx="60" cy="10" r="5" fill="var(--ink)"/></g>
+    <g class="sat"><circle cx="60" cy="10" r="5" fill="var(--pop)"/></g>
     <g class="sat s2"><circle cx="108" cy="70" r="3.5" fill="var(--blue)"/></g>
     <g class="body">
-      <path d="M60 22c24 0 40 18 40 42 0 22-16 38-40 38S20 86 20 64c0-24 16-42 40-42z" fill="var(--yellow)" stroke="var(--yellow-ink)" stroke-width="3"/>
-      <ellipse class="eye" cx="48" cy="58" rx="4.5" ry="6.5" fill="var(--yellow-ink)"/>
-      <ellipse class="eye" cx="72" cy="58" rx="4.5" ry="6.5" fill="var(--yellow-ink)"/>
-      <path d="M50 76 q10 ${mood === 'oops' ? '-6' : '9'} 20 0" stroke="var(--yellow-ink)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <text x="60" y="47" text-anchor="middle" font-size="13" font-weight="800" fill="var(--yellow-ink)" font-family="serif">Σ</text>
+      <path d="M60 22c24 0 40 18 40 42 0 22-16 38-40 38S20 86 20 64c0-24 16-42 40-42z" fill="var(--pop)" stroke="var(--pop-ink)" stroke-width="3"/>
+      <ellipse class="eye" cx="48" cy="58" rx="4.5" ry="6.5" fill="var(--pop-ink)"/>
+      <ellipse class="eye" cx="72" cy="58" rx="4.5" ry="6.5" fill="var(--pop-ink)"/>
+      <path d="M50 76 q10 ${mood === 'oops' ? '-6' : '9'} 20 0" stroke="var(--pop-ink)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <text x="60" y="47" text-anchor="middle" font-size="13" font-weight="800" fill="var(--pop-ink)" font-family="serif">Σ</text>
     </g></svg>`;
 }
 function confetti() {
   const box = document.createElement('div'); box.className = 'confetti';
-  const cols = ['#F5C842', '#3352D1', '#23804F', '#C94A33', '#1F1B14'];
+  const cols = ['#5B4CF0', '#FF8A5C', '#0E7F8F', '#17885A', '#FFC94D'];
   for (let k = 0; k < 40; k++) { const i = document.createElement('i'); i.style.left = Math.random() * 100 + 'vw'; i.style.background = rnd(cols); i.style.animationDelay = Math.random() * .4 + 's'; box.appendChild(i); }
   document.body.appendChild(box); setTimeout(() => box.remove(), 2200);
 }
@@ -329,6 +329,8 @@ function viewHome(app) {
       <div id="vq" style="margin-top:12px">${vdone ? `<span class="chip ok">✓ Vue et vérifiée</span>` : `<div class="muted small" style="margin-bottom:8px"><b>Après la vidéo :</b> ${rich(v.after.prompt)}</div>
         <div class="opts">${v.after.options.map((o, k) => `<button class="opt" data-k="${k}">${rich(o)}</button>`).join('')}</div>`}</div>
     </div>
+
+    ${C.visuels?.length ? `<h2>🎨 Un dessin pour comprendre</h2>${visuCard(C.visuels[Object.keys(S.days).length % C.visuels.length])}` : ''}
 
     ${S.firstDone && !S.diag.done ? `<h2>Diagnostic express</h2>
       <button class="li" id="diag"><div><b>${S.diag.idx ? 'Reprendre le diagnostic' : '8 questions pour viser juste'}</b><div class="meta">Facultatif · tu peux dire « je bloque » ou passer</div></div><span class="chip">${S.diag.idx}/${C.meta.diagnostic.length}</span></button>` : ''}
@@ -735,12 +737,20 @@ function helpRequest(sk) {
 }
 
 /* ---------------- Plus ---------------- */
+function visuCard(x) {
+  return `<details class="card helpcard visu"><summary><span class="ic">🎨</span><div><b>${esc(x.title)}</b><div class="meta small muted">${esc(x.topic)} · ${esc(x.author)} · ${esc(x.lang)}</div></div></summary>
+    <div class="body"><p>${esc(x.why)}</p><p><b>À essayer :</b> ${esc(x.try)}</p><a class="btn soft small" href="${esc(x.url)}" target="_blank" rel="noopener">Ouvrir ↗</a></div></details>`;
+}
+
 function viewMore(app) {
   app.innerHTML = `<h1>Plus</h1>
     <h2>Cartes de secours</h2>
     <div class="list">${C.cards.map(c => `<details class="card helpcard"><summary><span class="ic">${esc(c.icon)}</span>${esc(c.title)}</summary><div class="body">${rich(c.body)}</div></details>`).join('')}</div>
     <h2>Diagnostic</h2>
     <button class="li" id="diag"><div><b>${S.diag.done ? 'Refaire le diagnostic' : S.diag.idx ? 'Reprendre le diagnostic' : 'Faire le diagnostic'}</b><div class="meta">8 questions, facultatif, interrompable</div></div><span class="chip">${S.diag.done ? 'fait' : S.diag.idx + '/' + C.meta.diagnostic.length}</span></button>
+    <h2>🎨 Dessins et animations pour comprendre</h2>
+    <p class="muted small">À ouvrir avec Internet. Chaque fiche dit quoi essayer.</p>
+    <div class="list">${(C.visuels || []).map(visuCard).join('')}</div>
     <h2>Toutes les vidéos</h2>
     <div class="list">${C.videos.map(v => `<a class="li" href="${ytUrl(v)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><div><b>${esc(v.topic)}</b><div class="meta">${esc(v.author)} · ${esc(v.lang)}</div></div><span class="chip ${S.videos[v.id]?.done ? 'ok' : 'line'}">${S.videos[v.id]?.done ? '✓' : '▶'}</span></a>`).join('')}</div>
     <h2 id="exams">Mes dates d’examen</h2>
@@ -818,7 +828,7 @@ async function boot() {
   const get = f => fetch(f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
   try {
     const [meta, q, cards, flash, videos] = await Promise.all(['content/meta.json', 'content/questions.json', 'content/cartes.json', 'content/flash.json', 'content/videos.json'].map(get));
-    C = { meta, q, cards, flash, videos, programme: await get('content/programme.json').catch(() => []) };
+    C = { meta, q, cards, flash, videos, programme: await get('content/programme.json').catch(() => []), visuels: await get('content/visuels.json').catch(() => []) };
     const bases = await get('content/bases.json').catch(() => null);
     if (bases && Array.isArray(bases.paths)) {
       Object.assign(C.q, bases.questions || {}); Object.assign(meta.skills, bases.skills || {}); Object.assign(meta.areas, bases.areas || {});

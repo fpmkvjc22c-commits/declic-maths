@@ -1,10 +1,12 @@
 :root {
-  --bg: #FBF5E9; --card: #FFFDF8; --ink: #1F1B14; --muted: #6E6656; --line: #EADFC8;
-  --yellow: #F5C842; --yellow-ink: #3B2E05; --yellow-soft: #FCEFC2;
-  --ok: #23804F; --ok-soft: #DDF1E4; --ko: #C94A33; --ko-soft: #FBE2DA;
-  --blue: #3352D1; --blue-soft: #E3E8FB;
+  /* Palette « nuit violette + corail » (v0.3). Les noms --yellow* sont gardés : --yellow = couleur principale. */
+  --bg: #F4F2FB; --card: #FFFFFF; --ink: #17142B; --muted: #676283; --line: #E2DEF2;
+  --yellow: #5B4CF0; --yellow-ink: #FFFFFF; --yellow-soft: #ECE9FF;
+  --pop: #FF8A5C; --pop-ink: #2B1208; --pop-soft: #FFE6DC;
+  --ok: #17885A; --ok-soft: #DBF3E7; --ko: #D9483A; --ko-soft: #FCE3DF;
+  --blue: #0E7F8F; --blue-soft: #DAF1F3;
   --r: 22px; --r-s: 14px;
-  --shadow: 0 1px 0 rgba(60, 45, 10, .06), 0 8px 24px -12px rgba(60, 45, 10, .25);
+  --shadow: 0 1px 0 rgba(40, 30, 90, .06), 0 8px 24px -12px rgba(40, 30, 90, .28);
   --font: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --math: "Iowan Old Style", "Palatino", "Times New Roman", serif;
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -13,9 +15,11 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #16140F; --card: #221F18; --ink: #F4EEDF; --muted: #A89F8B; --line: #3A3329;
-    --yellow-soft: #3B3015; --ok: #5CC98C; --ok-soft: #1B3326; --ko: #F08A72; --ko-soft: #3C211A;
-    --blue: #93A6F5; --blue-soft: #232A45;
+    --bg: #0F0D1D; --card: #1B1832; --ink: #EEEBFF; --muted: #A49FC4; --line: #2F2A4D;
+    --yellow: #8F84FF; --yellow-ink: #0F0D1D; --yellow-soft: #29244F;
+    --pop: #FF9B74; --pop-ink: #2B1208; --pop-soft: #3A2219;
+    --ok: #5CD39A; --ok-soft: #173326; --ko: #FF8A78; --ko-soft: #3C1F1B;
+    --blue: #6FD0DC; --blue-soft: #16323A;
     --shadow: 0 1px 0 rgba(0,0,0,.3), 0 10px 26px -14px rgba(0,0,0,.7);
   }
 }
@@ -115,12 +119,12 @@ h3 { font-size: 17px; margin: 0 0 6px; }
 .hero .mascot { position: absolute; right: -6px; top: -6px; width: 108px; height: 108px; }
 .hero .txt { padding-right: 92px; }
 .blocks { display: grid; gap: 6px; margin-top: 14px; }
-.block { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; background: rgba(255,255,255,.45); border-radius: 12px; padding: 8px 10px; font-weight: 600; font-size: 15px; }
+.block { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; background: rgba(255,255,255,.14); border-radius: 12px; padding: 8px 10px; font-weight: 600; font-size: 15px; }
 .block .ic { font-size: 17px; text-align: center; }
 .block .t { opacity: .7; font-variant-numeric: tabular-nums; }
 .block.done { opacity: .55; text-decoration: line-through; }
 .dur { margin-top: 12px; }
-.vid .thumb { display: grid; place-items: center; height: 120px; border-radius: 16px; background: linear-gradient(135deg, #1F1B14, #4a4030); color: #F5C842; font-size: 42px; margin-bottom: 12px; position: relative; overflow: hidden; }
+.vid .thumb { display: grid; place-items: center; height: 120px; border-radius: 16px; background: linear-gradient(135deg, #17142B, #4A3FD0); color: #FF8A5C; font-size: 42px; margin-bottom: 12px; position: relative; overflow: hidden; }
 .vid .thumb span { position: absolute; left: 12px; bottom: 10px; font-size: 13px; color: #fff; font-weight: 700; background: rgba(0,0,0,.35); padding: 2px 8px; border-radius: 8px; }
 .vid .before { background: var(--yellow-soft); border-radius: 12px; padding: 10px 12px; font-size: 15px; margin: 10px 0; }
 .list { display: grid; gap: 8px; }
@@ -198,7 +202,7 @@ h3 { font-size: 17px; margin: 0 0 6px; }
 .pad button:active { background: var(--yellow-soft); }
 .pad .k-del { font-size: 18px; }
 .flash { text-align: left; }
-.flash .kind { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--yellow-ink); background: var(--yellow); display: inline-block; padding: 3px 8px; border-radius: 8px; margin-bottom: 10px; }
+.flash .kind { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--pop-ink); background: var(--pop); display: inline-block; padding: 3px 8px; border-radius: 8px; margin-bottom: 10px; }
 .flash h3 { font-size: 22px; line-height: 1.25; }
 .flash .body { font-size: 18px; }
 .paper .crit label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px dashed var(--line); font-size: 16px; }
