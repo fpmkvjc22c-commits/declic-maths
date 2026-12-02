@@ -1,6 +1,6 @@
 'use strict';
 /* Déclic Maths — moteur. Le contenu vit dans content/*.json. */
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
 const STORE_KEY = 'declic-maths';
 const DATA_VERSION = 1;
 const ANSWERABLE = ['choice', 'number', 'rows', 'terms'];
@@ -703,8 +703,8 @@ function viewPath(app) {
     const pos = pathPos(p.id);
     const head = `<div class="row spread"><h3>${esc(p.title)}</h3><span class="chip">${Math.min(pos, p.steps.length)}/${p.steps.length}</span></div><div class="small muted" style="margin-bottom:8px">${esc(p.course || '')}</div>`;
     if (!p.chapters) return `<div class="card">${head}${nodes(p, 0, p.steps.length)}</div>`;
-    return `<div class="card">${head}${p.chapters.map(ch => { const done = Math.max(0, Math.min(pos, ch.to) - ch.from), n = ch.to - ch.from;
-      return `<details class="helpcard" ${pos >= ch.from && pos < ch.to ? 'open' : ''}><summary><span class="ic">${done >= n ? '✓' : Math.round(done / n * 100) + '%'}</span>${esc(ch.title)}</summary>${nodes(p, ch.from, ch.to)}</details>`; }).join('')}</div>`;
+    return `<div class="card">${head}${p.chapters.map(ch => { const end = ch.to + 1, done = Math.max(0, Math.min(pos, end) - ch.from), n = end - ch.from;
+      return `<details class="helpcard" ${pos >= ch.from && pos < end ? 'open' : ''}><summary><span class="ic">${done >= n ? '✓' : Math.round(done / n * 100) + '%'}</span>${esc(ch.title)}</summary>${nodes(p, ch.from, end)}</details>`; }).join('')}</div>`;
   };
   const order = [...C.meta.paths].sort((a, b) => (b.id === 'bases') - (a.id === 'bases'));
   app.innerHTML = `<h1>Parcours</h1><p class="muted">Fil principal : les bases et l’intuition, en petites marches. Les parcours d’examen viennent en plus.</p>

@@ -1,1 +1,266 @@
-[]
+[
+ {
+  "id": "base-indices-sommes",
+  "matiere": "Statistics",
+  "titre_fr": "Indices et sommes",
+  "titre_en": "Indices and summation",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "base-fractions",
+  "matiere": "Statistics",
+  "titre_fr": "Fractions et signes",
+  "titre_en": "Fractions and signs",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "base-lecture-enonce",
+  "matiere": "Statistics",
+  "titre_fr": "Lire une consigne en anglais",
+  "titre_en": "Reading a maths question in English",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "stat-moyenne",
+  "matiere": "Statistics",
+  "titre_fr": "Tendance centrale",
+  "titre_en": "Central tendency",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "stat-dispersion",
+  "matiere": "Statistics",
+  "titre_fr": "Dispersion et boîte à moustaches",
+  "titre_en": "Dispersion and box plots",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "stat-bivarie",
+  "matiere": "Statistics",
+  "titre_fr": "Statistiques à deux variables",
+  "titre_en": "Bivariate statistics",
+  "statut": "a_confirmer",
+  "priorite": 2
+ },
+ {
+  "id": "stat-biais",
+  "matiere": "Statistics",
+  "titre_fr": "Biais statistiques et paradoxe de Simpson",
+  "titre_en": "Statistical biases and Simpson’s paradox",
+  "statut": "a_confirmer",
+  "priorite": 2
+ },
+ {
+  "id": "stat-visualisation",
+  "matiere": "Statistics",
+  "titre_fr": "Visualisation des données",
+  "titre_en": "Data visualization",
+  "statut": "a_confirmer",
+  "priorite": 2
+ },
+ {
+  "id": "stat-echelles",
+  "matiere": "Statistics",
+  "titre_fr": "Échelles et transformations",
+  "titre_en": "Scale and transformations",
+  "statut": "a_confirmer",
+  "priorite": 2
+ },
+ {
+  "id": "stat-eda",
+  "matiere": "Statistics",
+  "titre_fr": "Analyse exploratoire",
+  "titre_en": "Exploratory data analysis",
+  "statut": "a_confirmer",
+  "priorite": 3
+ },
+ {
+  "id": "stat-projection",
+  "matiere": "Statistics",
+  "titre_fr": "Covariance et projection",
+  "titre_en": "Covariance as geometry",
+  "statut": "a_confirmer",
+  "priorite": 3
+ },
+ {
+  "id": "stat-python",
+  "matiere": "Statistics",
+  "titre_fr": "Analyse reproductible en Python",
+  "titre_en": "Reproducible analysis in Python",
+  "statut": "a_confirmer",
+  "priorite": 3
+ },
+ {
+  "id": "found-logique",
+  "matiere": "Foundations",
+  "titre_fr": "Logique",
+  "titre_en": "The language of logic",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "found-ensembles",
+  "matiere": "Foundations",
+  "titre_fr": "Ensembles",
+  "titre_en": "Sets and set theory",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "found-preuves",
+  "matiere": "Foundations",
+  "titre_fr": "Méthodes de preuve",
+  "titre_en": "Methods of proof",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "found-sommes",
+  "matiere": "Foundations",
+  "titre_fr": "Sommes et produits",
+  "titre_en": "Sums and products",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "found-fonctions",
+  "matiere": "Foundations",
+  "titre_fr": "Fonctions et bijections",
+  "titre_en": "Functions and bijections",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "found-combinatoire",
+  "matiere": "Foundations",
+  "titre_fr": "Combinatoire",
+  "titre_en": "Counting and combinatorics",
+  "statut": "a_confirmer",
+  "priorite": 2
+ },
+ {
+  "id": "found-suites",
+  "matiere": "Foundations",
+  "titre_fr": "Suites et convergence",
+  "titre_en": "Sequences and convergence",
+  "statut": "a_confirmer",
+  "priorite": 2
+ },
+ {
+  "id": "found-derivation",
+  "matiere": "Foundations",
+  "titre_fr": "Limites, continuité et dérivation",
+  "titre_en": "Limits, continuity and differentiation",
+  "statut": "a_confirmer",
+  "priorite": 2
+ },
+ {
+  "id": "found-integration",
+  "matiere": "Foundations",
+  "titre_fr": "Intégration",
+  "titre_en": "Integration",
+  "statut": "a_confirmer",
+  "priorite": 2
+ },
+ {
+  "id": "found-infinis",
+  "matiere": "Foundations",
+  "titre_fr": "Comparer des infinis",
+  "titre_en": "Comparing infinities",
+  "statut": "a_confirmer",
+  "priorite": 3
+ },
+ {
+  "id": "alg-vecteurs",
+  "matiere": "Linear Algebra I",
+  "titre_fr": "Vecteurs et orthogonalité dans ℝⁿ",
+  "titre_en": "Vectors and orthogonality in ℝⁿ",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "alg-matrices",
+  "matiere": "Linear Algebra I",
+  "titre_fr": "Calcul matriciel",
+  "titre_en": "Matrix arithmetic",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "alg-gauss",
+  "matiere": "Linear Algebra I",
+  "titre_fr": "Systèmes linéaires et pivot de Gauss",
+  "titre_en": "Linear systems and Gaussian elimination",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "alg-matrice-vecteur",
+  "matiere": "Linear Algebra I",
+  "titre_fr": "Action d’une matrice sur un vecteur",
+  "titre_en": "A matrix acting on a vector",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "alg-espaces",
+  "matiere": "Linear Algebra I",
+  "titre_fr": "Espaces vectoriels",
+  "titre_en": "Vector spaces",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "alg-sous-espaces",
+  "matiere": "Linear Algebra I",
+  "titre_fr": "Sous-espaces, sommes et intersections",
+  "titre_en": "Subspaces, sums and intersections",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "alg-bases",
+  "matiere": "Linear Algebra I",
+  "titre_fr": "Indépendance, bases et dimension",
+  "titre_en": "Linear independence, bases and dimension",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "alg-applications",
+  "matiere": "Linear Algebra I",
+  "titre_fr": "Applications linéaires, noyau, image et rang",
+  "titre_en": "Linear maps, kernel, image and rank",
+  "statut": "a_confirmer",
+  "priorite": 1
+ },
+ {
+  "id": "alg-inverses",
+  "matiere": "Linear Algebra I",
+  "titre_fr": "Matrices inversibles et noyau",
+  "titre_en": "Invertible matrices and the kernel",
+  "statut": "a_confirmer",
+  "priorite": 2
+ },
+ {
+  "id": "alg-grassmann",
+  "matiere": "Linear Algebra I",
+  "titre_fr": "Grassmann et sous-espaces supplémentaires",
+  "titre_en": "Grassmann’s formula and complementary subspaces",
+  "statut": "a_confirmer",
+  "priorite": 2
+ },
+ {
+  "id": "alg-changement-base",
+  "matiere": "Linear Algebra I",
+  "titre_fr": "Représentation et changement de base",
+  "titre_en": "Matrix representation and change of basis",
+  "statut": "a_confirmer",
+  "priorite": 2
+ }
+]

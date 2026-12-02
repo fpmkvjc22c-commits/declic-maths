@@ -1,10 +1,10 @@
 /* Déclic Maths — cache hors ligne. Changer CACHE à chaque version publiée. */
-const CACHE = 'declic-maths-v0.1.0';
+const CACHE = 'declic-maths-v0.2.0';
 const ASSETS = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'content/meta.json', 'content/questions.json', 'content/cartes.json', 'content/flash.json',
-  'content/videos.json', 'content/programme.json'
+  'content/videos.json', 'content/programme.json', 'content/bases.json'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));
