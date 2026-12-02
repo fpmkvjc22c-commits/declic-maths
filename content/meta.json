@@ -25,6 +25,7 @@
     {
       "id": "p1", "title": "Indices → Σ → moyenne", "course": "Statistics (bases)",
       "firstSession": 6,
+      "fond": ["b3-indice", "b3-sigma", "b3-moyenne", "b3-enonce"],
       "steps": ["p1-lesson-indice", "p1-q-x2", "p1-rows-1-3", "p1-lesson-sigma", "p1-terms-1-3", "p1-mean-1-3",
                 "p1-lesson-bornes", "p1-rows-2-4", "p1-num-2-4",
                 "p1-lesson-zero", "p1-count-0-3", "p1-terms-i1",

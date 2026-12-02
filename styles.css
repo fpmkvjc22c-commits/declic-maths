@@ -404,3 +404,24 @@ h1 em, h2 em, h3 em { font-style: italic; color: var(--amber); font-weight: 400;
 .tbl.ratio th { padding: 10px 8px; text-align: left; white-space: nowrap; }
 .tbl.ratio td { text-align: center; padding: 10px 6px; width: auto; }
 .tbl.ratio tr td:first-child { color: var(--ink); width: auto; }
+
+/* Lot 3 : surface (distributivité) et repère */
+.ar-cell { fill: #FFFCF4; stroke: var(--ink); stroke-width: 1; }
+.ar-cell.p0 { fill: var(--sun2); } .ar-cell.p1 { fill: #F4B183; } .ar-cell.p2 { fill: var(--yellow-soft); }
+.ar-cut { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
+.ar-top, .ar-in, .ar-side { font: 700 14px var(--font); fill: var(--ink); text-anchor: middle; }
+.ar-side { text-anchor: end; }
+.pl-grid { stroke: var(--line); stroke-width: 1; }
+.pl-arr { fill: var(--ink); }
+.pl-sm { font-size: 11px; }
+.pl-yl { font: 600 11px var(--font); fill: var(--ink); text-anchor: end; }
+.pl-name { font: 700 12px var(--font); fill: var(--muted); }
+.pl-pt { fill: var(--honey); stroke: var(--ink); stroke-width: 1.4; }
+.pl-pt.on { fill: var(--ko); }
+.pl-pl { font: 700 12px var(--font); fill: var(--ink); }
+.pl-seg { fill: none; stroke: var(--amber); stroke-width: 2.2; }
+.pl-vx { stroke: var(--ko); stroke-width: 2; stroke-dasharray: 6 4; }
+.pl-guide { stroke: var(--amber); stroke-width: 1.4; stroke-dasharray: 3 3; }
+.flinks { margin: 4px 0 10px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: var(--r-s); }
+.flinks .row.wrap { flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.flinks .chip { cursor: pointer; }

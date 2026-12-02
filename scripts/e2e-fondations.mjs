@@ -55,9 +55,10 @@ async function answerQ(c) { // bonne réponse, avec de vrais clics ou touches
   if (q.type === 'place') { const d = await ev(`Math.round((fNum(C.q[${JSON.stringify(c.id)}].answer) - S.session.cur.vals.pos) * C.q[${JSON.stringify(c.id)}].model.den)`); for (let k = 0; k < Math.abs(d); k++) await press(d > 0 ? 'ArrowRight' : 'ArrowLeft'); }
   await click('#check');
 }
-async function finishLesson() { // termine l'activité en cours (étapes restantes, variantes ajoutées comprises)
+const playUntil = id => finishLesson(id);
+async function finishLesson(stopAt) { // termine l'activité en cours (étapes restantes, variantes ajoutées comprises), ou s'arrête sur l'étape stopAt
   for (let g = 0; g < 40; g++) {
-    const c = await cur(); if (!c || !c.mode.startsWith('lesson:')) return;
+    const c = await cur(); if (!c || !c.mode.startsWith('lesson:') || c.id === stopAt) return;
     if (c.kind === 'fstep') {
       const st = await ev(`(() => { const [l, s] = ${JSON.stringify(c.id)}.split('#'); return s === 'intro' ? { type: 'intro' } : F.lessons[l].steps.find(x => x.id === s); })()`);
       if (st.type === 'predict') await click(`#stage .opt[data-k="${st.expect}"]`);
@@ -159,7 +160,7 @@ try {
   ok((await fb()).includes('Une boîte vaut 4') && (await fb()).includes('Bien vu'), 'x = 4 trouvé, prédiction juste reconnue');
   ok(await noOverflow(), 'Balance sans débordement à 390 px');
   await shot('b1-balance');
-  await click('#ok'); c = await cur(); await answerQ(c); await click('#cont');
+  await click('#ok'); await playUntil('f.b1-balance.s4'); c = await cur(); await answerQ(c); await click('#cont');
   c = await cur(); ok(c.id === 'f.b1-balance.t', 'Transfert : 3x − 5 = 16');
   await typeKeys('21'); await click('#check');
   ok((await fb()).includes('partager les deux côtés en 3'), 'Réponse 21 : retour « il reste à partager »');
@@ -174,7 +175,7 @@ try {
   ok(await ev(`document.querySelector('#fond-all')?.innerText.includes('2 faites')`), 'Parcours : accès aux fondations (2 faites)');
   ok(await ev(`document.body.innerText.includes('Indices → Σ → moyenne') && document.body.innerText.includes('Bases + intuition')`), 'Parcours d’origine toujours présents');
   await click('#fond-all'); await click('[data-lesson="b3-sigma"]');
-  await click('#ok'); await click('#ok');
+  await playUntil('f.b3-sigma.s2'); // lot 3 : prédiction et manipulation ajoutées avant
   c = await cur(); ok(c.id === 'f.b3-sigma.s2', 'Σ : sélection des lignes');
   for (const i of [2, 3, 4]) await click(`#stage tbody tr[data-i="${i}"]`);
   await click('#check'); ok(await ev(`!!document.querySelector('.fb.ok')`), 'Lignes 2, 3, 4 sélectionnées');
@@ -184,7 +185,7 @@ try {
   ok((await fb()).includes('étiquettes des lignes'), '« 2 + 3 + 4 » : confusion indice/valeur expliquée');
   ok(await ev(`skillInfo('f-sigma-select').state !== 'new' && skillInfo('f-sigma-sum').state === 'new'`), 'Une étape réussie ne valide pas la suivante (compétences séparées)');
   await click('#stage .opt[data-k="1"]'); await click('#check'); await click('#cont');
-  c = await cur(); await answerQ(c); await click('#cont');
+  await playUntil('f.b3-sigma.s5'); // lot 3 : étape « valeurs répétées » ajoutée
   c = await cur(); ok(c.id === 'f.b3-sigma.s5', 'Moyenne des 3 valeurs');
   await typeKeys('4,67'); await click('#check');
   ok((await fb()).includes('valeur approchée') && await ev(`S.session.cur.tries === 0`), '4,67 : valeur approchée signalée, pas comptée comme erreur');

@@ -14,10 +14,13 @@ Fichier : `content/fondations.json` (validé par `node scripts/check-fondations.
   - `dline` : double droite (top, bot, tmax, bmax, pairs) ; trait vertical = même rapport, trait penché = rapport différent ;
   - `bars` : barres horizontales (items {label, v, part}, max, unit, ref = pointillé, hi = barre de référence, deltas = écart avec la précédente) ;
   - `expr` (lines : calcul affiché ligne à ligne) et `ratio` (rows : tableau de proportion à 2 lignes), rendus en HTML.
+- Depuis le lot 3 :
+  - `area` : modèle de surface pour la distributivité — `h` {label, v} (hauteur), `parts` [{label, v, area}] (largeurs ; `v` sert au dessin), `split` (découpe visible), `show` (aire écrite dans chaque morceau, `area` sinon « h × label ») ;
+  - `plane` : repère — `xmin`, `xmax`, `xstep`, `ymin`, `ymax`, `ystep` (le validateur exige un nombre entier de graduations), `xname`/`yname` (nom et unité), `points` [{x, y, label}], `seg` (points reliés dans l’ordre des x), curseur `px`/`py`, droite verticale de test `vx` (champ calculé `vhits` = points touchés), `hl` = étiquette mise en avant. Plus de 10 graduations : une étiquette sur deux.
 - Expressions (`do`, `goal`, `say`…) : champs du modèle + `fmt(v, signe)` pour écrire un nombre à la française (virgule, vrai −).
 - Exercice réemployé de Tilt : ajouter `"src": "<id dans content/bases.json>"` ; le validateur vérifie que la réponse est la même.
 - Retours : `traps` d'abord (valeur exacte, puis valeur saisie arrondie à 0,5 % près) ; sinon retour automatique « bon nombre au signe près » ou « virgule décalée » (`fAutoTrap`).
-- Socle (modules A…) : chaque compétence doit avoir au moins 2 exercices non guidés (transfert + réserves), contrôlé par le validateur.
+- Socle et algèbre (modules A… et B…) : chaque compétence doit avoir au moins 2 exercices non guidés (transfert + réserves), contrôlé par le validateur.
 - Identifiants enregistrés : `f.<leçon>.<étape>` (étapes notées, marquées guidées), `f.<leçon>.t` (transfert), `f.<leçon>.r1…` (réserves, utilisées pour les variantes et révisions).
 
 ## Ajouter une leçon
@@ -25,3 +28,6 @@ Fichier : `content/fondations.json` (validé par `node scripts/check-fondations.
 2. Suivre l'ordre objectif → prédire → manipuler → écrire → pratiquer, puis `transfer` et 2 `reserve` différents.
 3. Donner un `calc` à chaque réponse numérique. Lancer `node scripts/check-fondations.mjs` : chaque erreur indique `module › leçon › étape`. Puis `node scripts/e2e-lot2.mjs` (toutes les leçons du socle jouées par vrais clics, 390 et 320 px, hors ligne).
 4. Rien à changer dans le code si les modèles existants suffisent. Un nouveau modèle se code dans `fond.js` (rendu + `fDerive`).
+
+## Relier un parcours aux activités
+Dans `content/meta.json`, un parcours peut lister des activités en appui : `"fond": ["b3-indice", …]`. Elles apparaissent en bandeau sur la carte du parcours, et la fin de chacune propose « Retour au parcours ».

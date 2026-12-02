@@ -752,10 +752,11 @@ function viewPath(app) {
     const kind = { lesson: 'Leçon', video: 'Vidéo', paper: 'Papier' }[q.type] || 'Exercice';
     return `<div class="node ${k < pos ? 'done' : k === pos ? 'here' : ''}"><span class="ball">${k < pos ? '✓' : k + 1}</span><div><div class="nt">${rich(q.title || q.prompt).replace(/<br>.*/, '').replace(/<\/?p>/g, ' ')}</div><div class="nk">${kind}</div></div><span></span></div>`; }).join('');
   const card = p => {
+    const fl = fondLinks(p);
     const pos = pathPos(p.id);
     const head = `<div class="row spread"><h3>${esc(p.title)}</h3><span class="chip">${Math.min(pos, p.steps.length)}/${p.steps.length}</span></div><div class="small muted" style="margin-bottom:8px">${esc(p.course || '')}</div>`;
-    if (!p.chapters) return `<div class="card">${head}${nodes(p, 0, p.steps.length)}</div>`;
-    return `<div class="card">${head}${p.chapters.map(ch => { const end = ch.to + 1, done = Math.max(0, Math.min(pos, end) - ch.from), n = end - ch.from;
+    if (!p.chapters) return `<div class="card">${head}${fl}${nodes(p, 0, p.steps.length)}</div>`;
+    return `<div class="card">${head}${fl}${p.chapters.map(ch => { const end = ch.to + 1, done = Math.max(0, Math.min(pos, end) - ch.from), n = end - ch.from;
       return `<details class="helpcard" ${pos >= ch.from && pos < end ? 'open' : ''}><summary><span class="ic">${done >= n ? '✓' : Math.round(done / n * 100) + '%'}</span>${esc(ch.title)}</summary>${nodes(p, ch.from, end)}</details>`; }).join('')}</div>`;
   };
   const order = [...C.meta.paths].sort((a, b) => (b.id === 'bases') - (a.id === 'bases'));

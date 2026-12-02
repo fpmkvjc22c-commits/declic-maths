@@ -57,6 +57,8 @@ function fx(expr, st) {
 const fTpl = (tpl, st) => String(tpl || '').replace(/\[\[(.+?)\]\]/g, (_, e) => fx(e, st));
 function fSide(x, u) { const t = []; if (x) t.push(x === 1 ? 'x' : `${x}x`); if (u) t.push(String(u)); return t.join(' + ') || '0'; }
 function fDerive(m) { // champs calculés à partir de l'état d'un modèle
+  if (m.kind === 'plane') { const pts = m.points || []; m.vhits = m.vx == null ? 0 : pts.filter(p => p.x === m.vx).length; m.n = pts.length;
+    const c = m.px != null ? pts.find(p => p.x === m.px && p.y === m.py) : null; m.on = c ? (c.label || 'oui') : ''; }
   if (m.kind === 'balance') { m.bal = m.lx * m.x + m.lu === m.rx * m.x + m.ru; m.eq = `${fSide(m.lx, m.lu)} ${m.bal ? '=' : '≠'} ${fSide(m.rx, m.ru)}`; }
   return m;
 }
@@ -77,7 +79,7 @@ function fModel(m, opt = {}) {
   const R = typeof rich === 'function' ? rich : fEsc;
   if (m.kind === 'expr') return `<div class="fmodel fexpr" role="group" aria-label="Calcul">${(m.lines || []).map(l => `<div>${R(l)}</div>`).join('')}</div>`;
   if (m.kind === 'ratio') return `<div class="fmodel"><table class="tbl ratio">${m.rows.map(r => `<tr><th scope="row">${fEsc(r[0])}</th>${r.slice(1).map(v => `<td>${fFmt(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
-  const r = { fracbar: fFracbar, balance: fBalance, numline: fNumline, grid: fGrid, fracadd: fFracadd, dline: fDline, bars: fBars }[m.kind];
+  const r = { fracbar: fFracbar, balance: fBalance, numline: fNumline, grid: fGrid, fracadd: fFracadd, dline: fDline, bars: fBars, area: fArea, plane: fPlane }[m.kind];
   return r ? `<div class="fmodel">${r(fDerive(JSON.parse(JSON.stringify(m))), opt)}</div>` : '';
 }
 function fFracbar(m) {
@@ -188,6 +190,50 @@ function fBars(m) {
   return `<svg viewBox="0 0 320 ${H + (m.ref ? 22 : 6)}" role="img" aria-label="${fEsc(lab)}">${out}${ref}</svg>`;
 }
 
+/* Modèle de surface (distributivité) : un rectangle de hauteur h, de largeur parts[0] + parts[1] + …
+   split = traits entre les parts, show = aire de chaque morceau écrite dedans (p.area, sinon « h × p »). */
+function fArea(m) {
+  const tot = m.parts.reduce((a, p) => a + p.v, 0), X0 = 46, W = 250, Y0 = 26, H = Math.min(130, Math.max(60, m.h.v / tot * W));
+  let x = X0, out = '';
+  m.parts.forEach((p, i) => { const w = p.v / tot * W;
+    out += `<rect class="ar-cell ${m.split ? 'p' + (i % 3) : ''}" x="${x}" y="${Y0}" width="${w}" height="${H}"/>`;
+    if (m.split) out += `<text class="ar-top" x="${x + w / 2}" y="${Y0 - 8}">${fEsc(p.label)}</text>`;
+    if (m.split && m.show) out += `<text class="ar-in" x="${x + w / 2}" y="${Y0 + H / 2 + 5}">${fEsc(p.area || `${m.h.label} × ${p.label}`)}</text>`;
+    x += w; });
+  if (!m.split) out += `<text class="ar-top" x="${X0 + W / 2}" y="${Y0 - 8}">${fEsc(m.parts.map(p => p.label).join(' + '))}</text>`;
+  if (m.split) { x = X0; m.parts.slice(0, -1).forEach(p => { x += p.v / tot * W; out += `<line class="ar-cut" x1="${x}" x2="${x}" y1="${Y0 - 2}" y2="${Y0 + H + 2}"/>`; }); }
+  out += `<rect class="gd-frame" x="${X0}" y="${Y0}" width="${W}" height="${H}"/><text class="ar-side" x="${X0 - 8}" y="${Y0 + H / 2 + 5}">${fEsc(m.h.label)}</text>`;
+  const lab = `Rectangle de hauteur ${m.h.label} et de largeur ${m.parts.map(p => p.label).join(' + ')}${m.split ? `, coupé en ${m.parts.length} morceaux${m.show ? ' d’aires ' + m.parts.map(p => p.area || `${m.h.label} × ${p.label}`).join(' et ') : ''}` : ''}`;
+  return `<svg viewBox="0 0 320 ${Y0 + H + 10}" role="img" aria-label="${fEsc(lab)}">${out}</svg>`;
+}
+/* Repère : axes gradués (xstep, ystep), noms d'axes avec unité (xname, yname), points {x, y, label},
+   seg = points reliés dans l'ordre des x, curseur (px, py), droite verticale de test (vx), hl = étiquette mise en avant. */
+function fPlane(m) {
+  const X0 = 44, Yt = 22, W = 254, H = 170, Yb = Yt + H;
+  const sx = v => X0 + (v - m.xmin) / (m.xmax - m.xmin) * W, sy = v => Yb - (v - m.ymin) / (m.ymax - m.ymin) * H;
+  const nx = Math.round((m.xmax - m.xmin) / m.xstep), ny = Math.round((m.ymax - m.ymin) / m.ystep);
+  const ex = nx > 10 ? 2 : 1, ey = ny > 10 ? 2 : 1; let g = '';
+  for (let k = 0; k <= nx; k++) { const v = m.xmin + k * m.xstep, X = sx(v);
+    g += `<line class="pl-grid" x1="${X}" x2="${X}" y1="${Yt}" y2="${Yb}"/>${k % ex === 0 ? `<text class="nl-lab pl-sm" x="${X}" y="${Yb + 16}">${fFmt(v)}</text>` : ''}`; }
+  for (let k = 0; k <= ny; k++) { const v = m.ymin + k * m.ystep, Y = sy(v);
+    g += `<line class="pl-grid" x1="${X0}" x2="${X0 + W}" y1="${Y}" y2="${Y}"/>${k % ey === 0 ? `<text class="pl-yl" x="${X0 - 6}" y="${Y + 4}">${fFmt(v)}</text>` : ''}`; }
+  const ax = m.xmin <= 0 && 0 <= m.xmax ? sx(0) : X0, ay = m.ymin <= 0 && 0 <= m.ymax ? sy(0) : Yb;
+  g += `<line class="nl-axis" x1="${X0}" x2="${X0 + W + 8}" y1="${ay}" y2="${ay}"/><path class="pl-arr" d="M${X0 + W + 8} ${ay} l-7 -4 v8 z"/>`
+    + `<line class="nl-axis" x1="${ax}" x2="${ax}" y1="${Yb}" y2="${Yt - 10}"/><path class="pl-arr" d="M${ax} ${Yt - 10} l-4 7 h8 z"/>`;
+  if (m.xname) g += `<text class="pl-name" x="${X0 + W}" y="${Yb + 32}" text-anchor="end">${fEsc(m.xname)} →</text>`;
+  if (m.yname) g += `<text class="pl-name" x="${X0 - 38}" y="${Yt - 12}">↑ ${fEsc(m.yname)}</text>`;
+  const pts = (m.points || []).slice();
+  if (m.seg && pts.length > 1) { const s = pts.slice().sort((a, b) => a.x - b.x); g += `<polyline class="pl-seg" points="${s.map(p => `${sx(p.x)},${sy(p.y)}`).join(' ')}"/>`; }
+  if (m.vx != null) g += `<line class="pl-vx" x1="${sx(m.vx)}" x2="${sx(m.vx)}" y1="${Yt - 6}" y2="${Yb}"/>`;
+  g += pts.map(p => { const on = (m.vx != null && p.x === m.vx) || (m.hl && p.label === m.hl);
+    return `<circle class="pl-pt ${on ? 'on' : ''}" cx="${sx(p.x)}" cy="${sy(p.y)}" r="${on ? 7 : 5.5}"/>${p.label ? `<text class="pl-pl" x="${sx(p.x) + 8}" y="${sy(p.y) - 8}">${fEsc(p.label)}</text>` : ''}`; }).join('');
+  if (m.px != null && m.py != null) g += `<line class="pl-guide" x1="${sx(m.px)}" x2="${sx(m.px)}" y1="${sy(m.py)}" y2="${ay}"/><line class="pl-guide" x1="${ax}" x2="${sx(m.px)}" y1="${sy(m.py)}" y2="${sy(m.py)}"/><circle class="nl-at" cx="${sx(m.px)}" cy="${sy(m.py)}" r="7"/>`;
+  const P = (x, y) => `(${fFmt(x)} ; ${fFmt(y)})`;
+  const lab = `Repère : axe horizontal${m.xname ? ' « ' + m.xname + ' »' : ''} de ${fFmt(m.xmin)} à ${fFmt(m.xmax)}, une graduation = ${fFmt(m.xstep)} ; axe vertical${m.yname ? ' « ' + m.yname + ' »' : ''} de ${fFmt(m.ymin)} à ${fFmt(m.ymax)}, une graduation = ${fFmt(m.ystep)}`
+    + pts.map(p => `, point ${p.label ? p.label + ' ' : ''}${P(p.x, p.y)}`).join('') + (m.seg ? ', points reliés' : '')
+    + (m.px != null && m.py != null ? `, curseur en ${P(m.px, m.py)}` : '') + (m.vx != null ? `, droite verticale x = ${fFmt(m.vx)} qui touche ${m.vhits} point(s)` : '');
+  return `<svg viewBox="0 0 320 ${Yb + 40}" role="img" aria-label="${fEsc(lab)}">${g}</svg>`;
+}
 /* Retours automatiques pour une réponse exacte fausse, quand aucun piège écrit ne correspond exactement :
    piège proche (saisie arrondie), bon nombre au signe près, virgule décalée (×10, ×100, ×1000). */
 function fAutoTrap(q, val) {
@@ -321,6 +367,7 @@ function fondHomeCard() {
       <div class="btns two"><button class="btn yellow small" id="fond-start">${curL ? 'Reprendre' : 'Commencer'} →</button><button class="btn ghost small" id="fond-all">Toutes les activités</button></div></div>`;
 }
 function fondBind() {
+  document.querySelectorAll('[data-flesson]').forEach(b => b.onclick = () => startLesson(b.dataset.flesson));
   if ($('#fond-start')) $('#fond-start').onclick = () => startLesson(fondCurrent() || fondNext());
   if ($('#fond-all')) $('#fond-all').onclick = () => go('fond');
 }
@@ -337,6 +384,13 @@ function viewFond(app) {
   $('#fback').onclick = () => go('path');
   $$('[data-lesson]').forEach(b => b.onclick = () => startLesson(b.dataset.lesson));
 }
+/* Parcours relié à des activités (« fond » dans content/meta.json) : bandeau d'activités à manipuler en appui. */
+const fondPathOf = lid => F && C.meta.paths.find(p => (p.fond || []).includes(lid));
+function fondLinks(p) {
+  const ids = (p.fond || []).filter(id => F && F.lessons[id]); if (!ids.length) return '';
+  return `<div class="flinks"><div class="small muted">◆ À manipuler en appui de ce parcours :</div><div class="row wrap">${ids.map(id => { const [c] = fondStatus(id);
+    return `<button class="chip ${c === 'ok' ? 'ok' : 'line'}" data-flesson="${id}">${c === 'ok' ? '✓ ' : ''}${rich(F.lessons[id].title)}</button>`; }).join('')}</div></div>`;
+}
 let fNextId = null;
 const fondAfter = lid => { const k = F.order.indexOf(lid); return [...F.order.slice(k + 1), ...F.order.slice(0, k)].find(id => !S.fond.done[id]); };
 function fondEndExtra(lid) {
@@ -344,6 +398,7 @@ function fondEndExtra(lid) {
   const parked = S.session && !S.session.mode.startsWith('lesson:');
   return `<div class="card" style="text-align:left"><h3>Objectif de l’activité</h3><p>${rich(L.goal)}</p>
     <div class="btns">${parked ? `<button class="btn yellow" id="fresume">Reprendre ma séance · ${S.session.idx + 1}/${S.session.items.length}</button>` : ''}
+    ${fondPathOf(lid) ? `<button class="btn ghost" id="fpath">Retour au parcours « ${esc(fondPathOf(lid).title)} »</button>` : ''}
     ${nx ? `<button class="btn ${parked ? 'ghost' : 'yellow'}" id="fnext">Activité suivante : ${rich(F.lessons[nx].title)}</button>` : ''}
     <button class="btn ghost" id="fall">Toutes les activités</button></div></div>`;
 }
@@ -352,6 +407,7 @@ function fondBindEnd() {
   if ($('#fnext')) $('#fnext').onclick = () => startLesson(nx);
   if ($('#fall')) $('#fall').onclick = () => go('fond');
   if ($('#fresume')) $('#fresume').onclick = () => go('player');
+  if ($('#fpath')) $('#fpath').onclick = () => go('path');
 }
 
 if (typeof module !== 'undefined') module.exports = { fParse, fCheckNumber, fApply, fDerive, fx, fTpl, fModel, fRat, fEqR, fVal, fFmt, fAutoTrap };

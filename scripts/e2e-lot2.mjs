@@ -96,7 +96,7 @@ try {
   ok(await waitFor(`!!document.querySelector('#fond-start')`), 'Accueil : carte Fondations');
   ok(await waitFor(`document.body.innerText.includes('Prêt hors ligne')`, 15000), 'Cache hors ligne prêt');
   ok(await ev(`document.querySelector('.fcard').innerText.includes('Les nombres négatifs')`), 'Première activité proposée : A1 nombres négatifs');
-  ok(await ev(`F.order.length === 16 && ['A1', 'A2', 'A3'].every(m => F.modules.find(x => x.id === m)) && F.modules.filter(m => /^A/.test(m.id)).reduce((n, m) => n + m.lessons.length, 0) === 14`), '14 leçons dans le socle A1–A3 (16 activités en tout)');
+  ok(await ev(`F.order.length === 27 && ['A1', 'A2', 'A3'].every(m => F.modules.find(x => x.id === m)) && F.modules.filter(m => /^A/.test(m.id)).reduce((n, m) => n + m.lessons.length, 0) === 14`), '14 leçons dans le socle A1–A3 (27 activités en tout)');
 
   // 2. A1 signes : manipulation dans le mauvais sens, comparaison, placement de décimaux négatifs
   await click('#fond-start'); await click('#ok');
@@ -267,7 +267,7 @@ try {
   await ev(`go('home')`);
   await stopServer();
   await send('Page.reload'); await waitFor(`!!document.querySelector('#go')`, 8000);
-  ok(await ev(`document.body.innerText.includes('Prêt hors ligne') && F.order.length === 16`), 'Serveur coupé : appli et 16 activités chargées depuis le cache');
+  ok(await ev(`document.body.innerText.includes('Prêt hors ligne') && F.order.length === 27`), 'Serveur coupé : appli et 27 activités chargées depuis le cache');
   ok(await ev(`fondCurrent() === 'a3-proportion' && document.querySelector('#fond-start').textContent.includes('Reprendre')`), 'Hors ligne : l’activité en cours est proposée à la reprise');
   await openLesson('a3-unitaire'); await playUntil('a3-unitaire#s2'); await click('#stage [data-a="0"]');
   ok(await ev(`S.session.cur.fs.st.a === 1`), 'Hors ligne : manipulation de la double droite');

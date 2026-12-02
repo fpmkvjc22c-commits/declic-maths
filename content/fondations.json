@@ -3,11 +3,23 @@
   "start": "a1-signes",
   "skills": {
     "f-frac-equiv":   { "title": "Reconnaître et fabriquer des fractions égales", "lesson": "a2-equiv", "prereq": [] },
-    "f-eq-balance":   { "title": "Garder une égalité vraie (balance)", "lesson": "b1-balance", "prereq": [] },
-    "f-sigma-select": { "title": "Repérer les lignes d’une somme Σ", "lesson": "b3-sigma", "prereq": [] },
-    "f-idx-value":    { "title": "Distinguer indice et valeur", "lesson": "b3-sigma", "prereq": ["f-sigma-select"] },
-    "f-sigma-sum":    { "title": "Calculer une somme Σ", "lesson": "b3-sigma", "prereq": ["f-idx-value"] },
-    "f-mean-count":   { "title": "Diviser par le bon nombre de termes", "lesson": "b3-sigma", "prereq": ["f-sigma-sum"] },
+    "f-eq-balance": {"title": "Garder une égalité vraie (balance)", "lesson": "b1-balance", "prereq": ["f-alg-subst", "f-num-inverse"]},
+    "f-sigma-select": {"title": "Repérer les lignes d’une somme Σ", "lesson": "b3-sigma", "prereq": ["f-idx-value"]},
+    "f-idx-value": {"title": "Distinguer indice et valeur", "lesson": "b3-indice", "prereq": []},
+    "f-sigma-sum": {"title": "Calculer une somme Σ", "lesson": "b3-sigma", "prereq": ["f-sigma-select"]},
+    "f-mean-count": {"title": "Diviser une somme par le bon nombre de termes", "lesson": "b3-moyenne", "prereq": ["f-sigma-sum"]},
+    "f-alg-expr": {"title": "Distinguer une expression d’une équation", "lesson": "b1-expr", "prereq": []},
+    "f-alg-subst": {"title": "Remplacer une lettre par une valeur, même négative", "lesson": "b1-subst", "prereq": ["f-alg-expr", "f-num-priority"]},
+    "f-alg-distrib": {"title": "Développer une expression par distributivité", "lesson": "b1-distrib", "prereq": ["f-alg-subst"]},
+    "f-eq-two-step": {"title": "Résoudre et vérifier une équation à deux étapes", "lesson": "b1-deux", "prereq": ["f-eq-balance", "f-frac-equiv"]},
+    "f-alg-enonce": {"title": "Traduire un énoncé en calcul et choisir les unités", "lesson": "b3-enonce", "prereq": ["f-alg-expr", "f-prop-unit"]},
+    "f-axes-step": {"title": "Lire la valeur d’une graduation", "lesson": "b2-axes", "prereq": []},
+    "f-axes-unit": {"title": "Lire le nom, l’unité et le départ d’un axe", "lesson": "b2-axes", "prereq": []},
+    "f-table-point": {"title": "Passer d’une ligne de tableau à un point", "lesson": "b2-point", "prereq": ["f-axes-step"]},
+    "f-rate": {"title": "Calculer un taux de variation", "lesson": "b2-taux", "prereq": ["f-table-point"]},
+    "f-rate-start": {"title": "Trouver la valeur de départ", "lesson": "b2-taux", "prereq": ["f-rate"]},
+    "f-func-def": {"title": "Reconnaître une fonction (une entrée, une sortie)", "lesson": "b2-fonction", "prereq": ["f-table-point"]},
+    "f-func-test": {"title": "Test de la droite verticale", "lesson": "b2-fonction", "prereq": ["f-func-def"]},
     "f-num-compare": {"title": "Comparer des nombres signés sur la droite", "lesson": "a1-signes", "prereq": []},
     "f-num-move": {"title": "Ajouter et soustraire des nombres signés (sauts, écarts)", "lesson": "a1-soustraction", "prereq": ["f-num-compare"]},
     "f-num-inverse": {"title": "Défaire une opération par l’opération inverse", "lesson": "a1-groupes", "prereq": []},
@@ -2772,188 +2784,3543 @@
       ]
     },
     {
-      "id": "B1", "title": "Premiers pas en algèbre", "group": "Algèbre",
+      "id": "B1",
+      "title": "Premiers pas en algèbre",
+      "group": "Algèbre",
       "lessons": [
         {
-          "id": "b1-balance", "title": "Garder l’égalité",
+          "id": "b1-expr",
+          "title": "Expression ou équation ?",
+          "goal": "Trier une expression et une équation, puis dire dans quel cas tu peux chercher une solution.",
+          "minutes": 5,
+          "prereq": [],
+          "skills": [
+            "f-alg-expr"
+          ],
+          "card": {
+            "intuition": "Une expression te donne un calcul à faire. Une équation te demande quand deux calculs donnent le même résultat.",
+            "body": "Une expression comme $2x + 3$ s’évalue si tu connais $x$, ou se simplifie quand c’est possible. Une équation comme $2x + 3 = 11$ demande pour quelle valeur de $x$ l’égalité est vraie. Ici, $x = 4$, car $2 × 4 + 3 = 11$."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Quelle écriture te demande pour quelle valeur de $x$ l’égalité est vraie ?",
+              "options": [
+                "$2x + 3$",
+                "$2x + 3 = 11$"
+              ],
+              "expect": 1,
+              "after": "Classe les deux écritures et regarde le rôle du signe =."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Place la bonne étiquette sur chacune des deux écritures.",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "A. $2x + 3$",
+                  "B. $2x + 3 = 11$"
+                ],
+                "a": "",
+                "b": ""
+              },
+              "actions": [
+                {
+                  "label": "A est une expression",
+                  "do": {
+                    "a": "'expression'",
+                    "lines": "['A. $2x + 3$ → expression', 'B. $2x + 3 = 11$' + (b ? ' → ' + b : '')]"
+                  }
+                },
+                {
+                  "label": "A est une équation",
+                  "do": {
+                    "a": "'équation'",
+                    "lines": "['A. $2x + 3$ → équation', 'B. $2x + 3 = 11$' + (b ? ' → ' + b : '')]"
+                  }
+                },
+                {
+                  "label": "B est une expression",
+                  "do": {
+                    "b": "'expression'",
+                    "lines": "['A. $2x + 3$' + (a ? ' → ' + a : ''), 'B. $2x + 3 = 11$ → expression']"
+                  }
+                },
+                {
+                  "label": "B est une équation",
+                  "do": {
+                    "b": "'équation'",
+                    "lines": "['A. $2x + 3$' + (a ? ' → ' + a : ''), 'B. $2x + 3 = 11$ → équation']"
+                  }
+                }
+              ],
+              "checks": [
+                {
+                  "if": "a === 'équation'",
+                  "msg": "Observe A. Elle contient un calcul à faire, mais aucun résultat imposé par un signe =. Change son étiquette."
+                },
+                {
+                  "if": "b === 'expression'",
+                  "msg": "Observe B. Le signe = impose que le calcul donne 11. Change son étiquette."
+                }
+              ],
+              "say": "Étiquettes placées : [[Number(!!a) + Number(!!b)]] sur 2.",
+              "goal": "a === 'expression' && b === 'équation'",
+              "recall": "s1",
+              "hint": "Repère l’écriture où deux membres sont reliés par un signe =.",
+              "reveal": "A est une expression. B est une équation. Elle demande pour quelle valeur de $x$ le calcul donne 11."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Évaluer ou résoudre",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "Expression : $2x + 3$",
+                  "Équation : $2x + 3 = 11$"
+                ]
+              },
+              "body": "Si tu choisis $x = 2$, l’expression $2x + 3$ vaut 7. Si tu choisis $x = 4$, elle vaut 11. L’expression seule ne fixe aucun résultat. Dans $2x + 3 = 11$, le résultat 11 est imposé. Quand $x = 4$, les deux membres valent 11. Tu peux donc écrire « $x = 4$ est une solution de l’équation »."
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-alg-expr",
+              "prompt": "Quelle phrase emploie correctement le mot « solution » ?",
+              "options": [
+                "$x = 4$ est une solution de l’expression $2x + 3$.",
+                "$x = 2$ est une solution de l’équation $2x + 3 = 11$.",
+                "$x = 4$ est une solution de l’équation $2x + 3 = 11$."
+              ],
+              "answer": 2,
+              "traps": {
+                "0": "L’expression seule n’impose aucune égalité. Pour $x = 4$, tu peux dire qu’elle vaut 11.",
+                "1": "Remplace $x$ par 2. À gauche, $2 × 2 + 3 = 7$. À droite, il y a 11."
+              },
+              "hint": "Une solution rend vraie l’égalité de l’équation.",
+              "steps": [
+                "Dans $2x + 3 = 11$, remplace $x$ par 4.",
+                "$2 × 4 + 3 = 11$. Les deux membres valent 11."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "choice",
+            "skill": "f-alg-expr",
+            "prompt": "Une salle facture 3 € par partie et 2 € d’entrée. Tu notes $p$ le nombre de parties. Quelle écriture te permet de trouver combien de parties tu peux jouer en dépensant exactement 14 € ?",
+            "options": [
+              "$3p + 2$",
+              "$3p + 2 = 14$",
+              "$3p = 14$"
+            ],
+            "answer": 1,
+            "traps": {
+              "0": "Cette expression donne le prix selon $p$. Il faut encore imposer que ce prix soit égal à 14 €.",
+              "2": "Le prix total comprend aussi les 2 € d’entrée. Le membre de gauche doit les inclure."
+            },
+            "hint": "Le prix total comprend les parties et l’entrée.",
+            "steps": [
+              "$3p + 2$ donne le prix total en euros.",
+              "Le prix demandé vaut 14 €, donc $3p + 2 = 14$."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "choice",
+              "skill": "f-alg-expr",
+              "prompt": "Que peux-tu faire directement avec $7a − 4$ ?",
+              "options": [
+                "Chercher la solution de l’équation.",
+                "Fixer $a$ à 7, car 7 est écrit devant.",
+                "Calculer sa valeur si tu connais $a$."
+              ],
+              "answer": 2,
+              "traps": {
+                "0": "Il manque une égalité à rendre vraie. Ici tu as une expression.",
+                "1": "Le 7 indique que tu multiplies $a$ par 7. Il ne donne pas la valeur de $a$."
+              },
+              "hint": "Vois-tu deux membres reliés par un signe = ?",
+              "steps": [
+                "$7a − 4$ est une expression.",
+                "Avec une valeur de $a$, tu peux faire le calcul. Par exemple, pour $a = 2$, elle vaut $14 − 4 = 10$."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-alg-expr",
+              "prompt": "Pour quelle écriture $x = 3$ est-il une solution ?",
+              "options": [
+                "$4x − 1$",
+                "$4x − 1 = 11$",
+                "$4x − 1 = 12$"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Pour $x = 3$, cette expression vaut 11. Elle ne pose aucune égalité à résoudre.",
+                "2": "Pour $x = 3$, le membre de gauche vaut $4 × 3 − 1 = 11$. Le membre de droite vaut 12."
+              },
+              "hint": "Remplace $x$ par 3 et compare les deux membres de chaque équation.",
+              "steps": [
+                "$4 × 3 − 1 = 11$.",
+                "Pour $4x − 1 = 11$, les deux membres valent 11."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1-subst",
+          "title": "Remplacer une lettre par un nombre",
+          "goal": "Remplacer chaque occurrence d’une lettre par la même valeur et calculer même si cette valeur est négative.",
+          "minutes": 6,
+          "prereq": [
+            "b1-expr",
+            "a1-priorites"
+          ],
+          "skills": [
+            "f-alg-subst"
+          ],
+          "card": {
+            "intuition": "Remplacer $x$, c’est mettre le même nombre à chaque place où tu vois $x$.",
+            "body": "$2x$ veut dire $2 × x$. Si $x = −3$, écris $(−3)$ à la place de $x$. Ainsi $x^2$ devient $(−3)^2 = 9$, tandis que $−3^2$ signifie $−(3^2) = −9$."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Si $x = −3$, combien vaut $2x^2 − x + 1$ ?",
+              "options": [
+                "−14",
+                "16",
+                "22"
+              ],
+              "expect": 2,
+              "after": "Regarde ce que changent les parenthèses autour de −3."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Remplace les deux $x$ par $−3$, puis calcule.",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$2x^2 − x + 1$",
+                  "$x = −3$"
+                ],
+                "x": -3,
+                "mode": "",
+                "done": false,
+                "val": 0
+              },
+              "actions": [
+                {
+                  "label": "Remplacer les deux $x$ par $(−3)$",
+                  "do": {
+                    "mode": "'correct'",
+                    "done": "false",
+                    "lines": "['$2x^2 − x + 1$', '$2 × (−3)^2 − (−3) + 1$']"
+                  }
+                },
+                {
+                  "label": "Écrire $−3^2$ à la place de $x^2$",
+                  "do": {
+                    "mode": "'signe'",
+                    "done": "false",
+                    "lines": "['$2x^2 − x + 1$', '$2 × (−3^2) − (−3) + 1$']"
+                  }
+                },
+                {
+                  "label": "Remplacer seulement le premier $x$",
+                  "do": {
+                    "mode": "'oubli'",
+                    "done": "false",
+                    "lines": "['$2x^2 − x + 1$', '$2 × (−3)^2 − x + 1$']"
+                  }
+                },
+                {
+                  "label": "Calculer",
+                  "do": {
+                    "done": "true",
+                    "val": "2*x*x-x+1",
+                    "lines": "lines.concat(['$2 × 9 + 3 + 1 = ' + fmt(2*x*x-x+1) + '$'])"
+                  },
+                  "guard": "mode === 'correct' && !done",
+                  "refuse": "Pour calculer, remplace chaque $x$ par $(−3)$, avec les parenthèses."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "mode === 'signe'",
+                  "msg": "$−3^2$ vaut $−9$. Tu dois mettre le nombre négatif entier au carré : $(−3)^2$ vaut 9."
+                },
+                {
+                  "if": "mode === 'oubli'",
+                  "msg": "Il reste un $x$ après le signe −. Remplace aussi celui-là par $(−3)$."
+                }
+              ],
+              "say": "[[done ? 'L’expression vaut ' + fmt(val) + '.' : 'Il y a deux occurrences de x à remplacer.']]",
+              "goal": "mode === 'correct' && done",
+              "recall": "s1",
+              "hint": "Écris le nombre négatif entre parenthèses à chaque place de $x$.",
+              "reveal": "Les parenthèses gardent le signe avec le 3. Le carré donne 9, et $−(−3)$ donne $+3$. Le résultat est 22."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Écris le × et les parenthèses",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$5 − 2x$",
+                  "$5 − 2 × (−3)$",
+                  "$5 − (−6) = 11$"
+                ]
+              },
+              "body": "Quand un nombre est collé à une lettre, il la multiplie. Écris le signe × au moment de remplacer la lettre. Utilise des parenthèses autour de la valeur négative pour voir où elle commence et où elle finit."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-alg-subst",
+              "prompt": "Calcule $7 − 3x$ pour $x = −2$.",
+              "answer": "13",
+              "calc": "7-3*(-2)",
+              "traps": {
+                "1": "Tu as soustrait 6. Le produit $3 × (−2)$ vaut $−6$, donc tu soustrais un nombre négatif.",
+                "6": "Le 3 et $x$ se multiplient. Écris $7 − 3 × (−2)$ avant de calculer."
+              },
+              "hint": "Calcule le produit avec son signe avant de faire la soustraction.",
+              "steps": [
+                "$3 × (−2) = −6$.",
+                "$7 − (−6) = 7 + 6 = 13$."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-alg-subst",
+              "prompt": "Calcule $2x + 1$ pour $x = 4$.",
+              "answer": "9",
+              "calc": "2*4+1",
+              "traps": {
+                "7": "Tu as additionné 2 et 4. Quand 2 est collé à $x$, il multiplie $x$.",
+                "25": "Tu as lu $2x$ comme 24. Le 2 devant $x$ multiplie 4 : $2 × 4 = 8$."
+              },
+              "hint": "Dans $2x$, écris le signe × avant de remplacer $x$.",
+              "steps": [
+                "$2x + 1 = 2 × 4 + 1$.",
+                "$8 + 1 = 9$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-alg-subst",
+            "prompt": "Dans un jeu, le bonus est $s^2 − 3s$. Au dernier tour, $s = −4$. Combien de points de bonus obtiens-tu ?",
+            "answer": "28",
+            "calc": "(-4)*(-4)-3*(-4)",
+            "traps": {
+              "4": "Le produit $3 × (−4)$ vaut $−12$. Soustraire $−12$ revient à ajouter 12.",
+              "16": "16 est le carré de $−4$. Il reste le terme $−3s$, qui ajoute 12 ici.",
+              "-4": "Tu as calculé $−4^2 = −16$. Ici, tout le nombre $−4$ est au carré : $(−4)^2 = 16$."
+            },
+            "hint": "Remplace les deux $s$ par $(−4)$.",
+            "steps": [
+              "$(−4)^2 − 3 × (−4)$.",
+              "$16 − (−12) = 28$."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-alg-subst",
+              "prompt": "Calcule $x^2 + 4x − 3$ pour $x = −2$.",
+              "answerLabel": "−7",
+              "answer": "-7",
+              "calc": "(-2)*(-2)+4*(-2)-3",
+              "traps": {
+                "9": "$4 × (−2)$ vaut $−8$. Garde le signe de ce produit.",
+                "-15": "Le carré de $−2$ vaut 4. Écris $(−2)^2$ avec les parenthèses."
+              },
+              "hint": "Calcule d’abord le carré et le produit, chacun avec son signe.",
+              "steps": [
+                "$(−2)^2 = 4$ et $4 × (−2) = −8$.",
+                "$4 + (−8) − 3 = −7$."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-alg-subst",
+              "prompt": "Calcule $5x − 2$ pour $x = 3$.",
+              "answer": "13",
+              "calc": "5*3-2",
+              "traps": {
+                "6": "$5x$ veut dire $5 × x$. Additionner 5 et 3 change le calcul.",
+                "17": "Le dernier signe est −. Retire 2 après avoir calculé $5 × 3$.",
+                "51": "Tu as lu $5x$ comme 53. Écris $5 × 3$ : le 5 multiplie 3."
+              },
+              "hint": "Calcule d’abord $5 × 3$.",
+              "steps": [
+                "$5 × 3 = 15$.",
+                "$15 − 2 = 13$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1-distrib",
+          "title": "Distribuer une multiplication",
+          "goal": "Découper un rectangle pour expliquer la distributivité, puis développer une expression avec un signe −.",
+          "minutes": 6,
+          "prereq": [
+            "b1-subst"
+          ],
+          "skills": [
+            "f-alg-distrib"
+          ],
+          "card": {
+            "intuition": "Découper un rectangle change le nombre de morceaux. L’aire totale reste la même.",
+            "body": "Quand tu développes $a(b + c)$, multiplie chacun des deux termes par $a$ : $a(b + c) = ab + ac$. Garde le signe de chaque terme. Par exemple, $−2(x − 4) = −2x + 8$, car $(−2) × (−4) = 8$."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Le rectangle a une hauteur de 3 et une largeur de $x + 2$. Quelle expression donne son aire totale ?",
+              "model": {
+                "kind": "area",
+                "h": {
+                  "label": "3",
+                  "v": 3
+                },
+                "parts": [
+                  {
+                    "label": "x",
+                    "v": 4,
+                    "area": "3x"
+                  },
+                  {
+                    "label": "2",
+                    "v": 2,
+                    "area": "6"
+                  }
+                ],
+                "split": false,
+                "show": false
+              },
+              "options": [
+                "$3x + 2$",
+                "$3x + 6$",
+                "$x + 6$"
+              ],
+              "expect": 1,
+              "after": "Découpe le rectangle pour voir quelle hauteur a chaque morceau."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Découpe le rectangle, puis affiche l’aire de chaque morceau.",
+              "model": {
+                "kind": "area",
+                "h": {
+                  "label": "3",
+                  "v": 3
+                },
+                "parts": [
+                  {
+                    "label": "x",
+                    "v": 4,
+                    "area": "3x"
+                  },
+                  {
+                    "label": "2",
+                    "v": 2,
+                    "area": "6"
+                  }
+                ],
+                "split": false,
+                "show": false,
+                "oubli": false
+              },
+              "actions": [
+                {
+                  "label": "Découper en largeurs $x$ et 2",
+                  "do": {
+                    "split": "true",
+                    "oubli": "false"
+                  },
+                  "guard": "!split",
+                  "refuse": "La découpe est déjà visible."
+                },
+                {
+                  "label": "Afficher les deux aires",
+                  "do": {
+                    "show": "true",
+                    "oubli": "false"
+                  },
+                  "guard": "split",
+                  "refuse": "Découpe d’abord le rectangle pour distinguer les deux morceaux."
+                },
+                {
+                  "label": "Multiplier par 3 seulement du côté $x$",
+                  "do": {
+                    "oubli": "true",
+                    "show": "false"
+                  },
+                  "guard": "!show",
+                  "refuse": "Les deux aires sont déjà affichées."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "oubli",
+                  "msg": "Le morceau de largeur 2 a lui aussi une hauteur de 3. Son aire vaut $3 × 2$, soit 6."
+                }
+              ],
+              "say": "[[show ? 'Aire totale : $3x + 6$.' : oubli ? 'Le calcul $3x + 2$ utilise une largeur à la place d’une aire.' : split ? 'Les deux morceaux ont la même hauteur.' : 'Le rectangle entier a pour aire $3(x + 2)$.']]",
+              "goal": "split && show && !oubli",
+              "recall": "s1",
+              "hint": "Pour chaque morceau, multiplie sa largeur par la hauteur 3.",
+              "reveal": "L’aire totale est la somme des deux aires. Donc $3(x + 2) = 3x + 6$."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Multiplie chaque terme",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$a(b + c) = ab + ac$",
+                  "$3(x + 2) = 3 × x + 3 × 2$",
+                  "$= 3x + 6$",
+                  "$(−2) × x = −2x$",
+                  "$(−2) × (−4) = +8$",
+                  "$−2(x − 4) = −2x + 8$"
+                ]
+              },
+              "body": "Dans $a(b + c)$, le facteur $a$ multiplie $b$ et $c$. Le rectangle montre le cas de longueurs positives. Pour développer avec un signe −, utilise la même règle de calcul et garde les signes."
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-alg-distrib",
+              "prompt": "Développe $−3(x − 2)$.",
+              "options": [
+                "$−3x − 2$",
+                "$−3x − 6$",
+                "$−3x + 6$",
+                "$3x + 6$"
+              ],
+              "answer": 2,
+              "traps": {
+                "0": "Tu as multiplié $x$ par $−3$. Multiplie aussi le terme $−2$ par $−3$.",
+                "1": "Les deux facteurs du second produit sont négatifs : $(−3) × (−2) = 6$.",
+                "3": "Le premier produit est $(−3) × x = −3x$. Garde le signe − devant $3x$."
+              },
+              "hint": "Calcule séparément $(−3) × x$ et $(−3) × (−2)$.",
+              "steps": [
+                "Le premier produit donne $−3x$.",
+                "Le second donne $+6$.",
+                "L’expression développée est $−3x + 6$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "choice",
+            "skill": "f-alg-distrib",
+            "prompt": "Un atelier prépare 5 carnets. Chaque carnet coûte $x$ euros et sa personnalisation ajoute 2 € par carnet. Quelle expression sans parenthèses donne le prix total en euros ?",
+            "options": [
+              "$5x + 2$",
+              "$x + 10$",
+              "$5x + 10$",
+              "$5x + 7$"
+            ],
+            "answer": 2,
+            "traps": {
+              "0": "Il y a 2 € de personnalisation pour chacun des 5 carnets. La personnalisation coûte 10 € au total.",
+              "1": "$x$ est le prix d’un seul carnet. Sans personnalisation, 5 carnets coûtent $5x$.",
+              "3": "Les 2 € se répètent 5 fois. Calcule $5 × 2$, qui vaut 10."
+            },
+            "hint": "Quel est le prix d’un carnet déjà personnalisé ? Ce prix est payé 5 fois.",
+            "steps": [
+              "Un carnet personnalisé coûte $x + 2$ euros.",
+              "$5(x + 2) = 5x + 5 × 2 = 5x + 10$."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "choice",
+              "skill": "f-alg-distrib",
+              "prompt": "Développe $4(y − 3)$.",
+              "options": [
+                "$4y − 3$",
+                "$4y + 12$",
+                "$4y − 12$"
+              ],
+              "answer": 2,
+              "traps": {
+                "0": "Tu as multiplié $y$ par 4. Multiplie aussi $−3$ par 4.",
+                "1": "Le produit $4 × (−3)$ est négatif. Il vaut $−12$."
+              },
+              "hint": "Le 4 multiplie $y$ et le terme $−3$.",
+              "steps": [
+                "$4 × y = 4y$ et $4 × (−3) = −12$.",
+                "On obtient $4y − 12$."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-alg-distrib",
+              "prompt": "Quelle expression avec des parenthèses donne $−5t − 15$ quand tu la développes ?",
+              "options": [
+                "$−5(t + 3)$",
+                "$−5(t − 3)$",
+                "$−5(t + 15)$",
+                "$5(t − 3)$"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "Ici $(−5) × (−3) = 15$. Il faut un terme constant égal à $−15$.",
+                "2": "Ici $(−5) × 15 = −75$. Cherche le nombre qui donne $−15$ quand tu le multiplies par $−5$.",
+                "3": "Ici $5 × t = 5t$. Il faut obtenir $−5t$."
+              },
+              "hint": "Pour chaque proposition, multiplie les deux termes par le nombre devant la parenthèse.",
+              "steps": [
+                "Dans $−5(t + 3)$, les produits sont $(−5) × t$ et $(−5) × 3$.",
+                "Ils donnent $−5t − 15$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1-balance",
+          "title": "Garder l’égalité",
           "goal": "Résoudre $2x + 3 = 11$ en faisant toujours le même geste des deux côtés, puis vérifier la solution.",
-          "minutes": 5, "prereq": [], "skills": ["f-eq-balance"],
+          "minutes": 5,
+          "prereq": [
+            "b1-subst",
+            "a1-groupes"
+          ],
+          "skills": [
+            "f-eq-balance"
+          ],
           "card": {
             "intuition": "Une équation est une balance équilibrée : si tu fais le même geste des deux côtés, elle reste équilibrée.",
             "body": "Pour isoler $x$, on défait les opérations en faisant la même chose aux deux membres : retirer 3 des deux côtés, puis partager les deux côtés en 2. On vérifie en remplaçant $x$ dans l’équation de départ : $2 × 4 + 3 = 11$."
           },
           "steps": [
             {
-              "id": "s1", "type": "read", "role": "comprendre", "title": "Une égalité est une balance",
-              "model": { "kind": "balance", "lx": 2, "lu": 3, "rx": 0, "ru": 11, "x": 4 },
+              "id": "s1",
+              "type": "read",
+              "role": "comprendre",
+              "title": "Une égalité est une balance",
+              "model": {
+                "kind": "balance",
+                "lx": 2,
+                "lu": 3,
+                "rx": 0,
+                "ru": 11,
+                "x": 4
+              },
               "body": "$2x + 3 = 11$ dit : deux boîtes identiques et 3 unités pèsent autant que 11 unités. Chaque boîte contient le même nombre inconnu $x$. Le signe = veut dire « même quantité des deux côtés »."
             },
             {
-              "id": "s2", "type": "predict", "role": "predire",
+              "id": "s2",
+              "type": "predict",
+              "role": "predire",
               "prompt": "Tu veux te débarrasser des 3 unités de gauche. Que faire pour que la balance reste équilibrée ?",
-              "options": ["Les retirer seulement à gauche", "Retirer 3 unités des deux côtés", "Retirer 3 unités seulement à droite"], "expect": 1,
+              "options": [
+                "Les retirer seulement à gauche",
+                "Retirer 3 unités des deux côtés",
+                "Retirer 3 unités seulement à droite"
+              ],
+              "expect": 1,
               "after": "Essaie les gestes sur la balance, à l’étape suivante."
             },
             {
-              "id": "s3", "type": "explore", "role": "manipuler",
+              "id": "s3",
+              "type": "explore",
+              "role": "manipuler",
               "prompt": "Trouve ce que vaut une boîte. Essaie les gestes et regarde la balance.",
-              "model": { "kind": "balance", "lx": 2, "lu": 3, "rx": 0, "ru": 11, "x": 4 },
+              "model": {
+                "kind": "balance",
+                "lx": 2,
+                "lu": 3,
+                "rx": 0,
+                "ru": 11,
+                "x": 4
+              },
               "actions": [
-                { "label": "Retirer 3 à gauche", "do": { "lu": "lu-3" }, "guard": "lu>=3", "refuse": "Il n’y a plus 3 unités à gauche." },
-                { "label": "Retirer 3 à droite", "do": { "ru": "ru-3" }, "guard": "ru>=3", "refuse": "Il n’y a plus 3 unités à droite." },
-                { "label": "Retirer 3 des deux côtés", "do": { "lu": "lu-3", "ru": "ru-3" }, "guard": "lu>=3 && ru>=3", "refuse": "Il faut au moins 3 unités de chaque côté pour les retirer." },
-                { "label": "Partager chaque côté en 2 groupes égaux", "do": { "lx": "lx/2", "lu": "lu/2", "rx": "rx/2", "ru": "ru/2" }, "guard": "lx%2==0 && lu%2==0 && rx%2==0 && ru%2==0 && lx+rx>1", "refuse": "Impossible de faire deux groupes égaux sans couper une unité : retire d’abord les unités en trop." }
+                {
+                  "label": "Retirer 3 à gauche",
+                  "do": {
+                    "lu": "lu-3"
+                  },
+                  "guard": "lu>=3",
+                  "refuse": "Il n’y a plus 3 unités à gauche."
+                },
+                {
+                  "label": "Retirer 3 à droite",
+                  "do": {
+                    "ru": "ru-3"
+                  },
+                  "guard": "ru>=3",
+                  "refuse": "Il n’y a plus 3 unités à droite."
+                },
+                {
+                  "label": "Retirer 3 des deux côtés",
+                  "do": {
+                    "lu": "lu-3",
+                    "ru": "ru-3"
+                  },
+                  "guard": "lu>=3 && ru>=3",
+                  "refuse": "Il faut au moins 3 unités de chaque côté pour les retirer."
+                },
+                {
+                  "label": "Partager chaque côté en 2 groupes égaux",
+                  "do": {
+                    "lx": "lx/2",
+                    "lu": "lu/2",
+                    "rx": "rx/2",
+                    "ru": "ru/2"
+                  },
+                  "guard": "lx%2==0 && lu%2==0 && rx%2==0 && ru%2==0 && lx+rx>1",
+                  "refuse": "Impossible de faire deux groupes égaux sans couper une unité : retire d’abord les unités en trop."
+                }
               ],
-              "checks": [ { "if": "!bal", "msg": "La balance penche : la nouvelle écriture n’est plus une égalité vraie. Appuie sur « Recommencer » et fais le même geste des deux côtés." } ],
+              "checks": [
+                {
+                  "if": "!bal",
+                  "msg": "La balance penche : la nouvelle écriture n’est plus une égalité vraie. Appuie sur « Recommencer » et fais le même geste des deux côtés."
+                }
+              ],
               "say": "Écriture : $[[eq]]$",
-              "goal": "lx==1 && lu==0 && rx==0 && bal", "recall": "s2",
+              "goal": "lx==1 && lu==0 && rx==0 && bal",
+              "recall": "s2",
               "hint": "Commence par « Retirer 3 des deux côtés ». Il reste alors 2 boîtes d’un côté : partage chaque côté en 2.",
               "reveal": "Une boîte vaut 4. Chaque geste a été fait des deux côtés, donc l’égalité est restée vraie à chaque étape."
             },
             {
-              "id": "s4", "type": "number", "role": "pratiquer", "skill": "f-eq-balance",
+              "id": "s3-ecriture",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Écris le même geste des deux côtés",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$2x + 3 = 11$",
+                  "$2x + 3 − 3 = 11 − 3$",
+                  "$2x = 8$",
+                  "$x = 8 ÷ 2 = 4$"
+                ]
+              },
+              "body": "Les deux côtés du signe = s’appellent les membres. Indique que tu retires 3 à chaque membre. Puis divise chaque membre par 2. Tu gardes la même solution à chaque ligne."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-eq-balance",
               "prompt": "Vérifie la solution : remplace $x$ par 4 dans $2x + 3$. Quel nombre obtiens-tu ?",
-              "answer": "11", "calc": "2*4+3",
-              "traps": { "27": "$2x$ ne veut pas dire « 24 » : $2x$ veut dire $2 × x$, donc $2 × 4$." },
+              "answer": "11",
+              "calc": "2*4+3",
+              "traps": {
+                "5": "Tu as soustrait 3. Dans l’équation de départ, le membre de gauche est $2x + 3$.",
+                "8": "8 est le résultat de $2 × 4$. Il faut encore ajouter les 3 unités.",
+                "27": "$2x$ ne veut pas dire « 24 » : $2x$ veut dire $2 × x$, donc $2 × 4$."
+              },
               "hint": "$2x$ veut dire $2 × x$. Calcule $2 × 4$, puis ajoute 3.",
-              "steps": [ "$2 × 4 = 8$.", "$8 + 3 = 11$.", "On retrouve 11, le membre de droite : $x = 4$ est bien la solution." ]
+              "steps": [
+                "$2 × 4 = 8$.",
+                "$8 + 3 = 11$.",
+                "On retrouve 11, le membre de droite : $x = 4$ est bien la solution."
+              ]
             }
           ],
           "transfer": {
-            "type": "number", "skill": "f-eq-balance",
-            "prompt": "Autre équation, autre ordre : résous $3x − 5 = 16$. Combien vaut $x$ ?",
-            "answer": "7", "calc": "(16+5)/3",
+            "type": "number",
+            "skill": "f-eq-balance",
+            "prompt": "Une machine triple le nombre $x$ que tu saisis, puis retire 5. Elle affiche 16. Quel nombre as-tu saisi ?",
+            "answer": "7",
+            "calc": "(16+5)/3",
             "traps": {
-              "11/3": "Tu as retiré 5 des deux côtés. Mais à gauche il y a « − 5 » : pour l’annuler, on ajoute 5 des deux côtés. Les deux membres ont-ils subi le même geste, et le bon ?",
-              "21": "$3x = 21$ : c’est la valeur de trois $x$. Il reste à partager les deux côtés en 3."
+              "21": "$3x = 21$ : c’est la valeur de trois $x$. Il reste à partager les deux côtés en 3.",
+              "11/3": "Tu as retiré 5 des deux côtés. Mais à gauche il y a « − 5 » : pour l’annuler, on ajoute 5 des deux côtés. Les deux membres ont-ils subi le même geste, et le bon ?"
             },
             "hint": "Pour défaire « − 5 », ajoute 5 des deux côtés. Puis partage les deux côtés en 3. À chaque étape, vérifie que les deux membres ont reçu le même geste.",
-            "steps": [ "$3x − 5 + 5 = 16 + 5$, donc $3x = 21$.", "On partage les deux côtés en 3 : $x = 7$.", "Vérification : $3 × 7 − 5 = 21 − 5 = 16$ ✓" ]
+            "steps": [
+              "$3x − 5 + 5 = 16 + 5$, donc $3x = 21$.",
+              "On partage les deux côtés en 3 : $x = 7$.",
+              "Vérification : $3 × 7 − 5 = 21 − 5 = 16$ ✓"
+            ]
           },
           "reserve": [
             {
-              "type": "number", "skill": "f-eq-balance",
+              "type": "number",
+              "skill": "f-eq-balance",
               "prompt": "Résous $4x + 1 = 13$. Combien vaut $x$ ?",
-              "answer": "3", "calc": "(13-1)/4",
-              "traps": { "12": "$4x = 12$ : c’est la valeur de quatre $x$. Partage les deux côtés en 4.", "7/2": "Tu as ajouté 1 au lieu de le retirer : pour défaire « + 1 », on retire 1 des deux côtés." },
+              "answer": "3",
+              "calc": "(13-1)/4",
+              "traps": {
+                "12": "$4x = 12$ : c’est la valeur de quatre $x$. Partage les deux côtés en 4.",
+                "7/2": "Tu as ajouté 1 au lieu de le retirer : pour défaire « + 1 », on retire 1 des deux côtés."
+              },
               "hint": "Retire 1 des deux côtés, puis partage en 4.",
-              "steps": [ "$4x + 1 − 1 = 13 − 1$, donc $4x = 12$.", "$x = 12 ÷ 4 = 3$.", "Vérification : $4 × 3 + 1 = 13$ ✓" ]
+              "steps": [
+                "$4x + 1 − 1 = 13 − 1$, donc $4x = 12$.",
+                "$x = 12 ÷ 4 = 3$.",
+                "Vérification : $4 × 3 + 1 = 13$ ✓"
+              ]
             },
             {
-              "type": "number", "skill": "f-eq-balance",
+              "type": "number",
+              "skill": "f-eq-balance",
               "prompt": "Résous $2x − 7 = 9$. Combien vaut $x$ ?",
-              "answer": "8", "calc": "(9+7)/2",
-              "traps": { "1": "Tu as retiré 7. Pour défaire « − 7 », on ajoute 7 des deux côtés.", "16": "$2x = 16$ : il reste à partager les deux côtés en 2." },
+              "answer": "8",
+              "calc": "(9+7)/2",
+              "traps": {
+                "1": "Tu as retiré 7. Pour défaire « − 7 », on ajoute 7 des deux côtés.",
+                "16": "$2x = 16$ : il reste à partager les deux côtés en 2."
+              },
               "hint": "Ajoute 7 des deux côtés, puis partage en 2.",
-              "steps": [ "$2x − 7 + 7 = 9 + 7$, donc $2x = 16$.", "$x = 16 ÷ 2 = 8$.", "Vérification : $2 × 8 − 7 = 9$ ✓" ]
+              "steps": [
+                "$2x − 7 + 7 = 9 + 7$, donc $2x = 16$.",
+                "$x = 16 ÷ 2 = 8$.",
+                "Vérification : $2 × 8 − 7 = 9$ ✓"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1-deux",
+          "title": "Résoudre et vérifier une équation à deux étapes",
+          "goal": "Isoler $x$ en deux gestes sur la balance, puis tester la solution dans l’équation de départ.",
+          "minutes": 7,
+          "prereq": [
+            "b1-balance",
+            "a2-equiv"
+          ],
+          "skills": [
+            "f-eq-two-step"
+          ],
+          "card": {
+            "intuition": "Imagine ce que le calcul a fait à $x$. Pour retrouver $x$, remonte les opérations en sens inverse.",
+            "body": "Dans $3x + 5 = 20$, retire 5 aux deux membres, puis divise chaque membre par 3. Tu obtiens $x = 5$. Vérifie dans l’équation de départ : $3 × 5 + 5 = 20$. Une valeur qui donne deux résultats différents est à écarter."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Dans $3x + 5 = 20$, quel geste défait directement le « + 5 » en gardant la balance équilibrée ?",
+              "options": [
+                "Retirer 5 à gauche.",
+                "Diviser seulement $3x$ par 3.",
+                "Retirer 5 des deux côtés."
+              ],
+              "expect": 2,
+              "after": "Essaie sur la balance et regarde quand elle reste équilibrée."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Isole une boîte $x$ en gardant la balance équilibrée.",
+              "model": {
+                "kind": "balance",
+                "lx": 3,
+                "lu": 5,
+                "rx": 0,
+                "ru": 20,
+                "x": 5
+              },
+              "actions": [
+                {
+                  "label": "Retirer 5 des deux côtés",
+                  "do": {
+                    "lu": "lu-5",
+                    "ru": "ru-5"
+                  },
+                  "guard": "lu === 5 && bal",
+                  "refuse": "Ce geste se fait sur la balance équilibrée avec 5 unités à gauche."
+                },
+                {
+                  "label": "Partager chaque côté en 3",
+                  "do": {
+                    "lx": "lx/3",
+                    "lu": "lu/3",
+                    "rx": "rx/3",
+                    "ru": "ru/3"
+                  },
+                  "guard": "bal && lx === 3 && lu === 0",
+                  "refuse": "Pour partager toute l’égalité, il faudrait aussi diviser les 5 unités par 3. Retire d’abord 5 des deux côtés pour obtenir des groupes entiers."
+                },
+                {
+                  "label": "Retirer 5 seulement à gauche",
+                  "do": {
+                    "lu": "lu-5"
+                  },
+                  "guard": "lu === 5 && bal",
+                  "refuse": "Il faut repartir de la balance avec 5 unités à gauche."
+                },
+                {
+                  "label": "Diviser seulement les boîtes par 3",
+                  "do": {
+                    "lx": "lx/3"
+                  },
+                  "guard": "lx === 3 && bal",
+                  "refuse": "Il faut repartir d’une balance équilibrée avec 3 boîtes."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "!bal && lx === 1",
+                  "msg": "Tu as divisé les boîtes seulement. Pour garder l’égalité, le partage doit concerner chaque membre entier. Recommence."
+                },
+                {
+                  "if": "!bal",
+                  "msg": "Tu as retiré 5 seulement à gauche. La balance penche. Recommence et retire autant des deux côtés."
+                }
+              ],
+              "say": "La balance montre $[[eq]]$.",
+              "goal": "bal && lx === 1 && lu === 0",
+              "recall": "s1",
+              "hint": "Retire d’abord 5 unités de chaque côté, puis partage chaque côté en 3.",
+              "reveal": "Après le retrait, $3x = 15$. Le partage donne une boîte d’un côté et 5 unités de l’autre. Donc $x = 5$."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Passe de la balance au papier",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$3x + 5 = 20$",
+                  "$3x + 5 − 5 = 20 − 5$",
+                  "$3x = 15$",
+                  "$x = 15 ÷ 3 = 5$"
+                ]
+              },
+              "body": "Tu peux diviser en premier si tu divises tous les termes, y compris le 5. Retirer 5 d’abord évite les fractions pendant ce calcul."
+            },
+            {
+              "id": "s4",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Teste $x = 4$ et $x = 5$ dans l’équation de départ. Quelle valeur donne deux membres égaux ?",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$3x + 5 = 20$"
+                ],
+                "a": 0,
+                "seen4": false,
+                "seen5": false,
+                "gauche": 0
+              },
+              "actions": [
+                {
+                  "label": "Tester $x = 4$",
+                  "do": {
+                    "a": "4",
+                    "seen4": "true",
+                    "gauche": "3*4+5",
+                    "lines": "['$3x + 5 = 20$', '$3 × 4 + 5 = ' + fmt(3*4+5) + '$', '$17 ≠ 20$']"
+                  }
+                },
+                {
+                  "label": "Tester $x = 5$",
+                  "do": {
+                    "a": "5",
+                    "seen5": "true",
+                    "gauche": "3*5+5",
+                    "lines": "['$3x + 5 = 20$', '$3 × 5 + 5 = ' + fmt(3*5+5) + '$', '$20 = 20$']"
+                  }
+                }
+              ],
+              "checks": [
+                {
+                  "if": "a !== 0 && gauche !== 20",
+                  "msg": "$x = 4$ donne 17 à gauche et 20 à droite. Les deux membres sont différents. Essaie $x = 5$."
+                }
+              ],
+              "say": "[[a ? 'Membre de gauche : ' + fmt(gauche) + '. Membre de droite : 20.' : 'En remplaçant x, seul le membre de gauche change.']]",
+              "goal": "seen4 && seen5 && gauche === 20",
+              "hint": "Remplace $x$ dans $3x + 5$, puis compare le résultat à 20.",
+              "reveal": "Avec 4, tu obtiens $17 ≠ 20$. Avec 5, tu obtiens $20 = 20$. Donc 5 est la solution."
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-eq-two-step",
+              "prompt": "Résous $2x + 7 = 1$. Donne la valeur de $x$.",
+              "answerLabel": "−3",
+              "answer": "-3",
+              "calc": "(1-7)/2",
+              "traps": {
+                "3": "Après avoir retiré 7, il reste $2x = −6$. En divisant par 2, le signe − reste.",
+                "-6": "$−6$ est la valeur de $2x$. Divise encore les deux membres par 2.",
+                "-13/2": "Si tu divises par 2 en premier, il faut aussi diviser le 7. Tu peux commencer par retirer 7 aux deux membres."
+              },
+              "hint": "Retire 7 aux deux membres. $1 − 7$ est négatif.",
+              "steps": [
+                "$2x = 1 − 7 = −6$.",
+                "$x = −6 ÷ 2 = −3$.",
+                "Vérifie : $2 × (−3) + 7 = −6 + 7 = 1$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-eq-two-step",
+            "prompt": "Un taxi facture 4 € de prise en charge et 3 € par kilomètre. La course coûte 23,50 €. Combien de kilomètres le taxi a-t-il parcourus ?",
+            "answerLabel": "6,5 km",
+            "answer": "6.5",
+            "calc": "(23.5-4)/3",
+            "traps": {
+              "47/6": "Tu as divisé le total par 3. Retire la prise en charge de 4 € pour obtenir le prix des kilomètres.",
+              "23/6": "Tu as retiré 4 après la division. Les 4 € font partie du total : retire-les avant de convertir les euros en kilomètres.",
+              "19.5": "19,50 € est le prix des kilomètres. Divise par 3 € par kilomètre pour trouver la distance."
+            },
+            "hint": "Si $x$ est la distance, le prix est $3x + 4$ euros.",
+            "steps": [
+              "$3x + 4 = 23,50$, donc $3x = 19,50$.",
+              "$x = 19,50 ÷ 3 = 6,5$ km.",
+              "Vérifie : $3 × 6,5 + 4 = 19,50 + 4 = 23,50$ €."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-eq-two-step",
+              "prompt": "Résous $4x − 1 = 2$. Donne la valeur exacte de $x$.",
+              "answer": "3/4",
+              "calc": "(2+1)/4",
+              "traps": {
+                "3": "3 est la valeur de $4x$. Divise les deux membres par 4.",
+                "1/4": "Le membre de gauche contient « − 1 ». Ajoute 1 aux deux membres pour obtenir $4x = 3$.",
+                "3/2": "Tu as ajouté 1 après avoir divisé 2 par 4. Si tu divises d’abord, tu dois diviser aussi le terme $−1$."
+              },
+              "hint": "Pour défaire la soustraction de 1, ajoute 1 aux deux membres.",
+              "steps": [
+                "$4x = 2 + 1 = 3$.",
+                "$x = @frac{3}{4}$.",
+                "Vérifie : $4 × @frac{3}{4} − 1 = 3 − 1 = 2$."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-eq-two-step",
+              "prompt": "Résous $5x + 4 = −6$. Donne la valeur de $x$.",
+              "answerLabel": "−2",
+              "answer": "-2",
+              "calc": "(-6-4)/5",
+              "traps": {
+                "2": "En retirant 4 de $−6$, tu obtiens $−10$. Garde ce signe quand tu divises par 5.",
+                "-10": "$−10$ est la valeur de $5x$. Divise les deux membres par 5.",
+                "-2/5": "Retirer 4 de $−6$ donne $−10$. Tu vas vers des nombres plus petits."
+              },
+              "hint": "Retire 4 des deux côtés, puis divise les deux membres par 5.",
+              "steps": [
+                "$5x = −6 − 4 = −10$.",
+                "$x = −10 ÷ 5 = −2$.",
+                "Vérifie : $5 × (−2) + 4 = −10 + 4 = −6$."
+              ]
             }
           ]
         }
       ]
     },
     {
-      "id": "B3", "title": "Lire le langage des maths", "group": "Algèbre",
+      "id": "B2",
+      "title": "Tableaux, graphiques et fonctions",
+      "group": "Algèbre",
       "lessons": [
         {
-          "id": "b3-sigma", "title": "Une somme Σ est une liste qu’on additionne",
+          "id": "b2-axes",
+          "title": "Lire un axe : nom, unité, graduation",
+          "minutes": 6,
+          "prereq": [
+            "a2-droite"
+          ],
+          "skills": [
+            "f-axes-step",
+            "f-axes-unit"
+          ],
+          "goal": "Avant de lire un point, dire ce que mesure chaque axe, dans quelle unité, où il commence et combien vaut une graduation.",
+          "card": {
+            "intuition": "Un graphique est une phrase codée : l’axe horizontal et l’axe vertical disent de quoi on parle ; les graduations disent combien.",
+            "body": "Trois questions avant tout : 1. Quel nom et quelle unité sur chaque axe ? 2. Où commence l’axe (0 ou autre chose) ? 3. Une graduation = écart entre deux étiquettes ÷ nombre d’intervalles entre elles. Un axe qui ne part pas de 0 grossit les écarts."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Un abonnement coûte 92 € en janvier et 96 € en février. Sur un graphique, la hausse a l’air énorme. Pourquoi, à ton avis ?",
+              "options": [
+                "Le prix a beaucoup augmenté",
+                "L’axe vertical ne commence pas à 0",
+                "L’axe horizontal est mal gradué"
+              ],
+              "expect": 1,
+              "after": "Change le départ de l’axe et regarde."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Mêmes points A (janvier, 92 €) et B (février, 96 €). Change le départ de l’axe vertical et compare l’écart entre A et B.",
+              "model": {
+                "kind": "plane",
+                "xmin": 0,
+                "xmax": 3,
+                "xstep": 1,
+                "ymin": 90,
+                "ymax": 100,
+                "ystep": 2,
+                "xname": "mois",
+                "yname": "prix (€)",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 92,
+                    "label": "A"
+                  },
+                  {
+                    "x": 2,
+                    "y": 96,
+                    "label": "B"
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "label": "Axe vertical à partir de 0 (graduation 20 €)",
+                  "do": {
+                    "ymin": "0",
+                    "ystep": "20"
+                  },
+                  "guard": "ymin!=0",
+                  "refuse": "L’axe part déjà de 0."
+                },
+                {
+                  "label": "Axe vertical à partir de 90 (graduation 2 €)",
+                  "do": {
+                    "ymin": "90",
+                    "ystep": "2"
+                  },
+                  "guard": "ymin!=90",
+                  "refuse": "L’axe part déjà de 90."
+                }
+              ],
+              "say": "Axe vertical de [[fmt(ymin)]] à 100 € ; une graduation = [[fmt(ystep)]] €. L’écart de 4 € entre A et B fait [[fmt(4/ystep)]] graduation(s).",
+              "goal": "ymin==0",
+              "recall": "s1",
+              "hint": "Fais partir l’axe vertical de 0, puis compare la hauteur de A et de B.",
+              "reveal": "Le prix monte toujours de 4 €. Quand l’axe part de 90, ces 4 € font 2 graduations et la hausse semble énorme ; quand il part de 0, ils font un cinquième de graduation. On lit donc toujours le départ de l’axe et la valeur d’une graduation avant de conclure."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "comprendre",
+              "title": "Lire un axe en trois questions",
+              "model": {
+                "kind": "plane",
+                "xmin": 0,
+                "xmax": 60,
+                "xstep": 10,
+                "ymin": 0,
+                "ymax": 12,
+                "ystep": 2,
+                "xname": "temps (min)",
+                "yname": "distance (km)",
+                "points": [
+                  {
+                    "x": 30,
+                    "y": 6,
+                    "label": "P"
+                  }
+                ]
+              },
+              "body": "1. **Nom et unité** : horizontal = temps en minutes, vertical = distance en km. 2. **Départ** : les deux axes partent de 0. 3. **Graduation** : entre les étiquettes 0 et 10, un intervalle, donc 10 min ; en vertical 2 km. Le point P se lit : « en 30 min, 6 km parcourus »."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-axes-step",
+              "prompt": "Toutes les graduations n’ont pas d’étiquette. Quel prix (en €) indique le point P ?",
+              "model": {
+                "kind": "plane",
+                "xmin": 0,
+                "xmax": 4,
+                "xstep": 1,
+                "ymin": 0,
+                "ymax": 240,
+                "ystep": 20,
+                "xname": "trimestre",
+                "yname": "prix (€)",
+                "points": [
+                  {
+                    "x": 2,
+                    "y": 140,
+                    "label": "P"
+                  }
+                ]
+              },
+              "answer": "140",
+              "calc": "120+20",
+              "traps": {
+                "121": "Une graduation ne vaut pas 1 : entre les étiquettes 120 et 160, il y a 2 intervalles, donc une graduation vaut 40 ÷ 2 = 20 €.",
+                "130": "Entre 120 et 160 il y a 2 intervalles de 20 €, pas 4 de 10 : compte les petits traits.",
+                "160": "Tu as pris l’étiquette la plus proche. P est sur la graduation juste au-dessus de 120, sans étiquette : 120 + 20."
+              },
+              "hint": "Prends deux étiquettes voisines (120 et 160) et compte les intervalles entre elles.",
+              "steps": [
+                "Entre 120 et 160 : 2 intervalles.",
+                "Une graduation = 40 ÷ 2 = 20 €.",
+                "P est une graduation au-dessus de 120 : 140 €."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "choice",
+              "role": "ecrire",
+              "skill": "f-axes-unit",
+              "prompt": "Que raconte le point P ?",
+              "model": {
+                "kind": "plane",
+                "xmin": 0,
+                "xmax": 60,
+                "xstep": 10,
+                "ymin": 0,
+                "ymax": 12,
+                "ystep": 2,
+                "xname": "temps (min)",
+                "yname": "distance (km)",
+                "points": [
+                  {
+                    "x": 40,
+                    "y": 8,
+                    "label": "P"
+                  }
+                ]
+              },
+              "options": [
+                "En 40 minutes, on a parcouru 8 km",
+                "En 8 minutes, on a parcouru 40 km",
+                "En 40 heures, on a parcouru 8 km"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "Tu as inversé les axes : le premier nombre (40) se lit sur l’axe horizontal, qui est le temps.",
+                "2": "L’unité de l’axe horizontal est la minute, pas l’heure : lis le nom de l’axe."
+              },
+              "hint": "Lis le nom et l’unité de chaque axe avant de lire le point.",
+              "steps": [
+                "Axe horizontal : temps (min) → P est à 40 min.",
+                "Axe vertical : distance (km) → P est à 8 km.",
+                "En 40 minutes, 8 km parcourus."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-axes-step",
+            "prompt": "Un axe vertical va de 0 à 1 000 € avec 8 intervalles égaux. Combien vaut une graduation, en € ?",
+            "en": "The vertical axis runs from 0 to €1,000 in 8 equal steps. **Find** the value of one step.",
+            "fr": "L’axe vertical va de 0 à 1 000 € en 8 intervalles égaux. **Trouve** la valeur d’une graduation.",
+            "answer": "125",
+            "calc": "1000/8",
+            "traps": {
+              "8": "8 est le nombre d’intervalles, pas la valeur d’une graduation.",
+              "100": "Tu as supposé 10 intervalles. Ici il y en a 8 : 1 000 ÷ 8."
+            },
+            "hint": "Graduation = écart total ÷ nombre d’intervalles.",
+            "steps": [
+              "Écart total : 1 000 − 0 = 1 000 €.",
+              "8 intervalles : 1 000 ÷ 8 = 125 €."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-axes-step",
+              "prompt": "À quelle heure correspond le point Q ? (en h)",
+              "model": {
+                "kind": "plane",
+                "xmin": 0,
+                "xmax": 24,
+                "xstep": 2,
+                "ymin": 0,
+                "ymax": 10,
+                "ystep": 2,
+                "xname": "heure (h)",
+                "yname": "température (°C)",
+                "points": [
+                  {
+                    "x": 14,
+                    "y": 6,
+                    "label": "Q"
+                  }
+                ]
+              },
+              "answer": "14",
+              "calc": "12+2",
+              "traps": {
+                "6": "6 est la température de Q, lue sur l’axe vertical. L’heure se lit sur l’axe horizontal.",
+                "13": "Une graduation horizontale vaut 2 h (les étiquettes vont de 4 en 4 avec un trait au milieu) : 12 + 2 = 14."
+              },
+              "hint": "Deux étiquettes voisines, 12 et 16 : combien d’intervalles entre elles ?",
+              "steps": [
+                "Entre 12 et 16 : 2 intervalles, donc 2 h par graduation.",
+                "Q est une graduation après 12 : 14 h."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-axes-unit",
+              "prompt": "Les mêmes ventes, 96 puis 99, sont dessinées deux fois. Graphique A : axe vertical de 0 à 100. Graphique B : axe vertical de 95 à 100. Sur lequel la hausse paraît-elle la plus forte ?",
+              "options": [
+                "Sur A",
+                "Sur B",
+                "Pareil sur les deux"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Sur A, 3 unités sur 100 font un petit écart. Sur B, l’axe ne couvre que 5 unités : les mêmes 3 unités prennent plus de la moitié de la hauteur.",
+                "2": "Les nombres sont les mêmes, mais pas le dessin : un axe qui part de 95 grossit les écarts."
+              },
+              "hint": "Quelle part de la hauteur occupent 3 unités sur chaque axe ?",
+              "steps": [
+                "A : 3 unités sur 100, soit 3 % de la hauteur.",
+                "B : 3 unités sur 5, soit 60 % de la hauteur.",
+                "La hausse paraît plus forte sur B, alors que c’est la même."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-axes-unit",
+              "prompt": "L’axe horizontal s’appelle « temps (min) ». Un point est à 90 sur cet axe. Cela fait combien d’heures ?",
+              "options": [
+                "1,5 h",
+                "0,9 h",
+                "90 h"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "Une heure fait 60 minutes, pas 100 : 90 ÷ 60 = 1,5.",
+                "2": "L’unité de l’axe est la minute : 90 min, pas 90 h."
+              },
+              "hint": "Lis l’unité de l’axe, puis convertis : 1 h = 60 min.",
+              "steps": [
+                "90 min ÷ 60 = 1,5.",
+                "Soit 1 h 30, donc 1,5 h."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b2-point",
+          "title": "Une ligne du tableau devient un point",
+          "minutes": 6,
+          "prereq": [
+            "b2-axes"
+          ],
+          "skills": [
+            "f-table-point"
+          ],
+          "goal": "Transformer une ligne « x → y » d’un tableau en point (x ; y) : x sur l’axe horizontal d’abord, y sur l’axe vertical ensuite, et faire l’inverse.",
+          "card": {
+            "intuition": "Une ligne du tableau et un point du graphique disent la même chose : « pour 3 h, 15 € ».",
+            "body": "Le point (x ; y) : on avance de x sur l’axe horizontal, puis on monte de y (on descend si y est négatif). L’ordre compte : (3 ; 15) n’est pas (15 ; 3). Un point sur l’axe vertical a x = 0."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Location de vélo : la ligne « 3 h → 15 € » du tableau devient quel point ?",
+              "options": [
+                "(3 ; 15)",
+                "(15 ; 3)",
+                "Les deux, c’est pareil"
+              ],
+              "expect": 0,
+              "after": "Place-le avec le curseur."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Tableau : 1 h → 5 € (point A, déjà placé) ; 3 h → 15 €. Déplace le curseur et pose le point de la ligne « 3 h → 15 € ».",
+              "model": {
+                "kind": "plane",
+                "xmin": 0,
+                "xmax": 6,
+                "xstep": 1,
+                "ymin": 0,
+                "ymax": 30,
+                "ystep": 5,
+                "xname": "durée (h)",
+                "yname": "prix (€)",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 5,
+                    "label": "A"
+                  }
+                ],
+                "px": 1,
+                "py": 5
+              },
+              "actions": [
+                {
+                  "label": "→ 1 h de plus",
+                  "do": {
+                    "px": "px+1"
+                  },
+                  "guard": "px<6",
+                  "refuse": "Bout de l’axe horizontal."
+                },
+                {
+                  "label": "← 1 h de moins",
+                  "do": {
+                    "px": "px-1"
+                  },
+                  "guard": "px>0",
+                  "refuse": "On est déjà à 0 h."
+                },
+                {
+                  "label": "↑ 5 € de plus",
+                  "do": {
+                    "py": "py+5"
+                  },
+                  "guard": "py<30",
+                  "refuse": "Haut de l’axe vertical."
+                },
+                {
+                  "label": "↓ 5 € de moins",
+                  "do": {
+                    "py": "py-5"
+                  },
+                  "guard": "py>0",
+                  "refuse": "On est déjà à 0 €."
+                },
+                {
+                  "label": "Poser le point ici",
+                  "do": {
+                    "points": "points.concat([{x: px, y: py, label: 'B'}])"
+                  },
+                  "guard": "!points.some(p => p.x == px && p.y == py)",
+                  "refuse": "Il y a déjà un point ici."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "points.length > 1 && !(points[points.length - 1].x == 3 && points[points.length - 1].y == 15)",
+                  "msg": "Ce point ne dit pas « 3 h → 15 € ». La durée (3) se lit sur l’axe horizontal, le prix (15) sur l’axe vertical : recommence."
+                }
+              ],
+              "say": "Curseur en ([[fmt(px)]] ; [[fmt(py)]]) : [[fmt(px)]] h et [[fmt(py)]] €.",
+              "goal": "points.some(p => p.x == 3 && p.y == 15)",
+              "recall": "s1",
+              "hint": "Avance d’abord de 3 sur l’axe horizontal (durée), puis monte jusqu’à 15 € sur l’axe vertical.",
+              "reveal": "B (3 ; 15) : 3 h sur l’axe horizontal, 15 € sur l’axe vertical. Le premier nombre se lit toujours en horizontal ; (15 ; 3) voudrait dire « 15 h pour 3 € »."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "comprendre",
+              "title": "Tableau ↔ graphique",
+              "model": {
+                "kind": "ratio",
+                "rows": [
+                  [
+                    "durée (h)",
+                    1,
+                    3,
+                    4
+                  ],
+                  [
+                    "prix (€)",
+                    5,
+                    15,
+                    20
+                  ]
+                ]
+              },
+              "body": "Chaque colonne du tableau donne un point : (1 ; 5), (3 ; 15), (4 ; 20). Dans l’autre sens, un point se relit comme une ligne du tableau : on descend vers l’axe horizontal pour lire x, on va vers l’axe vertical pour lire y."
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "ecrire",
+              "skill": "f-table-point",
+              "prompt": "Quelle ligne du tableau donne le point P ?",
+              "model": {
+                "kind": "plane",
+                "xmin": 0,
+                "xmax": 6,
+                "xstep": 1,
+                "ymin": 0,
+                "ymax": 30,
+                "ystep": 5,
+                "xname": "durée (h)",
+                "yname": "prix (€)",
+                "points": [
+                  {
+                    "x": 4,
+                    "y": 20,
+                    "label": "P"
+                  }
+                ]
+              },
+              "options": [
+                "4 h → 20 €",
+                "20 h → 4 €",
+                "4 h → 4 €"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "Tu as inversé : le premier nombre se lit sur l’axe horizontal (la durée).",
+                "2": "La hauteur de P se lit sur l’axe vertical, gradué de 5 en 5 : P est à 20 €."
+              },
+              "hint": "Descends de P jusqu’à l’axe horizontal, puis va de P jusqu’à l’axe vertical.",
+              "steps": [
+                "Sous P, l’axe horizontal indique 4 h.",
+                "À gauche de P, l’axe vertical indique 20 €.",
+                "Ligne : 4 h → 20 €."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-table-point",
+              "prompt": "Le point R est à 3 graduations à droite de l’origine et 4 graduations au-dessus. Une graduation horizontale vaut 2 h, une verticale 5 €. Quel prix (en €) donne la ligne du tableau ?",
+              "answer": "20",
+              "calc": "4*5",
+              "traps": {
+                "4": "4 est le nombre de graduations. Chaque graduation verticale vaut 5 € : 4 × 5.",
+                "6": "6 h est la durée (3 × 2). On demande le prix.",
+                "15": "15 = 3 × 5 : tu as pris les graduations horizontales pour le prix. Le prix se lit en vertical : 4 graduations."
+              },
+              "hint": "Le prix se lit sur l’axe vertical : nombre de graduations × valeur d’une graduation.",
+              "steps": [
+                "Vertical : 4 graduations de 5 € = 20 €.",
+                "(Horizontal : 3 graduations de 2 h = 6 h.)",
+                "Ligne : 6 h → 20 €."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "choice",
+            "skill": "f-table-point",
+            "prompt": "Relevé de températures. Quelle ligne du tableau donne le point M ?",
+            "model": {
+              "kind": "plane",
+              "xmin": 0,
+              "xmax": 12,
+              "xstep": 2,
+              "ymin": -4,
+              "ymax": 8,
+              "ystep": 2,
+              "xname": "heure (h)",
+              "yname": "température (°C)",
+              "points": [
+                {
+                  "x": 6,
+                  "y": -2,
+                  "label": "M"
+                }
+              ]
+            },
+            "options": [
+              "6 h → −2 °C",
+              "−2 h → 6 °C",
+              "6 h → 2 °C"
+            ],
+            "answer": 0,
+            "traps": {
+              "1": "Tu as inversé les axes : l’heure se lit sur l’axe horizontal.",
+              "2": "M est sous l’axe horizontal : la température est négative, −2 °C."
+            },
+            "hint": "M est-il au-dessus ou au-dessous de l’axe horizontal ?",
+            "steps": [
+              "Horizontal : M est à 6 h.",
+              "Vertical : M est une graduation sous 0, soit −2 °C.",
+              "Ligne : 6 h → −2 °C."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-table-point",
+              "prompt": "Quel prix (en €) donne le point D ?",
+              "model": {
+                "kind": "plane",
+                "xmin": 0,
+                "xmax": 6,
+                "xstep": 1,
+                "ymin": 0,
+                "ymax": 30,
+                "ystep": 5,
+                "xname": "durée (h)",
+                "yname": "prix (€)",
+                "points": [
+                  {
+                    "x": 2,
+                    "y": 10,
+                    "label": "C"
+                  },
+                  {
+                    "x": 5,
+                    "y": 25,
+                    "label": "D"
+                  }
+                ]
+              },
+              "answer": "25",
+              "calc": "5*5",
+              "traps": {
+                "5": "5 est la durée de D, lue sur l’axe horizontal. Le prix se lit sur l’axe vertical.",
+                "10": "10 € est le prix du point C. Regarde D."
+              },
+              "hint": "Va de D vers l’axe vertical.",
+              "steps": [
+                "D est à la hauteur 25 sur l’axe vertical.",
+                "Ligne : 5 h → 25 €."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-table-point",
+              "prompt": "Le tableau dit « 0 h → 3 € » (frais fixes). Où se trouve le point ?",
+              "options": [
+                "Sur l’axe vertical, à la hauteur 3",
+                "Sur l’axe horizontal, à 3",
+                "À l’origine (0 ; 0)"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "Le point (3 ; 0) dirait « 3 h → 0 € ». Ici x = 0 : on ne bouge pas en horizontal, on monte de 3.",
+                "2": "x vaut 0 mais y vaut 3 : on monte de 3 à partir de l’origine."
+              },
+              "hint": "x = 0 : on reste sur l’axe vertical.",
+              "steps": [
+                "x = 0 : pas de déplacement horizontal.",
+                "y = 3 : on monte de 3.",
+                "Le point (0 ; 3) est sur l’axe vertical."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b2-taux",
+          "title": "Taux de variation et valeur de départ",
+          "minutes": 7,
+          "prereq": [
+            "b2-point",
+            "a3-proportion"
+          ],
+          "skills": [
+            "f-rate",
+            "f-rate-start"
+          ],
+          "goal": "Lire dans un tableau ou un graphique de combien y change quand x augmente de 1 (le taux) et ce que vaut y quand x = 0 (la valeur de départ).",
+          "card": {
+            "intuition": "Un taxi : un prix de départ, puis la même somme à chaque kilomètre. Le départ, c’est la hauteur à 0 ; le taux, c’est la pente.",
+            "body": "Taux de variation = variation de y ÷ variation de x (par exemple 4 € ÷ 2 km = 2 € par km). Valeur de départ = y quand x = 0, là où la ligne coupe l’axe vertical. Prix = départ + taux × x. Un taux négatif = ça baisse."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Taxi : 0 km → 4 € ; 1 km → 6 € ; 2 km → 8 €. Combien pour 5 km ?",
+              "options": [
+                "10 € (5 × 2)",
+                "14 €",
+                "20 € (5 × 4)"
+              ],
+              "expect": 1,
+              "after": "Construis la suite des points."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Le taxi part à 4 € (point de départ). Ajoute les kilomètres un par un jusqu’à 5 km, en respectant le tableau.",
+              "model": {
+                "kind": "plane",
+                "xmin": 0,
+                "xmax": 6,
+                "xstep": 1,
+                "ymin": 0,
+                "ymax": 24,
+                "ystep": 2,
+                "xname": "distance (km)",
+                "yname": "prix (€)",
+                "points": [
+                  {
+                    "x": 0,
+                    "y": 4,
+                    "label": "départ"
+                  }
+                ],
+                "seg": true,
+                "k": 0,
+                "y": 4
+              },
+              "actions": [
+                {
+                  "label": "+1 km : ajouter 2 €",
+                  "do": {
+                    "k": "k+1",
+                    "y": "y+2",
+                    "points": "points.concat([{x: k+1, y: y+2, label: ''}])"
+                  },
+                  "guard": "k<6 && y+2<=24",
+                  "refuse": "On sort du graphique : recommence."
+                },
+                {
+                  "label": "+1 km : ajouter 4 €",
+                  "do": {
+                    "k": "k+1",
+                    "y": "y+4",
+                    "points": "points.concat([{x: k+1, y: y+4, label: ''}])"
+                  },
+                  "guard": "k<6 && y+4<=24",
+                  "refuse": "On sort du graphique : recommence."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "points.some(p => p.y != 4 + 2 * p.x)",
+                  "msg": "Le tableau dit 0 km → 4 €, 1 km → 6 €, 2 km → 8 € : chaque km ajoute 2 €, pas 4 €. La ligne se casse : recommence."
+                }
+              ],
+              "say": "Dernier point : [[fmt(k)]] km → [[fmt(y)]] €.",
+              "goal": "k==5 && points.every(p => p.y == 4 + 2 * p.x)",
+              "recall": "s1",
+              "hint": "Chaque kilomètre ajoute la même somme : regarde de 0 à 1 km dans le tableau.",
+              "reveal": "Le prix part de 4 € (valeur de départ, à 0 km, là où la ligne coupe l’axe vertical) et monte de 2 € par km (taux de variation). 5 km → $4 + 5 × 2 = 14$ €. Faire 5 × 2 oublie le départ ; faire 5 × 4 prend le départ pour le taux."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "comprendre",
+              "title": "Calculer un taux à partir de deux lignes",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "De 1 km à 3 km : x augmente de 2.",
+                  "Le prix passe de 6 € à 10 € : il augmente de 4 €.",
+                  "Taux $= 4 ÷ 2 = 2$ € par km.",
+                  "Départ : $6 - 1 × 2 = 4$ € (on recule d’1 km)."
+                ]
+              },
+              "body": "Le taux se calcule avec **deux lignes quelconques** : écart des y ÷ écart des x. La valeur de départ est le y pour x = 0 : si le tableau ne la donne pas, on recule depuis une ligne connue."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-rate",
+              "prompt": "Un abonnement augmente régulièrement : 2 mois → 31 € ; 5 mois → 55 €. De combien augmente-t-il par mois, en € ?",
+              "answer": "8",
+              "calc": "(55-31)/(5-2)",
+              "traps": {
+                "11": "55 ÷ 5 suppose que tout part de 0 €. Compare deux lignes : écart des prix ÷ écart des mois.",
+                "24": "24 € est l’augmentation sur 3 mois (de 2 à 5). Divise par 3 pour un mois.",
+                "15.5": "31 ÷ 2 suppose un départ à 0 €. Utilise l’écart entre les deux lignes."
+              },
+              "hint": "Écart des prix ÷ écart des mois.",
+              "steps": [
+                "Écart des prix : 55 − 31 = 24 €.",
+                "Écart des mois : 5 − 2 = 3.",
+                "Taux : 24 ÷ 3 = 8 € par mois."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-rate-start",
+              "prompt": "Même abonnement : 8 € par mois et 2 mois → 31 €. Combien coûte-t-il à 0 mois (frais d’inscription), en € ?",
+              "answer": "15",
+              "calc": "31-2*8",
+              "traps": {
+                "0": "Les frais de départ ne sont pas nuls : à 2 mois on paie 31 €, et 2 mois ne coûtent que 16 €.",
+                "23": "31 − 8 : tu n’as reculé que d’un mois. Il faut reculer de 2 mois : 31 − 2 × 8.",
+                "31": "31 € est le prix à 2 mois. Recule de 2 mois."
+              },
+              "hint": "Recule de 2 mois depuis « 2 mois → 31 € ».",
+              "steps": [
+                "2 mois de taux : 2 × 8 = 16 €.",
+                "31 − 16 = 15 €.",
+                "Vérification : 15 + 5 × 8 = 55 €. ✓"
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-rate",
+            "prompt": "Un réservoir se vide régulièrement. Lis deux points et donne le taux de variation, en litres par minute (attention au signe).",
+            "model": {
+              "kind": "plane",
+              "xmin": 0,
+              "xmax": 6,
+              "xstep": 1,
+              "ymin": 0,
+              "ymax": 20,
+              "ystep": 2,
+              "xname": "temps (min)",
+              "yname": "eau (L)",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 20,
+                  "label": "A"
+                },
+                {
+                  "x": 2,
+                  "y": 14,
+                  "label": "B"
+                },
+                {
+                  "x": 4,
+                  "y": 8,
+                  "label": "C"
+                }
+              ],
+              "seg": true
+            },
+            "en": "**Compute** the rate of change of the volume of water, in litres per minute.",
+            "fr": "**Calcule** le taux de variation du volume d’eau, en litres par minute.",
+            "answer": "-3",
+            "calc": "(8-20)/(4-0)",
+            "traps": {
+              "3": "Le niveau baisse : le taux est négatif, −3 L par minute.",
+              "-12": "−12 L est la variation en 4 minutes. Divise par 4.",
+              "-6": "−6 L est la variation en 2 minutes (de A à B). Divise par 2."
+            },
+            "hint": "Écart des volumes ÷ écart des temps, entre A et C par exemple.",
+            "steps": [
+              "De A à C : le volume passe de 20 à 8 L, écart −12 L.",
+              "Le temps passe de 0 à 4 min, écart 4.",
+              "Taux : −12 ÷ 4 = −3 L par minute."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-rate-start",
+              "prompt": "Une plante pousse régulièrement : 7 cm à la semaine 2, 13 cm à la semaine 5. Quelle taille avait-elle à la semaine 0, en cm ?",
+              "answer": "3",
+              "calc": "7-2*(13-7)/(5-2)",
+              "traps": {
+                "2": "2 cm par semaine est le taux. On demande la taille de départ.",
+                "5": "7 − 2 : tu as retiré une seule semaine de pousse (2 cm). Il faut en retirer 2.",
+                "7": "7 cm est la taille à la semaine 2. Recule de 2 semaines."
+              },
+              "hint": "Calcule d’abord la pousse par semaine, puis recule de 2 semaines depuis 7 cm.",
+              "steps": [
+                "Taux : (13 − 7) ÷ (5 − 2) = 2 cm par semaine.",
+                "Départ : 7 − 2 × 2 = 3 cm.",
+                "Vérification : 3 + 5 × 2 = 13. ✓"
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-rate",
+              "prompt": "Forfait A : 10 € plus 3 € par Go. Quel est son taux de variation ?",
+              "options": [
+                "3 € par Go",
+                "10 €",
+                "13 € par Go"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "10 € est la valeur de départ (0 Go). Le taux est ce qui s’ajoute à chaque Go.",
+                "2": "13 € est le prix pour 1 Go (10 + 3). D’un Go au suivant, on ajoute 3 €."
+              },
+              "hint": "Qu’est-ce qui change quand on ajoute 1 Go ?",
+              "steps": [
+                "0 Go → 10 € ; 1 Go → 13 € ; 2 Go → 16 €.",
+                "Chaque Go ajoute 3 € : taux 3 € par Go."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-rate-start",
+              "prompt": "Quelle est la valeur de départ de cette ligne ?",
+              "model": {
+                "kind": "plane",
+                "xmin": 0,
+                "xmax": 5,
+                "xstep": 1,
+                "ymin": 0,
+                "ymax": 16,
+                "ystep": 2,
+                "xname": "x",
+                "yname": "y",
+                "points": [
+                  {
+                    "x": 0,
+                    "y": 6,
+                    "label": ""
+                  },
+                  {
+                    "x": 2,
+                    "y": 10,
+                    "label": ""
+                  },
+                  {
+                    "x": 4,
+                    "y": 14,
+                    "label": ""
+                  }
+                ],
+                "seg": true
+              },
+              "options": [
+                "6",
+                "2",
+                "0"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "2 est le taux : la ligne monte de 2 quand x augmente de 1. La valeur de départ est la hauteur à x = 0.",
+                "2": "0 est la valeur de x au départ. La valeur de départ, c’est y quand x = 0."
+              },
+              "hint": "Regarde où la ligne coupe l’axe vertical.",
+              "steps": [
+                "À x = 0, la ligne est à la hauteur 6.",
+                "Valeur de départ : 6."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b2-fonction",
+          "title": "Une entrée, une seule sortie : la fonction",
+          "minutes": 6,
+          "prereq": [
+            "b2-point"
+          ],
+          "skills": [
+            "f-func-def",
+            "f-func-test"
+          ],
+          "goal": "Dire si une relation est une fonction (chaque entrée a une seule sortie) et expliquer pourquoi certaines relations n’en sont pas.",
+          "card": {
+            "intuition": "Une fonction est une machine fiable : on met x, il sort toujours le même y. Deux x peuvent donner le même y ; un x ne peut pas donner deux y.",
+            "body": "Tableau : une même entrée avec deux sorties différentes → pas une fonction. Graphique : si une droite verticale touche deux points, ce x a deux sorties → pas une fonction. Une sortie qui se répète (f(−3) = f(3) = 9) est permise."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Prénom → âge : Léa → 19, Tom → 19, Inès → 20. Est-ce une fonction ?",
+              "options": [
+                "Oui : chaque prénom a un seul âge",
+                "Non : 19 apparaît deux fois",
+                "On ne peut pas savoir"
+              ],
+              "expect": 0,
+              "after": "Regarde ce que fait la droite verticale sur un graphique."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Fais glisser la droite verticale vers la gauche. Cherche une entrée x qui a deux sorties.",
+              "model": {
+                "kind": "plane",
+                "xmin": 0,
+                "xmax": 6,
+                "xstep": 1,
+                "ymin": 0,
+                "ymax": 6,
+                "ystep": 1,
+                "xname": "entrée x",
+                "yname": "sortie y",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 2,
+                    "label": "A"
+                  },
+                  {
+                    "x": 2,
+                    "y": 4,
+                    "label": "B"
+                  },
+                  {
+                    "x": 3,
+                    "y": 1,
+                    "label": "C"
+                  },
+                  {
+                    "x": 3,
+                    "y": 5,
+                    "label": "D"
+                  },
+                  {
+                    "x": 5,
+                    "y": 2,
+                    "label": "E"
+                  }
+                ],
+                "vx": 6
+              },
+              "actions": [
+                {
+                  "label": "Droite → vers la droite",
+                  "do": {
+                    "vx": "vx+1"
+                  },
+                  "guard": "vx<6",
+                  "refuse": "Bout de l’axe."
+                },
+                {
+                  "label": "Droite ← vers la gauche",
+                  "do": {
+                    "vx": "vx-1"
+                  },
+                  "guard": "vx>0",
+                  "refuse": "Début de l’axe."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "vx==5",
+                  "msg": "A et E ont la même sortie (2) : c’est permis. Ce qu’on cherche, c’est une même entrée avec deux sorties."
+                }
+              ],
+              "say": "Droite x = [[fmt(vx)]] : elle touche [[vhits]] point(s).",
+              "goal": "vhits>=2",
+              "recall": "s1",
+              "hint": "Cherche deux points l’un au-dessus de l’autre.",
+              "reveal": "À x = 3, la droite touche C (3 ; 1) et D (3 ; 5) : l’entrée 3 a deux sorties, ce n’est pas une fonction. A et E ont la même sortie 2, et ça, c’est permis (comme Léa et Tom qui ont 19 ans)."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "comprendre",
+              "title": "La règle",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "Fonction : chaque entrée x → **une seule** sortie y.",
+                  "Permis : deux entrées, même sortie ($f(-3) = f(3) = 9$).",
+                  "Interdit : une entrée, deux sorties (3 → 1 et 3 → 5).",
+                  "Graphique : une droite verticale touche au plus un point."
+                ]
+              },
+              "body": "On note $f(x)$ la sortie de l’entrée x. Si $f(3)$ pouvait valoir 1 ou 5, l’écriture $f(3)$ ne voudrait plus rien dire : c’est pour ça qu’une entrée n’a qu’une sortie."
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "ecrire",
+              "skill": "f-func-def",
+              "prompt": "Lequel de ces tableaux x → y décrit une fonction ?",
+              "options": [
+                "x : 1, 2, 3 → y : 5, 5, 5",
+                "x : 1, 1, 2 → y : 3, 4, 5",
+                "x : 2, 3, 2 → y : 0, 1, 7"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "x = 1 donne 3 et 4 : une entrée, deux sorties. Pas une fonction.",
+                "2": "x = 2 donne 0 puis 7 : une entrée, deux sorties. Pas une fonction."
+              },
+              "hint": "Cherche une entrée x qui apparaît deux fois avec des sorties différentes. Une sortie répétée n’est pas un problème.",
+              "steps": [
+                "Tableau 1 : chaque x a une sortie (5). Les sorties se répètent : permis.",
+                "Tableaux 2 et 3 : une même entrée a deux sorties.",
+                "Seul le premier est une fonction."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-func-def",
+              "prompt": "Dans une classe, pourquoi « âge → prénom » n’est-il pas une fonction ?",
+              "options": [
+                "Un même âge, 19 ans, peut correspondre à plusieurs prénoms",
+                "Les âges ne sont pas des nombres décimaux",
+                "Tous les prénoms sont différents"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "Le type de nombre n’a rien à voir. Une fonction peut prendre des entiers en entrée.",
+                "2": "Que les prénoms soient tous différents ne pose pas de problème. Le souci : l’entrée 19 a plusieurs sorties."
+              },
+              "hint": "Prends l’entrée 19 : combien de sorties ?",
+              "steps": [
+                "Entrée 19 → Léa et Tom.",
+                "Une entrée, deux sorties : pas une fonction."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "choice",
+            "skill": "f-func-test",
+            "prompt": "Ces points peuvent-ils être le graphique d’une fonction ?",
+            "model": {
+              "kind": "plane",
+              "xmin": 0,
+              "xmax": 5,
+              "xstep": 1,
+              "ymin": 0,
+              "ymax": 6,
+              "ystep": 1,
+              "xname": "x",
+              "yname": "y",
+              "points": [
+                {
+                  "x": 1,
+                  "y": 3,
+                  "label": ""
+                },
+                {
+                  "x": 2,
+                  "y": 5,
+                  "label": ""
+                },
+                {
+                  "x": 2,
+                  "y": 1,
+                  "label": ""
+                },
+                {
+                  "x": 4,
+                  "y": 3,
+                  "label": ""
+                }
+              ]
+            },
+            "en": "Is this relation a function? **Justify** your answer.",
+            "fr": "Cette relation est-elle une fonction ? **Justifie** ta réponse.",
+            "options": [
+              "Non : la verticale x = 2 touche deux points",
+              "Oui : tous les points sont différents",
+              "Non : y = 3 apparaît deux fois"
+            ],
+            "answer": 0,
+            "traps": {
+              "1": "Des points différents ne suffisent pas : (2 ; 5) et (2 ; 1) ont la même entrée 2.",
+              "2": "Une sortie répétée est permise. Le problème est l’entrée 2, qui a deux sorties."
+            },
+            "hint": "Cherche deux points sur une même verticale.",
+            "steps": [
+              "(2 ; 5) et (2 ; 1) sont sur la verticale x = 2.",
+              "L’entrée 2 a deux sorties : pas une fonction."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "choice",
+              "skill": "f-func-def",
+              "prompt": "On associe à un nombre x les nombres y tels que $y^2 = x$ (par exemple 4 → 2 et 4 → −2). Est-ce une fonction de x ?",
+              "options": [
+                "Non : l’entrée 4 a deux sorties, 2 et −2",
+                "Oui : on peut calculer y",
+                "Oui : chaque y donne un seul x"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "Pouvoir calculer ne suffit pas : il faut une seule sortie par entrée. Ici 4 → 2 et 4 → −2.",
+                "2": "C’est l’inverse qu’on regarde : une entrée x, une seule sortie y."
+              },
+              "hint": "Combien de sorties pour l’entrée 4 ?",
+              "steps": [
+                "$2^2 = 4$ et $(-2)^2 = 4$.",
+                "L’entrée 4 a deux sorties : pas une fonction."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-func-def",
+              "prompt": "$f(x) = x^2$ donne $f(-3) = 9$ et $f(3) = 9$. Est-ce une fonction ?",
+              "options": [
+                "Oui : chaque x a une seule sortie ; deux x peuvent avoir la même",
+                "Non : 9 vient de deux entrées",
+                "Non : −3 et 3 sont différents"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "Deux entrées qui donnent la même sortie, c’est permis. Interdit : une entrée, deux sorties.",
+                "2": "Que −3 et 3 soient différents ne pose aucun problème : chacun a une seule sortie."
+              },
+              "hint": "Une entrée peut-elle avoir deux sorties ici ?",
+              "steps": [
+                "Chaque x donne un seul $x^2$.",
+                "9 qui revient deux fois est permis.",
+                "C’est une fonction."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-func-test",
+              "prompt": "Ce graphique est-il celui d’une fonction ?",
+              "model": {
+                "kind": "plane",
+                "xmin": -3,
+                "xmax": 3,
+                "xstep": 1,
+                "ymin": 0,
+                "ymax": 5,
+                "ystep": 1,
+                "xname": "x",
+                "yname": "y",
+                "points": [
+                  {
+                    "x": -2,
+                    "y": 4,
+                    "label": ""
+                  },
+                  {
+                    "x": -1,
+                    "y": 1,
+                    "label": ""
+                  },
+                  {
+                    "x": 0,
+                    "y": 0,
+                    "label": ""
+                  },
+                  {
+                    "x": 1,
+                    "y": 1,
+                    "label": ""
+                  },
+                  {
+                    "x": 2,
+                    "y": 4,
+                    "label": ""
+                  }
+                ],
+                "seg": true
+              },
+              "options": [
+                "Oui : chaque verticale touche au plus un point",
+                "Non : la hauteur 4 est atteinte deux fois",
+                "Non : la courbe redescend puis remonte"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "Une même sortie pour deux entrées (−2 et 2) est permise. On teste avec des verticales, pas des horizontales.",
+                "2": "Une fonction peut descendre puis monter. Seule compte la règle : une entrée, une sortie."
+              },
+              "hint": "Fais passer une droite verticale partout : touche-t-elle deux points à la fois ?",
+              "steps": [
+                "Chaque x (−2, −1, 0, 1, 2) a un seul point.",
+                "Aucune verticale ne touche deux points.",
+                "C’est une fonction."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B3",
+      "title": "Lire le langage des maths",
+      "group": "Algèbre",
+      "lessons": [
+        {
+          "id": "b3-indice",
+          "title": "Lire un indice dans un tableau",
+          "goal": "Lire une valeur à partir de son indice, même si le tableau commence à 0, et distinguer $x_{i+1}$ de $x_i + 1$.",
+          "minutes": 6,
+          "prereq": [],
+          "skills": [
+            "f-idx-value"
+          ],
+          "card": {
+            "intuition": "L’indice te donne l’adresse de la ligne. La valeur est le nombre que tu trouves à cette adresse.",
+            "body": "Si $i = 1$, $x_{i+1}$ veut dire $x_2$ : avance d’une ligne, puis lis la valeur. Pour $x_i + 1$, reste sur la ligne 1 et ajoute 1 à sa valeur. Si la dernière ligne est numérotée $n$, $x_n$ est sa valeur. Un tableau peut commencer à 0."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Ici, $i = 1$. D’après le tableau, que vaut $x_{i+1}$ ?",
+              "model": {
+                "kind": "table",
+                "name": "x",
+                "start": 0,
+                "values": [
+                  8,
+                  3,
+                  12,
+                  5
+                ]
+              },
+              "options": [
+                "2",
+                "4",
+                "12"
+              ],
+              "expect": 2,
+              "after": "Teste ce qui se passe quand tu changes de ligne et quand tu changes le nombre lu."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Pars de la ligne $i = 1$. Fais le geste qui te donne $x_{i+1}$.",
+              "model": {
+                "kind": "table",
+                "name": "x",
+                "start": 0,
+                "values": [
+                  8,
+                  3,
+                  12,
+                  5
+                ],
+                "i": 1,
+                "j": 1,
+                "ajout": false,
+                "lecture": false
+              },
+              "actions": [
+                {
+                  "label": "Donner le numéro de la ligne suivante",
+                  "do": {
+                    "j": "i+1",
+                    "ajout": "false",
+                    "lecture": "false"
+                  }
+                },
+                {
+                  "label": "Rester sur la ligne et ajouter 1 à la valeur",
+                  "do": {
+                    "j": "i",
+                    "ajout": "true",
+                    "lecture": "true"
+                  }
+                },
+                {
+                  "label": "Aller à la ligne suivante et lire sa valeur",
+                  "do": {
+                    "j": "i+1",
+                    "ajout": "false",
+                    "lecture": "true"
+                  }
+                }
+              ],
+              "checks": [
+                {
+                  "if": "ajout",
+                  "msg": "Tu as calculé $x_i + 1 = 3 + 1 = 4$. Dans $x_{i+1}$, le + 1 est dans l’indice. Il t’envoie sur la ligne 2."
+                },
+                {
+                  "if": "j === i+1 && !lecture",
+                  "msg": "Tu as trouvé l’indice 2. Lis maintenant la valeur inscrite sur cette ligne."
+                }
+              ],
+              "say": "[[ajout ? '$x_i + 1 = ' + fmt(values[i-start]+1) + '$' : j === i ? 'Départ : $x_1 = 3$.' : lecture ? '$x_{i+1} = x_2 = ' + fmt(values[j-start]) + '$' : 'Le prochain indice est ' + fmt(j) + '.']]",
+              "goal": "j === i+1 && lecture && !ajout",
+              "recall": "s1",
+              "hint": "Regarde où est écrit le + 1. S’il est en bas avec $i$, il change le numéro de ligne.",
+              "reveal": "Le + 1 dans l’indice t’envoie à $i + 1 = 2$. Sur cette ligne, la valeur est $x_2 = 12$."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Le premier et le dernier indice",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$x_0 = 8$",
+                  "$x_n = x_3 = 5$"
+                ]
+              },
+              "body": "Le tableau commence ici à $i = 0$. Sa première valeur est donc $x_0$. Si $n$ désigne le dernier indice, $x_n$ est la dernière valeur. Ici, $n = 3$ et il y a quatre lignes : 0, 1, 2 et 3."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-idx-value",
+              "prompt": "Le tableau va de $i = 0$ à $i = n$. Que vaut $x_n$ ?",
+              "table": {
+                "name": "x",
+                "start": 0,
+                "values": [
+                  8,
+                  3,
+                  12,
+                  5
+                ]
+              },
+              "answer": "5",
+              "calc": "5",
+              "traps": {
+                "3": "3 est le dernier indice. Sur cette ligne, la valeur est 5.",
+                "4": "4 est le nombre de lignes. La dernière ligne est numérotée 3, car la première porte le numéro 0.",
+                "8": "8 est la première valeur, $x_0$. Pour $x_n$, lis la dernière ligne."
+              },
+              "hint": "Repère la dernière ligne et lis la colonne des valeurs.",
+              "steps": [
+                "La dernière ligne est $i = 3$, donc $n = 3$.",
+                "La valeur de la ligne 3 est 5, donc $x_n = 5$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-idx-value",
+            "prompt": "Un capteur note la température $T_i$ à la minute $i$ (en °C). À la minute $i = 2$, quelle valeur désigne $T_{i+1}$ ?",
+            "table": {
+              "name": "T",
+              "start": 0,
+              "values": [
+                11,
+                14,
+                16,
+                18
+              ]
+            },
+            "answerLabel": "18 °C",
+            "answer": "18",
+            "calc": "18",
+            "traps": {
+              "3": "3 est le numéro de la minute suivante. Il faut donner la température enregistrée à cette minute.",
+              "16": "16 °C est la température $T_2$. Le + 1 est dans l’indice : avance d’une minute.",
+              "17": "17 °C est la température à la minute 2 plus 1 °C. Ajoute 1 au numéro de la minute, puis lis la température sur cette ligne."
+            },
+            "hint": "Calcule $i + 1$, puis cherche la ligne qui porte cet indice.",
+            "steps": [
+              "Pour $i = 2$, $i + 1 = 3$.",
+              "À la minute 3, la température est de 18 °C."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-idx-value",
+              "prompt": "Dans le tableau, quelle est la valeur de $u_0$ ?",
+              "table": {
+                "name": "u",
+                "start": 0,
+                "values": [
+                  6,
+                  10,
+                  2
+                ]
+              },
+              "answer": "6",
+              "calc": "6",
+              "traps": {
+                "0": "0 est l’indice. La valeur sur la ligne 0 est 6.",
+                "10": "10 est la valeur de la deuxième ligne, celle d’indice 1."
+              },
+              "hint": "Commence par la ligne numérotée 0.",
+              "steps": [
+                "La première ligne porte l’indice 0.",
+                "Elle indique $u_0 = 6$."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-idx-value",
+              "prompt": "Dans ce tableau, combien vaut $v_i + 1$ quand $i = 4$ ?",
+              "table": {
+                "name": "v",
+                "start": 3,
+                "values": [
+                  2,
+                  9,
+                  14
+                ]
+              },
+              "answer": "10",
+              "calc": "9+1",
+              "traps": {
+                "5": "Tu as ajouté 1 au numéro de ligne. Ajoute-le à la valeur écrite sur la ligne 4.",
+                "9": "Tu as trouvé $v_4$. Ajoute maintenant 1 à sa valeur.",
+                "14": "14 est $v_5$. Dans $v_i + 1$, le + 1 est hors de l’indice. Reste sur la ligne 4."
+              },
+              "hint": "Lis $v_4$, puis ajoute 1 au nombre lu.",
+              "steps": [
+                "$v_4 = 9$.",
+                "$v_4 + 1 = 9 + 1 = 10$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b3-sigma",
+          "title": "Une somme Σ est une liste qu’on additionne",
           "goal": "Sélectionner les termes d’une somme Σ dans un tableau, les additionner, puis diviser par le bon nombre de termes.",
-          "minutes": 6, "prereq": [], "skills": ["f-sigma-select", "f-idx-value", "f-sigma-sum", "f-mean-count"],
+          "minutes": 7,
+          "prereq": [
+            "b3-indice"
+          ],
+          "skills": [
+            "f-sigma-select",
+            "f-idx-value",
+            "f-sigma-sum",
+            "f-mean-count"
+          ],
           "card": {
             "intuition": "L’indice $i$ est le numéro de la ligne ; $x_i$ est ce qui est écrit sur cette ligne. Σ dit quelles lignes additionner.",
             "body": "$@sum{i=2}{4} x_i = x_2 + x_3 + x_4$ : les bornes sont comprises. On additionne les valeurs, pas les numéros. Pour une moyenne, on divise par le nombre de termes, ici 3."
           },
           "steps": [
             {
-              "id": "s1", "type": "read", "role": "comprendre", "title": "Indice et valeur",
-              "model": { "kind": "table", "name": "x", "start": 1, "values": [5, 2, 8, 4] },
-              "body": "$x_i$ se lit « x indice i » : c’est la valeur écrite sur la ligne numéro $i$. Ici $x_3 = 8$. Et $@sum{i=2}{4} x_i$ se lit « somme des $x_i$ pour $i$ allant de 2 à 4 » : on additionne les valeurs des lignes 2, 3 et 4."
+              "id": "s1",
+              "type": "read",
+              "role": "comprendre",
+              "title": "Indice et valeur",
+              "model": {
+                "kind": "table",
+                "name": "x",
+                "start": 1,
+                "values": [
+                  5,
+                  2,
+                  8,
+                  4
+                ]
+              },
+              "body": "$x_i$ se lit « x indice i ». C’est la valeur écrite sur la ligne numéro $i$. Ici $x_3 = 8$. Dans $@sum{i=2}{4} x_i$, le nombre du bas marque le début de la somme. Le nombre du haut marque la fin."
             },
             {
-              "id": "s2", "type": "rows", "role": "manipuler", "skill": "f-sigma-select",
+              "id": "s1-predire",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Quelles lignes vas-tu utiliser pour $@sum{i=2}{4} x_i$ ?",
+              "model": {
+                "kind": "table",
+                "name": "x",
+                "start": 1,
+                "values": [
+                  5,
+                  2,
+                  8,
+                  4
+                ]
+              },
+              "options": [
+                "Les lignes 2 et 4.",
+                "Les lignes 2, 3 et 4.",
+                "Les lignes 1, 2, 3 et 4."
+              ],
+              "expect": 1,
+              "after": "Choisis les lignes une par une pour développer la somme."
+            },
+            {
+              "id": "s1-explorer",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Construis $@sum{i=2}{4} x_i$. Touche une ligne pour l’ajouter. Touche-la à nouveau pour l’enlever.",
+              "model": {
+                "kind": "table",
+                "name": "x",
+                "start": 1,
+                "values": [
+                  5,
+                  2,
+                  8,
+                  4
+                ],
+                "picked": []
+              },
+              "actions": [
+                {
+                  "label": "Ligne 1",
+                  "do": {
+                    "picked": "picked.includes(1) ? picked.filter(i => i !== 1) : picked.concat(1).sort((a,b) => a-b)"
+                  }
+                },
+                {
+                  "label": "Ligne 2",
+                  "do": {
+                    "picked": "picked.includes(2) ? picked.filter(i => i !== 2) : picked.concat(2).sort((a,b) => a-b)"
+                  }
+                },
+                {
+                  "label": "Ligne 3",
+                  "do": {
+                    "picked": "picked.includes(3) ? picked.filter(i => i !== 3) : picked.concat(3).sort((a,b) => a-b)"
+                  }
+                },
+                {
+                  "label": "Ligne 4",
+                  "do": {
+                    "picked": "picked.includes(4) ? picked.filter(i => i !== 4) : picked.concat(4).sort((a,b) => a-b)"
+                  }
+                }
+              ],
+              "checks": [
+                {
+                  "if": "picked.includes(1)",
+                  "msg": "La ligne 1 est avant la borne de départ. Touche-la à nouveau pour enlever $x_1$."
+                },
+                {
+                  "if": "picked.includes(2) && picked.includes(4) && !picked.includes(3)",
+                  "msg": "Les bornes indiquent un intervalle entier. Entre 2 et 4, il y a aussi la ligne 3."
+                },
+                {
+                  "if": "picked.includes(2) && picked.includes(3) && !picked.includes(4)",
+                  "msg": "La borne du haut est comprise. Ajoute aussi la ligne 4."
+                },
+                {
+                  "if": "picked.includes(3) && picked.includes(4) && !picked.includes(2)",
+                  "msg": "La borne du bas est comprise. Ajoute aussi la ligne 2."
+                }
+              ],
+              "say": "[[picked.length ? 'Termes choisis : $' + picked.map(i => 'x_' + i).join(' + ') + '$, soit $' + picked.map(i => fmt(values[i-start])).join(' + ') + '$.' : 'Aucune ligne choisie.']]",
+              "goal": "picked.join(',') === '2,3,4'",
+              "recall": "s1-predire",
+              "hint": "Lis les indices du bas et du haut du Σ, puis garde aussi les lignes entre les deux.",
+              "reveal": "Il faut les lignes 2, 3 et 4. Tu obtiens $x_2 + x_3 + x_4$, soit $2 + 8 + 4$."
+            },
+            {
+              "id": "s2",
+              "type": "rows",
+              "role": "manipuler",
+              "skill": "f-sigma-select",
               "prompt": "Touche les lignes utilisées par $@sum{i=2}{4} x_i$.",
-              "table": { "name": "x", "start": 1, "values": [5, 2, 8, 4] }, "answer": [2, 3, 4],
+              "table": {
+                "name": "x",
+                "start": 1,
+                "values": [
+                  5,
+                  2,
+                  8,
+                  4
+                ]
+              },
+              "answer": [
+                2,
+                3,
+                4
+              ],
               "hint": "Les bornes sont sous et sur le Σ : de $i = 2$ jusqu’à $i = 4$, bornes comprises.",
-              "steps": [ "Borne du bas : $i = 2$. Borne du haut : $i = 4$.", "On prend toutes les lignes de 2 à 4 : lignes 2, 3 et 4." ]
+              "steps": [
+                "Borne du bas : $i = 2$. Borne du haut : $i = 4$.",
+                "On prend toutes les lignes de 2 à 4 : lignes 2, 3 et 4."
+              ],
+              "traps": {
+                "1": "La ligne 1 est avant le début de la somme. Pars de 2 et garde toutes les lignes jusqu’à 4.",
+                "2": "La ligne 2 est le début. Ajoute aussi les lignes qui suivent, jusqu’à 4 compris.",
+                "3": "La ligne 3 est entre les deux bornes. Il faut aussi les lignes 2 et 4.",
+                "4": "La ligne 4 est la fin. Il faut aussi les lignes 2 et 3."
+              }
             },
             {
-              "id": "s3", "type": "choice", "role": "ecrire", "skill": "f-idx-value",
+              "id": "s3",
+              "type": "choice",
+              "role": "ecrire",
+              "skill": "f-idx-value",
               "prompt": "Quelle écriture développe $@sum{i=2}{4} x_i$ ?",
-              "table": { "name": "x", "start": 1, "values": [5, 2, 8, 4] },
-              "options": ["$2 + 3 + 4$", "$2 + 8 + 4$", "$5 + 2 + 8 + 4$"], "answer": 1,
+              "table": {
+                "name": "x",
+                "start": 1,
+                "values": [
+                  5,
+                  2,
+                  8,
+                  4
+                ]
+              },
+              "options": [
+                "$2 + 3 + 4$",
+                "$2 + 8 + 4$",
+                "$5 + 2 + 8 + 4$"
+              ],
+              "answer": 1,
               "traps": {
                 "0": "$2 + 3 + 4$ reprend les étiquettes des lignes (les indices $i$), pas les valeurs. On additionne $x_2$, $x_3$ et $x_4$, lus dans la colonne valeur.",
                 "2": "Ce sont toutes les lignes. La somme commence à $i = 2$ : $x_1$ n’en fait pas partie."
               },
               "hint": "Pour chaque ligne choisie, lis ce qui est écrit dans la colonne « valeur ».",
-              "steps": [ "$x_2 = 2$, $x_3 = 8$, $x_4 = 4$.", "Donc $@sum{i=2}{4} x_i = 2 + 8 + 4$." ]
+              "steps": [
+                "$x_2 = 2$, $x_3 = 8$, $x_4 = 4$.",
+                "Donc $@sum{i=2}{4} x_i = 2 + 8 + 4$."
+              ]
             },
             {
-              "id": "s4", "type": "number", "role": "pratiquer", "skill": "f-sigma-sum",
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-sigma-sum",
               "prompt": "Calcule $@sum{i=2}{4} x_i$.",
-              "table": { "name": "x", "start": 1, "values": [5, 2, 8, 4] },
-              "answer": "14", "calc": "2+8+4",
-              "traps": { "9": "$2 + 3 + 4 = 9$ additionne les numéros des lignes. Additionne les valeurs $x_2$, $x_3$, $x_4$.", "19": "Tu as pris toutes les lignes. La somme commence à $i = 2$." },
+              "table": {
+                "name": "x",
+                "start": 1,
+                "values": [
+                  5,
+                  2,
+                  8,
+                  4
+                ]
+              },
+              "answer": "14",
+              "calc": "2+8+4",
+              "traps": {
+                "9": "$2 + 3 + 4 = 9$ additionne les numéros des lignes. Additionne les valeurs $x_2$, $x_3$, $x_4$.",
+                "19": "Tu as pris toutes les lignes. La somme commence à $i = 2$."
+              },
               "hint": "Additionne $x_2 + x_3 + x_4$.",
-              "steps": [ "$x_2 + x_3 + x_4 = 2 + 8 + 4$.", "$= 14$." ]
+              "steps": [
+                "$x_2 + x_3 + x_4 = 2 + 8 + 4$.",
+                "$= 14$."
+              ]
             },
             {
-              "id": "s5", "type": "number", "role": "pratiquer", "skill": "f-mean-count",
-              "prompt": "Les valeurs 2, 8 et 4 ont pour somme 14. Quelle est leur moyenne ? (valeur exacte, une fraction est acceptée)",
-              "answer": "14/3", "calc": "(2+8+4)/3",
+              "id": "s4-reprises",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-sigma-sum",
+              "prompt": "Calcule $@sum{i=3}{6} m_i$.",
+              "table": {
+                "name": "m",
+                "start": 3,
+                "values": [
+                  4,
+                  7,
+                  4,
+                  4,
+                  9
+                ]
+              },
+              "answer": "19",
+              "calc": "4+7+4+4",
               "traps": {
-                "7/2": "Tu as divisé par 4 : c’est la borne du haut, ou le nombre de lignes du tableau. La somme a 3 termes ($i = 2, 3, 4$) : on divise par 3.",
-                "14": "14 est la somme. La moyenne partage cette somme entre les 3 valeurs."
+                "11": "Tu as additionné 4 et 7 une seule fois chacun. Le 4 apparaît aux lignes 3, 5 et 6 : chaque ligne compte.",
+                "15": "Tu as pris deux des trois 4. Vérifie que tu as bien inclus les quatre lignes de 3 à 6.",
+                "18": "$3 + 4 + 5 + 6 = 18$ additionne les indices. Prends les valeurs de ces lignes.",
+                "28": "La somme s’arrête à la ligne 6. La valeur 9 de la ligne 7 reste en dehors."
+              },
+              "hint": "Lis une valeur à chaque ligne, de 3 à 6, en gardant les répétitions.",
+              "steps": [
+                "$m_3 = 4$, $m_4 = 7$, $m_5 = 4$ et $m_6 = 4$.",
+                "$4 + 7 + 4 + 4 = 19$."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-mean-count",
+              "prompt": "Les valeurs 2, 8 et 4 ont pour somme 14. Quelle est leur moyenne ? (valeur exacte, une fraction est acceptée)",
+              "answer": "14/3",
+              "calc": "(2+8+4)/3",
+              "traps": {
+                "14": "14 est la somme. La moyenne partage cette somme entre les 3 valeurs.",
+                "7/2": "Tu as divisé par 4 : c’est la borne du haut, ou le nombre de lignes du tableau. La somme a 3 termes ($i = 2, 3, 4$) : on divise par 3."
               },
               "hint": "Moyenne = somme ÷ nombre de valeurs additionnées. Combien de termes dans la somme ?",
-              "steps": [ "La somme a 3 termes : $x_2$, $x_3$, $x_4$.", "Moyenne $= @frac{14}{3}$, environ 4,67." ]
+              "steps": [
+                "La somme a 3 termes : $x_2$, $x_3$, $x_4$.",
+                "Moyenne $= @frac{14}{3}$, environ 4,67."
+              ]
             }
           ],
           "transfer": {
-            "type": "number", "skill": "f-sigma-sum",
-            "prompt": "Nouveau tableau, qui commence à $i = 0$. Calcule $@sum{i=0}{2} y_i$.",
-            "table": { "name": "y", "start": 0, "values": [3, 7, 1, 6] },
-            "answer": "11", "calc": "3+7+1",
+            "type": "number",
+            "skill": "f-sigma-sum",
+            "prompt": "Une épicerie note $y_i$, le nombre de paniers vendus le jour $i$. Combien de paniers donne le total $@sum{i=0}{2} y_i$ ?",
+            "table": {
+              "name": "y",
+              "start": 0,
+              "values": [
+                3,
+                7,
+                1,
+                6
+              ]
+            },
+            "answer": "11",
+            "calc": "3+7+1",
             "traps": {
+              "3": "$0 + 1 + 2 = 3$ : ce sont les indices. Additionne les valeurs $y_0$, $y_1$, $y_2$.",
               "14": "Tu as pris les lignes 1 à 3. Ici la première ligne est $i = 0$ : $y_0 = 3$ fait partie de la somme.",
-              "3": "$0 + 1 + 2 = 3$ : ce sont les indices. Additionne les valeurs $y_0$, $y_1$, $y_2$."
+              "17": "17 est le total sur les quatre jours du tableau. La somme s’arrête au jour 2."
             },
             "hint": "Repère d’abord les lignes $i = 0$, $1$ et $2$, puis additionne leurs valeurs.",
-            "steps": [ "Lignes $i = 0, 1, 2$ : $y_0 = 3$, $y_1 = 7$, $y_2 = 1$.", "$3 + 7 + 1 = 11$." ]
+            "steps": [
+              "Lignes $i = 0, 1, 2$ : $y_0 = 3$, $y_1 = 7$, $y_2 = 1$.",
+              "$3 + 7 + 1 = 11$."
+            ]
           },
           "reserve": [
             {
-              "type": "number", "skill": "f-sigma-sum",
-              "prompt": "Les deux bornes sont égales : calcule $@sum{i=3}{3} x_i$.",
-              "table": { "name": "x", "start": 1, "values": [5, 2, 8, 4] },
-              "answer": "8", "calc": "8",
-              "traps": { "3": "3 est l’indice. La somme a un seul terme : $x_3$, la valeur de la ligne 3.", "0": "La somme de $i = 3$ à $3$ n’est pas vide : elle contient un terme, $x_3$." },
+              "type": "number",
+              "skill": "f-sigma-sum",
+              "prompt": "Calcule $@sum{i=3}{3} x_i$.",
+              "table": {
+                "name": "x",
+                "start": 1,
+                "values": [
+                  5,
+                  2,
+                  8,
+                  4
+                ]
+              },
+              "answer": "8",
+              "calc": "8",
+              "traps": {
+                "0": "La somme de $i = 3$ à $3$ n’est pas vide : elle contient un terme, $x_3$.",
+                "3": "3 est l’indice. La somme a un seul terme : $x_3$, la valeur de la ligne 3.",
+                "12": "La borne du haut est aussi 3. La ligne 4 est en dehors de la somme."
+              },
               "hint": "De $i = 3$ à $i = 3$ : une seule ligne.",
-              "steps": [ "Un seul terme : $x_3$.", "$x_3 = 8$." ]
+              "steps": [
+                "Un seul terme : $x_3$.",
+                "$x_3 = 8$."
+              ]
             },
             {
-              "type": "rows", "skill": "f-sigma-select",
+              "type": "rows",
+              "skill": "f-sigma-select",
               "prompt": "Touche les lignes de $@sum{i=0}{2} z_i$.",
-              "table": { "name": "z", "start": 0, "values": [4, 9, 2, 5, 1] }, "answer": [0, 1, 2],
+              "table": {
+                "name": "z",
+                "start": 0,
+                "values": [
+                  4,
+                  9,
+                  2,
+                  5,
+                  1
+                ]
+              },
+              "answer": [
+                0,
+                1,
+                2
+              ],
               "hint": "Le tableau commence à $i = 0$. Prends les lignes de 0 à 2, bornes comprises.",
-              "steps": [ "Lignes $i = 0$, $1$ et $2$ : trois lignes." ]
+              "steps": [
+                "Lignes $i = 0$, $1$ et $2$ : trois lignes."
+              ],
+              "traps": {
+                "0": "La ligne 0 est le début. Prends aussi les lignes 1 et 2.",
+                "1": "La ligne 1 est entre les deux bornes. Prends aussi les lignes 0 et 2.",
+                "2": "La ligne 2 est la fin. Prends aussi les lignes 0 et 1.",
+                "3": "La ligne 3 dépasse la borne du haut. Arrête-toi à la ligne 2.",
+                "4": "La ligne 4 est au-delà de la borne du haut. La somme s’arrête à 2."
+              }
             },
             {
-              "type": "choice", "skill": "f-idx-value",
+              "type": "choice",
+              "skill": "f-idx-value",
               "prompt": "Dans ce tableau, que vaut $w_3$ ?",
-              "table": { "name": "w", "start": 1, "values": [7, 3, 9] },
-              "options": ["3", "9", "7"], "answer": 1,
-              "traps": { "0": "3 est l’indice, le numéro de la ligne. $w_3$ est la valeur écrite sur la ligne 3.", "2": "7 est sur la ligne 1. Cherche la ligne $i = 3$." },
+              "table": {
+                "name": "w",
+                "start": 1,
+                "values": [
+                  7,
+                  3,
+                  9
+                ]
+              },
+              "options": [
+                "3",
+                "9",
+                "7"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "3 est l’indice, le numéro de la ligne. $w_3$ est la valeur écrite sur la ligne 3.",
+                "2": "7 est sur la ligne 1. Cherche la ligne $i = 3$."
+              },
               "hint": "Trouve la ligne $i = 3$ et lis sa valeur.",
-              "steps": [ "Ligne $i = 3$ : la valeur est 9.", "Donc $w_3 = 9$." ]
+              "steps": [
+                "Ligne $i = 3$ : la valeur est 9.",
+                "Donc $w_3 = 9$."
+              ]
             },
             {
-              "type": "number", "skill": "f-mean-count",
+              "type": "number",
+              "skill": "f-mean-count",
               "prompt": "Calcule la moyenne de $v_2$, $v_3$ et $v_4$.",
-              "table": { "name": "v", "start": 1, "values": [6, 4, 9, 2] },
-              "answer": "5", "calc": "(4+9+2)/3",
-              "traps": { "15/4": "Tu as divisé par 4. Il y a 3 termes : $v_2$, $v_3$, $v_4$.", "15": "15 est la somme. Divise par le nombre de termes." },
+              "table": {
+                "name": "v",
+                "start": 1,
+                "values": [
+                  6,
+                  4,
+                  9,
+                  2
+                ]
+              },
+              "answer": "5",
+              "calc": "(4+9+2)/3",
+              "traps": {
+                "15": "15 est la somme. Divise par le nombre de termes.",
+                "15/4": "Tu as divisé par 4. Il y a 3 termes : $v_2$, $v_3$, $v_4$."
+              },
               "hint": "Additionne les trois valeurs, puis divise par 3.",
-              "steps": [ "$v_2 + v_3 + v_4 = 4 + 9 + 2 = 15$.", "Moyenne $= 15 ÷ 3 = 5$." ]
+              "steps": [
+                "$v_2 + v_3 + v_4 = 4 + 9 + 2 = 15$.",
+                "Moyenne $= 15 ÷ 3 = 5$."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-sigma-select",
+              "prompt": "Quels termes composent $@sum{i=3}{5} u_i$ ?",
+              "options": [
+                "$u_3 + u_5$",
+                "$u_1 + u_2 + u_3 + u_4 + u_5$",
+                "$u_3 + u_4 + u_5$",
+                "$u_4 + u_5$"
+              ],
+              "answer": 2,
+              "traps": {
+                "0": "Il manque la ligne 4, située entre les deux bornes.",
+                "1": "Les lignes 1 et 2 sont avant la borne de départ. La somme commence à 3.",
+                "3": "La borne de départ est comprise dans la somme. Ajoute $u_3$."
+              },
+              "hint": "Garde tous les termes entre les deux bornes, en les incluant.",
+              "steps": [
+                "Commence avec $u_3$.",
+                "Ajoute $u_4$ puis $u_5$, et arrête-toi là."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-idx-value",
+              "prompt": "Dans ce tableau, quelle égalité est vraie ?",
+              "table": {
+                "name": "m",
+                "start": 3,
+                "values": [
+                  4,
+                  7,
+                  4,
+                  4,
+                  9
+                ]
+              },
+              "options": [
+                "$m_5 = 5$",
+                "$m_5 = 7$",
+                "$m_5 = 4$"
+              ],
+              "answer": 2,
+              "traps": {
+                "0": "5 est le numéro de ligne. La valeur s’écrit dans l’autre colonne.",
+                "1": "7 est la valeur de la ligne 4. Pour $m_5$, lis la ligne 5."
+              },
+              "hint": "Lis la valeur en face de $i = 5$.",
+              "steps": [
+                "Repère la ligne $i = 5$.",
+                "Elle donne $m_5 = 4$."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-mean-count",
+              "prompt": "Calcule la moyenne des valeurs additionnées dans $@sum{i=3}{6} m_i$.",
+              "table": {
+                "name": "m",
+                "start": 3,
+                "values": [
+                  4,
+                  7,
+                  4,
+                  4,
+                  9
+                ]
+              },
+              "answerLabel": "4,75",
+              "answer": "4.75",
+              "calc": "(4+7+4+4)/(6-3+1)",
+              "traps": {
+                "19": "19 est la somme. Divise-la par le nombre de valeurs additionnées.",
+                "19/3": "$6 − 3$ est l’écart entre les bornes. Les indices 3, 4, 5 et 6 donnent quatre valeurs.",
+                "19/6": "6 est le dernier indice. Les valeurs additionnées occupent quatre lignes.",
+                "19/2": "Il y a deux valeurs distinctes, 4 et 7, mais quatre termes. Compte chaque 4."
+              },
+              "hint": "Compte les lignes utilisables, puis divise la somme par ce nombre.",
+              "steps": [
+                "Lignes 3, 4, 5 et 6 : quatre valeurs.",
+                "$4 + 7 + 4 + 4 = 19$.",
+                "$19 ÷ 4 = 4,75$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b3-moyenne",
+          "title": "Compter les termes pour calculer une moyenne",
+          "goal": "Trouver le bon diviseur d’une moyenne à partir de bornes de Σ, d’une liste ou d’un tableau d’effectifs.",
+          "minutes": 7,
+          "prereq": [
+            "b3-sigma"
+          ],
+          "skills": [
+            "f-mean-count"
+          ],
+          "card": {
+            "intuition": "Dans une moyenne, tu répartis la somme entre toutes les valeurs. Chaque occurrence reçoit sa part.",
+            "body": "De $i = a$ à $i = b$, bornes comprises, il y a $b − a + 1$ termes. Pour une moyenne, divise la somme par ce nombre. Si les valeurs sont regroupées par effectifs, multiplie chaque valeur par son effectif, additionne ces produits, puis divise par l’effectif total."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Tu veux la moyenne des valeurs de la ligne 3 à la ligne 6. Par quel nombre diviseras-tu leur somme ?",
+              "model": {
+                "kind": "table",
+                "name": "x",
+                "start": 3,
+                "values": [
+                  5,
+                  2,
+                  5,
+                  8
+                ]
+              },
+              "options": [
+                "Par 3.",
+                "Par 4.",
+                "Par 6."
+              ],
+              "expect": 1,
+              "after": "Compte les lignes pour vérifier."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Compte les termes de $@sum{i=3}{6} x_i$ pour choisir le diviseur de la moyenne.",
+              "model": {
+                "kind": "table",
+                "name": "x",
+                "start": 3,
+                "values": [
+                  5,
+                  2,
+                  5,
+                  8
+                ],
+                "a": 3,
+                "b": 6,
+                "counted": [],
+                "mode": ""
+              },
+              "actions": [
+                {
+                  "label": "Compter la ligne suivante en partant de 3",
+                  "do": {
+                    "counted": "counted.concat(a + counted.length)",
+                    "mode": "''"
+                  },
+                  "guard": "counted.length < b-a+1",
+                  "refuse": "Tu as déjà compté la ligne 6, la dernière."
+                },
+                {
+                  "label": "Utiliser l’écart $6 − 3$",
+                  "do": {
+                    "mode": "'écart'"
+                  }
+                },
+                {
+                  "label": "Utiliser le dernier indice 6",
+                  "do": {
+                    "mode": "'borne'"
+                  }
+                }
+              ],
+              "checks": [
+                {
+                  "if": "mode === 'écart'",
+                  "msg": "Il y a trois pas de 3 à 6. Pour compter les lignes, il faut aussi compter celle d’où tu pars."
+                },
+                {
+                  "if": "mode === 'borne'",
+                  "msg": "6 est le numéro de la dernière ligne. Compte seulement les lignes de 3 à 6, y compris les deux bornes."
+                }
+              ],
+              "say": "[[counted.length ? 'Lignes comptées : ' + counted.join(', ') + '. En tout : ' + counted.length + '.' : 'Aucune ligne comptée.']]",
+              "goal": "counted.length === b-a+1 && mode === ''",
+              "recall": "s1",
+              "hint": "Compte d’abord la ligne 3, puis les lignes 4, 5 et 6.",
+              "reveal": "Tu as compté 4 lignes. $6 − 3$ compte les pas, puis tu ajoutes 1 pour la ligne de départ. La moyenne vaut $(5 + 2 + 5 + 8) ÷ 4 = 5$."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Écris le diviseur",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "De $i = a$ à $i = b$ : $b − a + 1$ termes.",
+                  "Pour $2$, $2$, $5$ : moyenne $= @frac{2 + 2 + 5}{3} = 3$.",
+                  "Si $2$ apparaît 3 fois et $5$ une fois : moyenne $= @frac{2 × 3 + 5 × 1}{3 + 1} = 2,75$."
+                ]
+              },
+              "body": "Pour une liste, compte chaque valeur écrite, même si elle revient. Dans un tableau d’effectifs, l’effectif dit combien de fois la valeur apparaît. Par exemple, « valeur 2, effectif 3 » signifie que 2 apparaît trois fois. Une valeur égale à 0 compte elle aussi dans le diviseur."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-mean-count",
+              "prompt": "Calcule la moyenne de la liste : 2, 2, 5, 7.",
+              "answer": "4",
+              "calc": "(2+2+5+7)/4",
+              "traps": {
+                "16": "16 est la somme. Divise-la par le nombre de valeurs.",
+                "14/3": "Tu as gardé un seul 2. La liste en contient deux, et chacun compte dans la somme et dans le diviseur.",
+                "16/3": "Tu as compté trois valeurs différentes. La liste contient quatre valeurs au total, avec deux 2."
+              },
+              "hint": "Combien de nombres sont écrits, avec les répétitions ?",
+              "steps": [
+                "$2 + 2 + 5 + 7 = 16$.",
+                "La liste contient 4 valeurs. Moyenne : $16 ÷ 4 = 4$."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-mean-count",
+              "prompt": "Le tableau donne le nombre de livres lus par les membres d’un groupe. Calcule la moyenne exacte du nombre de livres lus par personne.",
+              "freq": {
+                "values": [
+                  0,
+                  1,
+                  4
+                ],
+                "counts": [
+                  2,
+                  3,
+                  1
+                ]
+              },
+              "answerLabel": "$@frac{7}{6}$",
+              "answer": "7/6",
+              "calc": "(0*2+1*3+4*1)/(2+3+1)",
+              "traps": {
+                "7": "7 est le nombre total de livres lus. Divise par le nombre de personnes.",
+                "7/3": "Le tableau présente 3 valeurs distinctes. Les effectifs indiquent qu’il y a 6 personnes.",
+                "7/4": "Les deux personnes qui ont lu zéro livre comptent aussi dans le diviseur.",
+                "5/3": "Tu as fait la moyenne des nombres 0, 1 et 4. Utilise leurs effectifs : trois personnes ont lu 1 livre, par exemple."
+              },
+              "hint": "Pour chaque ligne, multiplie le nombre de livres par l’effectif. Puis compte toutes les personnes.",
+              "steps": [
+                "Total de livres : $0 × 2 + 1 × 3 + 4 × 1 = 7$.",
+                "Nombre de personnes : $2 + 3 + 1 = 6$.",
+                "Moyenne : $@frac{7}{6}$ livre par personne."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-mean-count",
+            "prompt": "Ce tableau résume les distances de plusieurs tirs au panier, en mètres. Quelle est la distance moyenne d’un tir ?",
+            "freq": {
+              "values": [
+                2,
+                5,
+                8
+              ],
+              "counts": [
+                3,
+                2,
+                1
+              ]
+            },
+            "answerLabel": "4 m",
+            "answer": "4",
+            "calc": "(2*3+5*2+8*1)/(3+2+1)",
+            "traps": {
+              "5": "Tu as calculé la moyenne des trois distances différentes. Il y a trois tirs à 2 m et deux tirs à 5 m.",
+              "6": "6 est le nombre de tirs. Divise la distance totale par ce nombre.",
+              "8": "Tu as divisé le total par les trois lignes du tableau. Les effectifs donnent six tirs.",
+              "24": "24 m est la somme des distances. Partage-la entre les six tirs."
+            },
+            "hint": "Quelle est la distance totale ? Combien de tirs sont comptés ?",
+            "steps": [
+              "Total des distances : $2 × 3 + 5 × 2 + 8 × 1 = 24$ m.",
+              "Nombre de tirs : $3 + 2 + 1 = 6$.",
+              "Distance moyenne : $24 ÷ 6 = 4$ m."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-mean-count",
+              "prompt": "Combien de termes contient $@sum{i=4}{8} y_i$ ?",
+              "answer": "5",
+              "calc": "8-4+1",
+              "traps": {
+                "4": "$8 − 4 = 4$ compte les pas entre les indices. Ajoute 1 pour la ligne de départ.",
+                "8": "8 est le dernier indice. Le premier est 4.",
+                "9": "Tu as compté de 0 à 8. La somme commence à 4."
+              },
+              "hint": "Compte les deux bornes et tous les indices entre elles.",
+              "steps": [
+                "Les indices sont 4, 5, 6, 7 et 8.",
+                "Il y a $8 − 4 + 1 = 5$ termes."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-mean-count",
+              "prompt": "Quelle est la moyenne des valeurs additionnées dans $@sum{i=5}{7} e_i$ ?",
+              "table": {
+                "name": "e",
+                "start": 4,
+                "values": [
+                  8,
+                  2,
+                  2,
+                  5,
+                  1
+                ]
+              },
+              "answer": "3",
+              "calc": "(2+2+5)/(7-5+1)",
+              "traps": {
+                "9": "9 est la somme des valeurs. Divise-la par le nombre de termes.",
+                "9/7": "7 est le dernier indice. Pour trouver le nombre de termes, compte les lignes 5, 6 et 7.",
+                "9/2": "$7 − 5 = 2$ compte deux pas. En comptant aussi la ligne de départ, tu as trois termes.",
+                "7/2": "Tu as utilisé les valeurs 2 et 5 une seule fois chacune. Le 2 apparaît sur deux lignes prises dans la somme."
+              },
+              "hint": "Repère les indices 5, 6 et 7 et garde une valeur par ligne.",
+              "steps": [
+                "$e_5 + e_6 + e_7 = 2 + 2 + 5 = 9$.",
+                "Il y a 3 termes. Moyenne : $9 ÷ 3 = 3$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b3-enonce",
+          "title": "Traduire un énoncé en calcul",
+          "goal": "Repérer la demande, les données, la relation et l’unité, puis répondre à un énoncé de prix, de durée ou de vitesse.",
+          "minutes": 8,
+          "prereq": [
+            "b1-expr",
+            "a3-unitaire"
+          ],
+          "skills": [
+            "f-alg-enonce"
+          ],
+          "card": {
+            "intuition": "Avant de calculer, dis en une phrase ce que tu cherches. Tu sauras alors à quoi doivent servir les nombres.",
+            "body": "La demande dit ce que tu dois trouver. Les données sont ce que l’énoncé te donne. La relation indique le calcul qui les relie. Garde des unités compatibles et donne le résultat dans l’unité demandée."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "On te dit : « Tu loues un vélo 3 h à 4 € par heure. Combien coûte la location ? » Que dois-tu trouver ?",
+              "options": [
+                "La durée.",
+                "Le prix total.",
+                "Le prix pour une heure."
+              ],
+              "expect": 1,
+              "after": "Donne un rôle à chaque morceau de l’énoncé."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Étiquette les quatre morceaux dans l’ordre. Le message sous l’énoncé t’indique lequel traiter.",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "→ Tu loues un vélo pendant 3 h, à 4 € par heure.",
+                  "Combien coûte la location ?",
+                  "Multiplie le tarif horaire par la durée.",
+                  "Donne le prix en euros."
+                ],
+                "pieces": [
+                  "Tu loues un vélo pendant 3 h, à 4 € par heure.",
+                  "Combien coûte la location ?",
+                  "Multiplie le tarif horaire par la durée.",
+                  "Donne le prix en euros."
+                ],
+                "roles": [
+                  "Données",
+                  "Demande",
+                  "Relation",
+                  "Unité"
+                ],
+                "n": 0,
+                "bad": ""
+              },
+              "actions": [
+                {
+                  "label": "Données",
+                  "do": {
+                    "n": "n + Number(roles[n] === \"Données\")",
+                    "bad": "roles[n] === \"Données\" ? '' : \"Données\"",
+                    "lines": "pieces.map((p, k) => k < n ? roles[k] + ' — ' + p : k === n ? (roles[n] === \"Données\" ? \"Données\" + ' — ' + p : '→ ' + p + ' — ' + \"Données\") : k === n+1 && roles[n] === \"Données\" ? '→ ' + p : p)"
+                  },
+                  "guard": "n < pieces.length",
+                  "refuse": "Les quatre morceaux sont déjà étiquetés."
+                },
+                {
+                  "label": "Demande",
+                  "do": {
+                    "n": "n + Number(roles[n] === \"Demande\")",
+                    "bad": "roles[n] === \"Demande\" ? '' : \"Demande\"",
+                    "lines": "pieces.map((p, k) => k < n ? roles[k] + ' — ' + p : k === n ? (roles[n] === \"Demande\" ? \"Demande\" + ' — ' + p : '→ ' + p + ' — ' + \"Demande\") : k === n+1 && roles[n] === \"Demande\" ? '→ ' + p : p)"
+                  },
+                  "guard": "n < pieces.length",
+                  "refuse": "Les quatre morceaux sont déjà étiquetés."
+                },
+                {
+                  "label": "Relation",
+                  "do": {
+                    "n": "n + Number(roles[n] === \"Relation\")",
+                    "bad": "roles[n] === \"Relation\" ? '' : \"Relation\"",
+                    "lines": "pieces.map((p, k) => k < n ? roles[k] + ' — ' + p : k === n ? (roles[n] === \"Relation\" ? \"Relation\" + ' — ' + p : '→ ' + p + ' — ' + \"Relation\") : k === n+1 && roles[n] === \"Relation\" ? '→ ' + p : p)"
+                  },
+                  "guard": "n < pieces.length",
+                  "refuse": "Les quatre morceaux sont déjà étiquetés."
+                },
+                {
+                  "label": "Unité",
+                  "do": {
+                    "n": "n + Number(roles[n] === \"Unité\")",
+                    "bad": "roles[n] === \"Unité\" ? '' : \"Unité\"",
+                    "lines": "pieces.map((p, k) => k < n ? roles[k] + ' — ' + p : k === n ? (roles[n] === \"Unité\" ? \"Unité\" + ' — ' + p : '→ ' + p + ' — ' + \"Unité\") : k === n+1 && roles[n] === \"Unité\" ? '→ ' + p : p)"
+                  },
+                  "guard": "n < pieces.length",
+                  "refuse": "Les quatre morceaux sont déjà étiquetés."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "n === 0 && bad !== ''",
+                  "msg": "Ce morceau donne les nombres connus : la durée et le tarif. L’énoncé te les fournit."
+                },
+                {
+                  "if": "n === 1 && bad !== ''",
+                  "msg": "« Combien coûte… ? » dit ce que tu dois trouver. La durée et le tarif sont déjà connus."
+                },
+                {
+                  "if": "n === 2 && bad !== ''",
+                  "msg": "« Multiplie » décrit le calcul qui relie le tarif et la durée."
+                },
+                {
+                  "if": "n === 3 && bad !== ''",
+                  "msg": "« En euros » te dit dans quelle unité écrire le résultat."
+                }
+              ],
+              "say": "[[n < pieces.length ? 'À étiqueter : « ' + pieces[n] + ' »' : 'Les quatre morceaux sont étiquetés.']]",
+              "goal": "n === pieces.length && !bad",
+              "recall": "s1",
+              "hint": "Demande-toi si le morceau donne des informations, pose la question, indique le calcul ou précise l’unité.",
+              "reveal": "Tu cherches le prix total. Tu multiplies 4 € par heure par 3 h : $4 × 3 = 12$. La réponse est 12 €."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Écris ce que tu cherches, puis le calcul",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "Demande : la distance parcourue.",
+                  "Données : 12 km/h et 30 min, soit 0,5 h.",
+                  "Relation : distance = vitesse × durée.",
+                  "Résultat : 6 km."
+                ]
+              },
+              "body": "Pour relier une vitesse en km/h à une durée, utilise des heures. Par exemple, 30 min correspondent à 0,5 h. À 12 km/h pendant 30 min, la distance vaut $12 × 0,5 = 6$ km. Écris l’unité à la fin."
+            },
+            {
+              "id": "s4",
+              "type": "read",
+              "role": "relier",
+              "title": "Les consignes d’examen en anglais",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "Compute / Calculate → Calcule",
+                  "Find → Trouve",
+                  "Show that → Montre que",
+                  "Solve → Résous",
+                  "Express … in terms of … → Exprime … en fonction de …",
+                  "Given that … → Sachant que …",
+                  "State → Indique",
+                  "Estimate → Estime (donne une valeur approchée)"
+                ]
+              },
+              "body": "Repère le premier verbe : il te dit quoi écrire. « Find » te demande de trouver un résultat. « Show that » donne déjà un résultat et te demande de le justifier."
+            },
+            {
+              "id": "s5",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-alg-enonce",
+              "prompt": "Quelle réponse est correcte, avec son unité ?",
+              "en": "A bus travels at a constant speed of 30 km/h for 40 minutes. Find the distance travelled.",
+              "fr": "Un bus roule à une vitesse constante de 30 km/h pendant 40 minutes. Trouve la distance parcourue.",
+              "options": [
+                "20 km",
+                "20",
+                "20 min",
+                "1 200 km"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "Le nombre 20 est correct. Écris aussi l’unité pour dire que c’est une distance.",
+                "2": "Tu cherches une distance. Les minutes mesurent une durée.",
+                "3": "Tu as multiplié 30 km/h par 40 min. Convertis d’abord 40 min en heures, en divisant par 60."
+              },
+              "hint": "Pour utiliser des km/h, commence par exprimer 40 min en heures.",
+              "steps": [
+                "40 min correspondent à $@frac{40}{60} = @frac{2}{3}$ h.",
+                "$30 × @frac{2}{3} = 20$. La distance est de 20 km."
+              ]
+            },
+            {
+              "id": "s6",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-alg-enonce",
+              "prompt": "Que dois-tu écrire pour répondre à la consigne ?",
+              "en": "A tram travels 6 km in 15 minutes. Show that its average speed is 24 km/h.",
+              "fr": "Un tram parcourt 6 km en 15 minutes. Montre que sa vitesse moyenne est de 24 km/h.",
+              "options": [
+                "Recopier « 24 km/h ».",
+                "Écrire le calcul qui donne 24 km/h.",
+                "Calculer combien dure le trajet."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "La vitesse figure déjà dans l’énoncé. « Show that » te demande de la justifier par un calcul.",
+                "2": "L’énoncé donne déjà la durée de 15 minutes. Utilise-la pour justifier la vitesse moyenne."
+              },
+              "hint": "« Show that » se traduit par « montre que ». On attend ton raisonnement.",
+              "steps": [
+                "15 min correspondent à 0,25 h.",
+                "$6 ÷ 0,25 = 24$. C’est ce calcul qui justifie la vitesse de 24 km/h."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-alg-enonce",
+            "prompt": "Lina parcourt 9 km à vélo en 45 min. Quelle est sa vitesse moyenne en km/h ?",
+            "answerLabel": "12 km/h",
+            "answer": "12",
+            "calc": "9/(45/60)",
+            "traps": {
+              "5": "Tu as divisé la durée en minutes par la distance. Pour une vitesse en km/h, divise la distance par la durée en heures.",
+              "0.2": "$9 ÷ 45 = 0,2$ km par minute. La question demande des kilomètres par heure.",
+              "6.75": "Tu as multiplié la distance par 0,75 h. Pour connaître la distance moyenne en une heure, divise par le nombre d’heures.",
+              "3/4": "0,75 h est la durée. Il reste à trouver la vitesse en km/h."
+            },
+            "hint": "Vitesse moyenne = distance ÷ durée. Choisis l’unité de durée qui correspond à km/h.",
+            "steps": [
+              "45 min correspondent à $45 ÷ 60 = 0,75$ h.",
+              "$9 ÷ 0,75 = 12$. La vitesse moyenne est de 12 km/h."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-alg-enonce",
+              "prompt": "Combien la piscine rapporte-t-elle sur ces entrées, en euros ?",
+              "en": "A swimming pool sells 7 tickets at €6 each. Calculate the total revenue.",
+              "fr": "Une piscine vend 7 entrées à 6 € chacune. Calcule la recette totale.",
+              "answerLabel": "42 €",
+              "answer": "42",
+              "calc": "7*6",
+              "traps": {
+                "6": "6 est le prix d’une entrée. La question porte sur l’ensemble des entrées.",
+                "7": "7 est le nombre d’entrées vendues. Le résultat doit être un montant.",
+                "13": "Tu as ajouté le nombre d’entrées au prix unitaire. Le prix de 6 € est payé sept fois."
+              },
+              "hint": "Repère le nombre d’entrées et ce que rapporte chacune.",
+              "steps": [
+                "Une entrée rapporte 6 €.",
+                "Pour 7 entrées, $7 × 6 = 42$ €."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-alg-enonce",
+              "prompt": "Quelle expression répond à la consigne ?",
+              "en": "Given that each stop lasts 15 minutes, express the total time in minutes in terms of the number of stops $t$.",
+              "fr": "Sachant que chaque arrêt dure 15 minutes, exprime la durée totale en minutes en fonction du nombre d’arrêts $t$.",
+              "options": [
+                "$t + 15$",
+                "$15t$",
+                "$@frac{15}{t}$",
+                "$t$"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Les 15 minutes se répètent à chaque arrêt. Il faut multiplier 15 par le nombre d’arrêts.",
+                "2": "$15 ÷ t$ partagerait 15 minutes entre tous les arrêts. Ici, chaque arrêt dure déjà 15 minutes.",
+                "3": "$t$ compte les arrêts. La consigne demande une durée totale en minutes."
+              },
+              "hint": "Si tu fais 2 arrêts, chacun dure 15 min. Traduis ce même calcul avec $t$ arrêts.",
+              "steps": [
+                "Chaque arrêt prend 15 minutes.",
+                "Avec $t$ arrêts, le temps total est $15 × t = 15t$ minutes."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-alg-enonce",
+              "prompt": "Combien de minutes dure le trajet ?",
+              "en": "A cyclist travels 12 km at 24 km/h. State the journey time in minutes.",
+              "fr": "Un cycliste parcourt 12 km à 24 km/h. Indique la durée du trajet en minutes.",
+              "answerLabel": "30 min",
+              "answer": "30",
+              "calc": "12/24*60",
+              "traps": {
+                "2": "Tu as divisé la vitesse par la distance. Pour trouver une durée en heures, divise la distance par la vitesse.",
+                "12": "12 mesure la distance en kilomètres. On cherche la durée en minutes.",
+                "1/2": "Une demi-heure est la bonne durée. La question demande des minutes : multiplie-la par 60."
+              },
+              "hint": "Calcule d’abord la durée en heures, puis passe aux minutes.",
+              "steps": [
+                "Durée : $12 ÷ 24 = 0,5$ h.",
+                "$0,5 × 60 = 30$ minutes."
+              ]
             }
           ]
         }

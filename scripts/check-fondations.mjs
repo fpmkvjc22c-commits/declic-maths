@@ -33,7 +33,7 @@ export function validate(D) {
   const errs = []; const err = (where, m) => errs.push(`${where.join(' › ')} — ${m}`);
   const ROLES = ['comprendre', 'predire', 'manipuler', 'relier', 'ecrire', 'pratiquer', 'transferer', 'reviser'];
   const TYPES = ['read', 'predict', 'explore', 'choice', 'number', 'rows', 'place'];
-  const KINDS = ['fracbar', 'balance', 'numline', 'table', 'grid', 'fracadd', 'dline', 'bars', 'expr', 'ratio'];
+  const KINDS = ['fracbar', 'balance', 'numline', 'table', 'grid', 'fracadd', 'dline', 'bars', 'expr', 'ratio', 'area', 'plane'];
   const lessons = {}; const seenMod = new Set();
   for (const mod of D.modules || []) {
     if (seenMod.has(mod.id)) err([mod.id], 'module en double'); seenMod.add(mod.id);
@@ -63,6 +63,11 @@ export function validate(D) {
     if (m.kind === 'fracadd' && !(m.an <= m.ad && m.bn <= m.bd && m.la && m.lb)) err(where, 'deux fractions : parts incohérentes');
     if (m.kind === 'dline' && !(m.tmax > 0 && m.bmax > 0 && (m.pairs || []).every(([a, b]) => a >= 0 && a <= m.tmax && b >= 0 && b <= m.bmax))) err(where, 'double droite : point hors échelle');
     if (m.kind === 'bars' && !(m.max > 0 && (m.items || []).every(it => it.v >= 0 && it.v <= m.max))) err(where, 'barres : valeur hors échelle');
+    if (m.kind === 'area' && !(m.h?.label && m.h.v > 0 && m.parts?.length >= 2 && m.parts.every(p => p.label && p.v > 0))) err(where, 'surface : hauteur ou parts incohérentes');
+    if (m.kind === 'plane') { const okStep = (a, b, st) => st > 0 && Math.abs((b - a) / st - Math.round((b - a) / st)) < 1e-9;
+      if (!(m.xmax > m.xmin && m.ymax > m.ymin && okStep(m.xmin, m.xmax, m.xstep) && okStep(m.ymin, m.ymax, m.ystep))) err(where, 'repère : bornes ou graduations incohérentes');
+      for (const p of m.points || []) if (p.x < m.xmin || p.x > m.xmax || p.y < m.ymin || p.y > m.ymax) err(where, `point hors repère (${p.x} ; ${p.y})`);
+      if (m.px != null && (m.px < m.xmin || m.px > m.xmax || m.py < m.ymin || m.py > m.ymax)) err(where, 'curseur hors repère'); }
     if (m.kind === 'expr' && !m.lines?.length) err(where, 'calcul sans lignes');
     if (m.kind === 'ratio' && !(m.rows?.length === 2 && m.rows[0].length === m.rows[1].length)) err(where, 'tableau de proportion incohérent');
   };
@@ -146,7 +151,7 @@ export function validate(D) {
     (L.reserve || []).forEach((q, k) => checkQ([...W, 'réserve ' + (k + 1)], q, L));
     const prompts = [L.transfer, ...(L.reserve || [])].filter(Boolean).map(q => q.prompt + JSON.stringify(q.table || q.model || ''));
     if (new Set(prompts).size !== prompts.length) err(W, 'transfert et réserves doivent être distincts');
-    if (/^A/.test(L.module)) for (const sk of L.skills || []) {
+    if (/^[AB]/.test(L.module)) for (const sk of L.skills || []) {
       const n = [L.transfer, ...(L.reserve || [])].filter(q => q && q.skill === sk).length;
       if (n < 2) err(W, `compétence ${sk} : ${n} exercice(s) de révision, il en faut 2`);
     }
