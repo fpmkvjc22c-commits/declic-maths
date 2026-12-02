@@ -14,7 +14,8 @@ const STATE_CHIP = { new: 'line', progress: 'blue', review: 'ko', mastered: 'ok'
 const BLOCK = {
   echauffement: { ic: '⚡', label: 'Échauffement : intuitions et règles' },
   erreurs: { ic: '↺', label: 'Tes erreurs à revoir' },
-  parcours: { ic: '◇', label: 'Parcours du jour' },
+  bases: { ic: '◆', label: 'Bases + intuition' },
+  parcours: { ic: '◇', label: 'Parcours Statistics' },
   melange: { ic: '✦', label: 'Mélange des compétences' },
   papier: { ic: '✎', label: 'Exercice sur papier' },
   diag: { ic: '◎', label: 'Diagnostic' }
@@ -135,7 +136,7 @@ function record(q, qid, ok, help, ctx) {
   if (S.attempts.length > 3000) S.attempts = S.attempts.slice(-3000);
 }
 function pickVariant(skill, exclude = []) {
-  const ahead = path().steps.slice(pathPos());
+  const ahead = aheadIds();
   const ids = Object.keys(C.q).filter(id => C.q[id].skill === skill && ANSWERABLE.includes(C.q[id].type) && !exclude.includes(id) && !ahead.includes(id));
   if (!ids.length) return null;
   const min = Math.min(...ids.map(id => S.seen[id] || 0));
@@ -157,14 +158,31 @@ function dueSkills(all = false) {
 const reviewNow = () => Object.keys(C.meta.skills).filter(sk => skillInfo(sk).state === 'review');
 
 /* ---------------- Construction des séances ---------------- */
-const path = () => C.meta.paths[0];
-const pathPos = () => S.pathPos[path().id] || 0;
+const path = (id = 'p1') => C.meta.paths.find(p => p.id === id) || C.meta.paths[0];
+const pathPos = (id = 'p1') => S.pathPos[id] || 0;
+const aheadIds = () => C.meta.paths.flatMap(p => p.steps.slice(pathPos(p.id)));
+const examSoon = () => S.settings.exams.some(e => { const d = daysUntil(e.date); return d >= 0 && d <= 14; });
+function takeFromPath(p, quota, items, P, posMap) {
+  if (!p) return 0;
+  let pos = posMap[p.id] ??= pathPos(p.id), count = 0;
+  const block = p.id === 'bases' ? 'bases' : 'parcours';
+  while (pos < p.steps.length && count < quota) {
+    const id = p.steps[pos]; const q = C.q[id];
+    if (!q) { pos++; continue; }
+    if (q.type === 'paper' && !P.paper) break;
+    items.push({ id, kind: 'q', block: q.type === 'paper' ? 'papier' : block, pathId: p.id, pathIdx: pos });
+    if (q.type !== 'lesson') count++;
+    pos++;
+  }
+  posMap[p.id] = pos;
+  return count;
+}
 
 function buildSession(mode, duration) {
   const items = []; const P = PLAN[duration] || PLAN[30];
-  const p = path();
+  const p = path('p1');
   if (mode === 'first') {
-    p.steps.slice(0, p.firstSession).forEach((id, k) => items.push({ id, kind: 'q', block: 'parcours', pathIdx: k }));
+    p.steps.slice(0, p.firstSession).forEach((id, k) => items.push({ id, kind: 'q', block: 'parcours', pathId: 'p1', pathIdx: k }));
   } else if (mode === 'review') {
     reviewNow().forEach(sk => { const id = pickVariant(sk); if (id) items.push({ id, kind: 'q', block: 'erreurs', variantOf: sk }); });
   } else if (mode === 'diag') {
@@ -179,14 +197,11 @@ function buildSession(mode, duration) {
     flashes.forEach(f => items.push({ id: f.id, kind: 'flash', block: 'echauffement' }));
     const used = [];
     dueSkills().slice(0, P.review).forEach(d => { const id = pickVariant(d.sk, used); if (id) { used.push(id); items.push({ id, kind: 'q', block: 'erreurs', variantOf: d.sk }); } });
-    let pos = pathPos(), count = 0;
-    while (pos < p.steps.length && count < P.fresh) {
-      const id = p.steps[pos]; const q = C.q[id];
-      if (q.type === 'paper' && !P.paper) break;
-      items.push({ id, kind: 'q', block: q.type === 'paper' ? 'papier' : 'parcours', pathIdx: pos });
-      if (q.type !== 'lesson') count++;
-      pos++;
-    }
+    // Fil principal : bases + intuition ; puis le parcours Statistics. Moitié-moitié si un examen tombe dans 14 jours.
+    const posMap = {}; const bases = path('bases') !== p ? path('bases') : null;
+    let count = takeFromPath(bases, Math.round(P.fresh * (examSoon() ? .5 : .65)), items, P, posMap);
+    count += takeFromPath(p, P.fresh - count, items, P, posMap);
+    if (count < P.fresh) count += takeFromPath(bases, P.fresh - count, items, P, posMap);
     if (count < P.fresh) { // parcours fini : on mélange les compétences déjà travaillées
       const known = Object.keys(C.meta.skills).filter(sk => skillInfo(sk).state !== 'new');
       for (let k = 0; k < P.fresh - count && known.length; k++) {
@@ -251,7 +266,7 @@ function planPreview(duration) {
   const s = buildSession('daily', duration);
   const groups = {};
   s.items.forEach(it => { groups[it.block] = (groups[it.block] || 0) + 1; });
-  const mins = { echauffement: 1, erreurs: 1.5, parcours: 1.2, melange: 1.5, papier: 6 };
+  const mins = { echauffement: 1, erreurs: 1.5, bases: 1.3, parcours: 1.2, melange: 1.5, papier: 6 };
   return Object.entries(groups).map(([b, n]) => ({ b, n, min: Math.max(1, Math.round(n * (mins[b] || 1))) }));
 }
 function videoOfDay() {
@@ -294,7 +309,7 @@ function viewHome(app) {
       ${mascot()}
       <div class="txt">
         <h3>${!S.firstDone ? 'Ta première séance : 3 minutes' : sl.action === 'resume' ? 'Tu t’es arrêté en route' : todayDone ? 'Encore un tour ?' : 'Ta séance du jour'}</h3>
-        <div class="sub">${!S.firstDone ? rich('Lire $x_i$, développer Σ, calculer une moyenne.') : sl.action === 'resume' ? 'On reprend à la question près.' : 'Intuitions, parcours, erreurs, papier.'}</div>
+        <div class="sub">${!S.firstDone ? rich('Lire $x_i$, développer Σ, calculer une moyenne.') : sl.action === 'resume' ? 'On reprend à la question près.' : 'Bases + intuition d’abord, puis Statistics.'}</div>
       </div>
       ${preview && sl.action !== 'resume' ? `<div class="blocks">${preview.map(p => `<div class="block"><span class="ic">${BLOCK[p.b].ic}</span><span>${BLOCK[p.b].label}</span><span class="t">${p.min} min</span></div>`).join('')}</div>` : ''}
       <button class="btn" id="go">${sl.label} →</button>
@@ -372,7 +387,7 @@ function next(extraSec = true) {
   const s = S.session; const it = curItem();
   if (extraSec && s.cur) logDay('sec', Math.min(120, Math.round((Date.now() - s.cur.shown) / 1000)));
   logDay('items');
-  if (it && it.pathIdx != null) S.pathPos[path().id] = Math.max(pathPos(), it.pathIdx + 1);
+  if (it && it.pathIdx != null) { const pid = it.pathId || 'p1'; S.pathPos[pid] = Math.max(pathPos(pid), it.pathIdx + 1); }
   s.idx++; s.cur = null; save(); render(); window.scrollTo(0, 0);
 }
 function dock(html) { const d = $('#dock'); d.innerHTML = html; const fb = $('#fb'); if (fb && fb.innerHTML) requestAnimationFrame(() => { const r = fb.getBoundingClientRect(); const lim = d.getBoundingClientRect().top - 12; if (r.bottom > lim) window.scrollBy({ top: r.bottom - lim, behavior: 'smooth' }); }); return d; }
@@ -397,7 +412,7 @@ function speak(text, lang) {
 }
 
 function playLesson(stage, it, q) {
-  stage.innerHTML = `<div class="card lesson"><h3 style="font-size:22px">${rich(q.title)}</h3>${tableHtml(q.table)}<div class="body">${rich(q.body)}</div>
+  stage.innerHTML = `<div class="card lesson"><h3 style="font-size:22px">${rich(q.title)}</h3>${q.intuition ? `<div class="read" style="margin:0 0 14px"><span style="font-size:20px">💡</span><div><b>L’intuition :</b> ${rich(q.intuition)}</div></div>` : ''}${tableHtml(q.table)}<div class="body">${rich(q.body)}</div>
     ${q.read ? `<div class="read"><button id="say" aria-label="Écouter">🔊</button><div><b>À voix haute :</b> « ${esc(q.read)} »</div></div>` : ''}</div>`;
   if ($('#say')) $('#say').onclick = () => speak(q.read, q.readLang);
   dock(`<button class="btn yellow" id="ok">J’ai compris →</button>`);
@@ -584,7 +599,7 @@ function playQuestion(stage, it, q) {
         resolve(false, true); markRight();
         const variant = pickVariant(q.skill, [it.id]);
         dock(`${variant ? `<button class="btn yellow" id="var">Une variante pour vérifier →</button>` : ''}<button class="btn ${variant ? 'ghost' : 'yellow'}" id="cont">Continuer</button>`);
-        if (variant) $('#var').onclick = () => { s.items.splice(s.idx + 1, 0, { id: variant, kind: 'q', block: it.block === 'parcours' ? 'parcours' : 'erreurs', variant: true, variantOf: q.skill }); next(); };
+        if (variant) $('#var').onclick = () => { s.items.splice(s.idx + 1, 0, { id: variant, kind: 'q', block: ['parcours', 'bases'].includes(it.block) ? it.block : 'erreurs', variant: true, variantOf: q.skill }); next(); };
         $('#cont').onclick = () => next();
       }
     };
@@ -611,7 +626,7 @@ function playQuestion(stage, it, q) {
       $('#skip').onclick = () => { cur.solved = true; S.diag.results[it.id] = 'passe'; S.diag.idx++; save(); feedback('skip'); };
     } else {
       if (cur.hint || it.later) $('#block').textContent = ''; else $('#block').onclick = showHint;
-      $('#cards').onclick = () => openCard(C.meta.skills[q.skill]?.card);
+      $('#cards').onclick = () => openCard(q.skill);
     }
   }
   if (cur.solved) { // reprise après fermeture sur une question terminée
@@ -623,10 +638,11 @@ function playQuestion(stage, it, q) {
   paint();
 }
 
-function openCard(id) {
-  const c = C.cards.find(x => x.id === id) || C.cards[0];
+function openCard(skill) {
+  const m = C.meta.skills[skill] || {}; const L = m.lesson && C.q[m.lesson];
   const fb = $('#fb');
-  fb.innerHTML = `<div class="fb hint"><h4>${esc(c.icon)} ${esc(c.title)}</h4><div>${rich(c.body)}</div></div>`;
+  if (L) fb.innerHTML = `<div class="fb hint"><h4>📖 ${rich(L.title)}</h4>${L.intuition ? `<p><b>L’intuition :</b> ${rich(L.intuition)}</p>` : ''}<div>${rich(L.body)}</div></div>`;
+  else { const c = C.cards.find(x => x.id === m.card) || C.cards[0]; fb.innerHTML = `<div class="fb hint"><h4>${esc(c.icon)} ${esc(c.title)}</h4><div>${rich(c.body)}</div></div>`; }
   fb.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
@@ -676,16 +692,23 @@ function viewEnd(app) {
 
 /* ---------------- Parcours ---------------- */
 function viewPath(app) {
-  const p = path(); const pos = pathPos();
   const prog = C.programme || [];
   const byCourse = {};
   prog.forEach(ch => (byCourse[ch.matiere] ||= []).push(ch));
   const statut = { confirme: ['ok', 'confirmé'], a_confirmer: ['blue', 'à confirmer'], exclu: ['line', 'exclu'] };
-  app.innerHTML = `<h1>Parcours</h1><p class="muted">Bases qui débloquent Statistics, puis Foundations et Linear Algebra.</p>
-    <div class="card"><div class="row spread"><h3>${esc(p.title)}</h3><span class="chip">${Math.min(pos, p.steps.length)}/${p.steps.length}</span></div>
-      <div class="path-line">${p.steps.map((id, k) => { const q = C.q[id]; const kind = { lesson: 'Leçon', video: 'Vidéo', paper: 'Papier' }[q.type] || 'Exercice';
-        return `<div class="node ${k < pos ? 'done' : k === pos ? 'here' : ''}" style="margin-left:-21px"><span class="ball">${k < pos ? '✓' : k + 1}</span><div><div class="nt">${rich(q.title || q.prompt).replace(/<br>.*/, '')}</div><div class="nk">${kind}${q.skill ? ' · ' + esc(C.meta.skills[q.skill]?.title || '') : ''}</div></div><span></span></div>`; }).join('')}</div>
-    </div>
+  const nodes = (p, from, to) => p.steps.slice(from, to).map((id, j) => { const k = from + j; const q = C.q[id]; if (!q) return ''; const pos = pathPos(p.id);
+    const kind = { lesson: 'Leçon', video: 'Vidéo', paper: 'Papier' }[q.type] || 'Exercice';
+    return `<div class="node ${k < pos ? 'done' : k === pos ? 'here' : ''}"><span class="ball">${k < pos ? '✓' : k + 1}</span><div><div class="nt">${rich(q.title || q.prompt).replace(/<br>.*/, '').replace(/<\/?p>/g, ' ')}</div><div class="nk">${kind}</div></div><span></span></div>`; }).join('');
+  const card = p => {
+    const pos = pathPos(p.id);
+    const head = `<div class="row spread"><h3>${esc(p.title)}</h3><span class="chip">${Math.min(pos, p.steps.length)}/${p.steps.length}</span></div><div class="small muted" style="margin-bottom:8px">${esc(p.course || '')}</div>`;
+    if (!p.chapters) return `<div class="card">${head}${nodes(p, 0, p.steps.length)}</div>`;
+    return `<div class="card">${head}${p.chapters.map(ch => { const done = Math.max(0, Math.min(pos, ch.to) - ch.from), n = ch.to - ch.from;
+      return `<details class="helpcard" ${pos >= ch.from && pos < ch.to ? 'open' : ''}><summary><span class="ic">${done >= n ? '✓' : Math.round(done / n * 100) + '%'}</span>${esc(ch.title)}</summary>${nodes(p, ch.from, ch.to)}</details>`; }).join('')}</div>`;
+  };
+  const order = [...C.meta.paths].sort((a, b) => (b.id === 'bases') - (a.id === 'bases'));
+  app.innerHTML = `<h1>Parcours</h1><p class="muted">Fil principal : les bases et l’intuition, en petites marches. Les parcours d’examen viennent en plus.</p>
+    ${order.map(card).join('<div style="height:12px"></div>')}
     <h2>Programme jusqu’aux finals</h2>
     ${prog.length ? Object.entries(byCourse).map(([m, chs]) => `<div class="card"><h3>${esc(m)}</h3>${chs.map(ch => `<div class="skill"><div><b>${esc(ch.titre_fr)}</b><div class="meta small muted">${esc(ch.titre_en || '')}${ch.examen ? ' · examen ' + esc(ch.examen) : ''}</div></div><div style="text-align:right"><span class="chip ${statut[ch.statut]?.[0] || 'line'}">${statut[ch.statut]?.[1] || '?'}</span><div class="small muted" style="margin-top:4px">${ch.pret ? 'jouable' : 'à préparer'}</div></div></div>`).join('')}</div>`).join('')
       : `<div class="card"><p>La carte complète (Foundations, Linear Algebra, Statistics) est en préparation à partir de tes supports. Les chapitres apparaîtront ici avec l’état « à préparer » tant que leurs exercices ne sont pas prêts.</p></div>`}`;
@@ -721,7 +744,7 @@ function viewMore(app) {
     <h2>Toutes les vidéos</h2>
     <div class="list">${C.videos.map(v => `<a class="li" href="${ytUrl(v)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><div><b>${esc(v.topic)}</b><div class="meta">${esc(v.author)} · ${esc(v.lang)}</div></div><span class="chip ${S.videos[v.id]?.done ? 'ok' : 'line'}">${S.videos[v.id]?.done ? '✓' : '▶'}</span></a>`).join('')}</div>
     <h2 id="exams">Mes dates d’examen</h2>
-    <div class="card"><p class="small muted">Gardées sur cet appareil seulement. Une ligne par examen : <code>2027-01-11 Final Stats</code></p>
+    <div class="card"><p class="small muted">Gardées sur cet appareil seulement. Une ligne par examen : <code>2027-01-15 Examen de stats</code></p>
       <textarea id="extxt">${S.settings.exams.map(e => e.date + ' ' + e.label).join('\n')}</textarea>
       <div class="btns"><button class="btn soft small" id="exsave">Enregistrer les dates</button></div></div>
     <h2>Sauvegarde</h2>
@@ -796,6 +819,11 @@ async function boot() {
   try {
     const [meta, q, cards, flash, videos] = await Promise.all(['content/meta.json', 'content/questions.json', 'content/cartes.json', 'content/flash.json', 'content/videos.json'].map(get));
     C = { meta, q, cards, flash, videos, programme: await get('content/programme.json').catch(() => []) };
+    const bases = await get('content/bases.json').catch(() => null);
+    if (bases && Array.isArray(bases.paths)) {
+      Object.assign(C.q, bases.questions || {}); Object.assign(meta.skills, bases.skills || {}); Object.assign(meta.areas, bases.areas || {});
+      C.flash.push(...(bases.flash || [])); meta.paths.push(...bases.paths);
+    }
   } catch (e) {
     $('#app').innerHTML = `<div class="card"><h3>Contenu introuvable</h3><p>Ouvre l’appli une première fois avec Internet pour la mettre en cache.</p></div>`; return;
   }

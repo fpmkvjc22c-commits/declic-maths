@@ -2,13 +2,19 @@
 import { readFileSync } from 'node:fs';
 const J = f => JSON.parse(readFileSync(new URL('../content/' + f, import.meta.url)));
 const meta = J('meta.json'), Q = J('questions.json'), cards = J('cartes.json'), flash = J('flash.json'), videos = J('videos.json');
-let errors = 0, checks = 0;
+let errors = 0, checks = 0, notRecalc = 0;
+import { existsSync } from 'node:fs';
+if (existsSync(new URL('../content/bases.json', import.meta.url))) { // fil « bases » converti depuis Tilt lycée
+  const B = J('bases.json'); Object.assign(Q, B.questions); Object.assign(meta.skills, B.skills); Object.assign(meta.areas, B.areas);
+  flash.push(...(B.flash || [])); meta.paths.push(...B.paths);
+  for (const [sk, m] of Object.entries(B.skills)) if (!Q[m.lesson]) console.log('✗', sk, 'leçon absente');
+}
 const err = (id, m) => { errors++; console.log('✗', id, '—', m); };
 const ok = () => checks++;
 const eq = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
 const sumRe = /@sum\{(\w)=(-?\d+)\}\{(-?\d+)\}/;
 const cardIds = new Set(cards.map(c => c.id));
-for (const [sk, m] of Object.entries(meta.skills)) { if (!cardIds.has(m.card)) err(sk, 'carte inconnue ' + m.card); else ok(); if (!meta.areas[m.area]) err(sk, 'domaine inconnu'); else ok(); }
+for (const [sk, m] of Object.entries(meta.skills)) { if (!cardIds.has(m.card) && !Q[m.lesson]) err(sk, 'ni carte ni leçon ' + (m.card || m.lesson)); else ok(); if (!meta.areas[m.area]) err(sk, 'domaine inconnu'); else ok(); }
 for (const p of meta.paths) for (const id of p.steps) { if (!Q[id]) err(p.id, 'étape absente ' + id); else ok(); }
 for (const id of meta.diagnostic) { if (!Q[id]) err('diag', 'absente ' + id); else ok(); }
 const perSkill = {};
@@ -55,12 +61,13 @@ for (const [id, q] of Object.entries(Q)) {
     else { const mm = /moyenne de ([−\-\d, et]+)/.exec(q.en || q.prompt) || /mean: ([\d, ]+)/.exec(q.en || '');
       if (mm) { const xs = mm[1].replace(/−/g, '-').split(/,| et /).map(x => parseFloat(x)).filter(x => !isNaN(x)); calc = xs.reduce((a, b) => a + b, 0) / xs.length; } }
     if (calc != null) { if (!eq(calc, q.answer, q.tol ?? 1e-9)) err(id, `recalcul ${calc} ≠ réponse ${q.answer}`); else ok(); }
-    else console.log('·', id, 'non recalculé automatiquement (vérifié à la main)');
+    else if (id.startsWith('b-')) notRecalc++; else console.log('·', id, 'non recalculé automatiquement (vérifié à la main)');
     for (const k of Object.keys(q.traps || {})) if (eq(+k, q.answer, q.tol ?? 1e-9)) err(id, 'un piège est accepté comme juste ' + k); else ok();
   }
 }
 for (const [sk] of Object.entries(meta.skills)) if ((perSkill[sk] || 0) < 3) err(sk, `seulement ${perSkill[sk] || 0} question(s) : pas assez de variantes`); else ok();
 for (const f of flash) if (f.check && !(f.check.answer < f.check.options.length)) err(f.id, 'réponse flash'); else ok();
 for (const v of videos) { if (!(v.after.answer < v.after.options.length) || !/^[\w-]{11}$/.test(v.yt)) err(v.id, 'vidéo'); else ok(); }
+if (notRecalc) console.log(`· ${notRecalc} questions « bases » non recalculées ici (réponses reprises de Tilt, comparées à la source par scripts/convert_tilt.py)`);
 console.log(`\n${checks} contrôles réussis, ${errors} erreur(s).`);
 process.exit(errors ? 1 : 0);
