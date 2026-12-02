@@ -1,0 +1,45 @@
+{
+  "contentVersion": 1,
+  "exams": [],
+  "skills": {
+    "idx-read":     { "title": "Lire un indice",              "area": "indices", "card": "indice" },
+    "sigma-bounds": { "title": "Bornes d'une somme Σ",        "area": "indices", "card": "sigma" },
+    "sigma-expand": { "title": "Développer une somme Σ",      "area": "indices", "card": "sigma" },
+    "sigma-count":  { "title": "Compter les termes",          "area": "indices", "card": "nb-termes" },
+    "mean":         { "title": "Calculer une moyenne",        "area": "tableaux", "card": "moyenne" },
+    "mean-table":   { "title": "Moyenne d'un tableau d'effectifs", "area": "tableaux", "card": "moyenne" },
+    "read-en":      { "title": "Lire une consigne en anglais", "area": "lecture", "card": "lire-phrase" },
+    "read-math":    { "title": "Lire ∀, ∃, ⇒",                "area": "lecture", "card": "forall" },
+    "fractions":    { "title": "Fractions",                   "area": "fractions", "card": "fractions" },
+    "signs":        { "title": "Signes",                      "area": "fractions", "card": "signes" },
+    "matrix-dim":   { "title": "Dimension d'une matrice",     "area": "algebre", "card": "matrice" }
+  },
+  "areas": {
+    "lecture":   "Lire un énoncé",
+    "fractions": "Fractions et signes",
+    "indices":   "Indices et Σ",
+    "tableaux":  "Tableaux et moyennes",
+    "algebre":   "Réflexes d'algèbre"
+  },
+  "paths": [
+    {
+      "id": "p1", "title": "Indices → Σ → moyenne", "course": "Statistics (bases)",
+      "firstSession": 6,
+      "steps": ["p1-lesson-indice", "p1-q-x2", "p1-rows-1-3", "p1-lesson-sigma", "p1-terms-1-3", "p1-mean-1-3",
+                "p1-lesson-bornes", "p1-rows-2-4", "p1-num-2-4",
+                "p1-lesson-zero", "p1-count-0-3", "p1-terms-i1",
+                "p1-lesson-n", "p1-mean-0-4",
+                "p1-en-reform", "p1-en-mean",
+                "p1-video-sigma", "p1-after-video",
+                "p1-paper"]
+    }
+  ],
+  "diagnostic": ["pool-en-1", "d-frac-1", "d-sign-1", "d-idx-1", "d-sigma-1", "d-table-1", "d-mat-1", "d-forall-1"],
+  "advice": {
+    "lecture":   "Commence tes séances par 1 consigne anglaise décortiquée (verbe, données, réponse attendue).",
+    "fractions": "Ajoute 2 questions de fractions/signes à l'échauffement : c'est ce qui fait perdre des points bêtes.",
+    "indices":   "Reste sur le parcours Indices → Σ → moyenne jusqu'à « réussi sans aide ».",
+    "tableaux":  "Entraîne-toi aux moyennes de tableaux d'effectifs : c'est le cœur du début de Statistics.",
+    "algebre":   "Garde un réflexe d'algèbre par jour (dimension de matrice, produit) pour ne pas perdre Linear Algebra."
+  }
+}

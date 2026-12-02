@@ -1,0 +1,438 @@
+{
+  "p1-lesson-indice": {
+    "type": "lesson", "skill": "idx-read",
+    "title": "Un indice, c'est un numéro de case",
+    "table": { "name": "x", "start": 1, "values": [4, 7, 10] },
+    "body": "Dans $x_1$, le petit 1 en bas est l'<b>indice</b>. Il donne le <b>numéro de la case</b>, pas la valeur.<br>Ici $x_1 = 4$, $x_2 = 7$, $x_3 = 10$.",
+    "read": "x indice 1 vaut 4. x indice i : la valeur rangée dans la case numéro i.",
+    "readLang": "fr-FR"
+  },
+  "p1-q-x2": {
+    "type": "choice", "skill": "idx-read",
+    "table": { "name": "x", "start": 1, "values": [4, 7, 10] },
+    "prompt": "Que vaut $x_2$ ?",
+    "options": ["2", "4", "7", "10"], "answer": 2,
+    "traps": { "0": "2, c'est le numéro de la case. On veut ce qu'il y a dedans." },
+    "hint": "Cherche la ligne numéro 2, puis lis la valeur à côté.",
+    "steps": ["La ligne $i = 2$ est la deuxième ligne du tableau.", "À côté, on lit 7.", "Donc $x_2 = 7$. Le 2 est le numéro, 7 est la valeur."]
+  },
+  "p1-rows-1-3": {
+    "type": "rows", "skill": "sigma-bounds",
+    "table": { "name": "x", "start": 1, "values": [4, 7, 10, 3, 6] },
+    "prompt": "Touche les lignes qui entrent dans $@sum{i=1}{3} x_i$.",
+    "answer": [1, 2, 3],
+    "hint": "En bas du Σ, $i=1$ : on commence à la ligne 1. En haut, 3 : on s'arrête à la ligne 3, incluse.",
+    "steps": ["Le bas du Σ dit où commencer : $i = 1$.", "Le haut dit où s'arrêter : 3 (la ligne 3 compte).", "Lignes 1, 2, 3. Les lignes 4 et 5 ne sont pas dans la somme."]
+  },
+  "p1-lesson-sigma": {
+    "type": "lesson", "skill": "sigma-expand",
+    "title": "Σ, c'est une boucle",
+    "body": "$@sum{i=1}{3} x_i$ se lit : « somme des $x_i$ pour $i$ allant de 1 à 3 ».<br>On remplace $i$ par 1, puis 2, puis 3, et on additionne : $x_1 + x_2 + x_3$.<br><br>En Python, c'est exactement :<pre>total = 0\nfor i in range(1, 4):\n    total += x[i]</pre>",
+    "read": "Somme, pour i allant de 1 à 3, de x indice i.",
+    "readLang": "fr-FR"
+  },
+  "p1-terms-1-3": {
+    "type": "terms", "skill": "sigma-expand",
+    "table": { "name": "x", "start": 1, "values": [4, 7, 10, 3, 6] },
+    "prompt": "Écris les termes un à un, puis le total de $@sum{i=1}{3} x_i$.",
+    "labels": ["$x_1$", "$x_2$", "$x_3$"], "answers": [4, 7, 10], "total": 21,
+    "hint": "Premier terme : remplace $i$ par 1, donc $x_1$. Lis sa valeur dans le tableau.",
+    "steps": ["$@sum{i=1}{3} x_i = x_1 + x_2 + x_3$", "$= 4 + 7 + 10$", "$= 21$"]
+  },
+  "p1-mean-1-3": {
+    "type": "number", "skill": "mean",
+    "table": { "name": "x", "start": 1, "values": [4, 7, 10] },
+    "prompt": "La moyenne s'écrit $@bar{x} = @frac{1}{3} @sum{i=1}{3} x_i$. Combien vaut $@bar{x}$ ?",
+    "answer": 7,
+    "traps": { "21": "21, c'est la somme. La moyenne, c'est la somme divisée par 3." },
+    "hint": "Tu as déjà la somme : 21. Le $@frac{1}{3}$ devant veut dire : divise par 3.",
+    "steps": ["$@sum{i=1}{3} x_i = 21$", "$@bar{x} = @frac{1}{3} × 21$", "$@bar{x} = 7$"]
+  },
+  "p1-lesson-bornes": {
+    "type": "lesson", "skill": "sigma-bounds",
+    "title": "Les bornes choisissent les lignes",
+    "body": "Une somme ne commence pas toujours à 1.<br>$@sum{i=2}{4} y_i$ commence à la ligne 2 et s'arrête à la ligne 4 : $y_2 + y_3 + y_4$.",
+    "read": "Somme, pour i allant de 2 à 4, de y indice i.",
+    "readLang": "fr-FR"
+  },
+  "p1-rows-2-4": {
+    "type": "rows", "skill": "sigma-bounds",
+    "table": { "name": "y", "start": 1, "values": [5, 2, 8, 1, 9] },
+    "prompt": "Touche les lignes de $@sum{i=2}{4} y_i$.",
+    "answer": [2, 3, 4],
+    "hint": "On commence à $i = 2$, pas à 1.",
+    "steps": ["Début : $i = 2$.", "Fin : $i = 4$, incluse.", "Lignes 2, 3, 4."]
+  },
+  "p1-num-2-4": {
+    "type": "number", "skill": "sigma-expand",
+    "table": { "name": "y", "start": 1, "values": [5, 2, 8, 1, 9] },
+    "prompt": "Calcule $@sum{i=2}{4} y_i$.",
+    "answer": 11,
+    "traps": { "16": "Tu as pris $y_1$ à $y_3$. La somme commence à $i = 2$.", "25": "Tu as tout additionné. Seules les lignes 2 à 4 comptent." },
+    "hint": "Écris d'abord $y_2 + y_3 + y_4$, puis remplace par les valeurs.",
+    "steps": ["$@sum{i=2}{4} y_i = y_2 + y_3 + y_4$", "$= 2 + 8 + 1$", "$= 11$"]
+  },
+  "p1-lesson-zero": {
+    "type": "lesson", "skill": "sigma-count",
+    "title": "Quand l'indice commence à 0",
+    "body": "$@sum{k=0}{3} y_k$ : $k$ prend les valeurs 0, 1, 2, 3. Ça fait <b>4 termes</b>, pas 3.<br><br>Règle : <b>nombre de termes = haut − bas + 1</b>. Ici 3 − 0 + 1 = 4.<br>Comme <code>range(0, 4)</code> en Python : 4 tours.",
+    "read": "Somme, pour k allant de 0 à 3, de y indice k.",
+    "readLang": "fr-FR"
+  },
+  "p1-count-0-3": {
+    "type": "number", "skill": "sigma-count",
+    "prompt": "Combien de termes dans $@sum{k=0}{3} y_k$ ?",
+    "answer": 4,
+    "traps": { "3": "Piège classique : 0 compte aussi. k = 0, 1, 2, 3." },
+    "hint": "Liste les valeurs de k : 0, puis…",
+    "steps": ["$k$ vaut 0, 1, 2, 3.", "On compte : 4 valeurs.", "Avec la règle : 3 − 0 + 1 = 4."]
+  },
+  "p1-terms-i1": {
+    "type": "terms", "skill": "sigma-expand",
+    "prompt": "Pas de tableau ici : on remplace $i$ dans la formule. Développe $@sum{i=2}{4}(i+1)$.",
+    "labels": ["$i=2$", "$i=3$", "$i=4$"], "answers": [3, 4, 5], "total": 12,
+    "hint": "Pour $i = 2$, le terme vaut $2 + 1$.",
+    "steps": ["$i = 2$ donne $2 + 1 = 3$.", "$i = 3$ donne 4, $i = 4$ donne 5.", "$3 + 4 + 5 = 12$"]
+  },
+  "p1-lesson-n": {
+    "type": "lesson", "skill": "mean",
+    "title": "On divise par le nombre de valeurs",
+    "body": "Pour la moyenne de $x_0, x_1, x_2, x_3, x_4$, on divise par <b>5</b>, pas par 4.<br>La dernière borne (4) n'est pas le nombre de valeurs quand on commence à 0.<br>$@bar{x} = @frac{1}{5} @sum{i=0}{4} x_i$",
+    "read": "x barre égale un cinquième de la somme, pour i allant de 0 à 4, de x indice i.",
+    "readLang": "fr-FR"
+  },
+  "p1-mean-0-4": {
+    "type": "number", "skill": "mean",
+    "table": { "name": "x", "start": 0, "values": [3, 8, 4, 6, 9] },
+    "prompt": "Calcule la moyenne des valeurs $x_0$ à $x_4$.",
+    "answer": 6,
+    "traps": { "7.5": "Tu as divisé par 4, la dernière borne. De 0 à 4, il y a 5 valeurs.", "30": "30, c'est la somme. Il reste à diviser." },
+    "hint": "Somme d'abord, puis combien de valeurs ? Compte les lignes.",
+    "steps": ["Somme : $3 + 8 + 4 + 6 + 9 = 30$.", "Il y a 5 valeurs ($i$ de 0 à 4).", "$@bar{x} = 30 ÷ 5 = 6$."]
+  },
+  "p1-en-reform": {
+    "type": "choice", "skill": "read-en",
+    "en": "Given the following observations, compute the sample mean: 3, 5, 10.",
+    "fr": "« Given » = étant données · « observations » = valeurs relevées · « compute » = calcule · « sample mean » = moyenne de l'échantillon.",
+    "prompt": "Avant de calculer : qu'est-ce qu'on te demande ?",
+    "options": ["Calculer la moyenne de 3, 5 et 10", "Trouver la valeur la plus fréquente", "Prouver que la moyenne vaut 6", "Calculer seulement la somme"],
+    "answer": 0,
+    "hint": "Le verbe est « compute ». L'objet est « the sample mean ».",
+    "steps": ["Verbe : compute → calcule.", "Objet : sample mean → la moyenne de l'échantillon.", "Données : 3, 5, 10. On attend un nombre."]
+  },
+  "p1-en-mean": {
+    "type": "number", "skill": "mean",
+    "en": "Given the following observations, compute the sample mean: 3, 5, 10.",
+    "fr": "Calcule la moyenne de 3, 5 et 10.",
+    "prompt": "À toi : la moyenne vaut…",
+    "answer": 6,
+    "traps": { "18": "18, c'est la somme. Divise par le nombre de valeurs (3)." },
+    "hint": "Somme : 3 + 5 + 10. Puis divise par 3.",
+    "steps": ["$3 + 5 + 10 = 18$", "3 valeurs.", "$18 ÷ 3 = 6$"]
+  },
+  "p1-video-sigma": {
+    "type": "video", "video": "yvan-sigma",
+    "title": "Vidéo : le symbole Σ"
+  },
+  "p1-after-video": {
+    "type": "terms", "skill": "sigma-expand",
+    "prompt": "Après la vidéo : développe $@sum{j=1}{3} 2j$.",
+    "labels": ["$j=1$", "$j=2$", "$j=3$"], "answers": [2, 4, 6], "total": 12,
+    "hint": "$2j$ veut dire $2 × j$. Pour $j = 1$ : 2 × 1.",
+    "steps": ["$j = 1$ : 2", "$j = 2$ : 4 ; $j = 3$ : 6", "$2 + 4 + 6 = 12$"]
+  },
+  "p1-paper": {
+    "type": "paper", "skill": "sigma-expand",
+    "prompt": "Sur papier, comme sur une copie. Avec $x_1 = 2$, $x_2 = 4$, $x_3 = 9$, $x_4 = 5$ : écris $@sum{i=1}{4} x_i$ terme à terme, calcule-la, puis calcule $@bar{x}$.",
+    "solution": ["$@sum{i=1}{4} x_i = x_1 + x_2 + x_3 + x_4$", "$= 2 + 4 + 9 + 5 = 20$", "$@bar{x} = @frac{1}{4} @sum{i=1}{4} x_i = @frac{20}{4} = 5$"],
+    "criteria": ["J'ai écrit les 4 termes avant de calculer.", "J'ai divisé par 4, le nombre de valeurs.", "Une ligne par étape, chaque ligne commence par « = » ou dit ce que je calcule."]
+  },
+
+  "pool-idx-1": {
+    "type": "choice", "skill": "idx-read", "pool": true,
+    "table": { "name": "z", "start": 1, "values": [12, 5, 9, 3] },
+    "prompt": "Que vaut $z_3$ ?", "options": ["3", "9", "5", "12"], "answer": 1,
+    "traps": { "0": "3, c'est le numéro. On veut la valeur dans la case 3." },
+    "hint": "Ligne numéro 3, puis la valeur à côté.",
+    "steps": ["Ligne $i = 3$.", "Valeur : 9.", "$z_3 = 9$."]
+  },
+  "pool-idx-2": {
+    "type": "number", "skill": "idx-read", "pool": true,
+    "table": { "name": "x", "start": 0, "values": [6, 2, 7] },
+    "prompt": "Que vaut $x_0$ ?", "answer": 6,
+    "hint": "Ici, les cases sont numérotées à partir de 0. Cherche la ligne 0.",
+    "steps": ["La première ligne porte le numéro 0.", "Sa valeur est 6.", "$x_0 = 6$."]
+  },
+  "pool-idx-3": {
+    "type": "number", "skill": "idx-read", "pool": true,
+    "table": { "name": "x", "start": 1, "values": [8, 1, 4, 10] },
+    "prompt": "Pour quelle valeur de $i$ a-t-on $x_i = 10$ ?", "answer": 4,
+    "traps": { "10": "On demande le numéro de la case, pas la valeur." },
+    "hint": "Cherche 10 dans la colonne des valeurs, puis lis son numéro.",
+    "steps": ["10 est dans la dernière ligne.", "Cette ligne porte le numéro 4.", "$i = 4$."]
+  },
+  "pool-rows-1": {
+    "type": "rows", "skill": "sigma-bounds", "pool": true,
+    "table": { "name": "x", "start": 0, "values": [4, 1, 6, 2, 5] },
+    "prompt": "Attention, le tableau commence à 0. Touche les lignes de $@sum{i=1}{3} x_i$.",
+    "answer": [1, 2, 3],
+    "hint": "La ligne 0 existe, mais la somme commence à $i = 1$.",
+    "steps": ["Début : $i = 1$ (pas la première ligne du tableau).", "Fin : $i = 3$.", "Lignes 1, 2, 3."]
+  },
+  "pool-rows-2": {
+    "type": "rows", "skill": "sigma-bounds", "pool": true,
+    "table": { "name": "y", "start": 1, "values": [3, 7, 2, 9, 4, 8] },
+    "prompt": "Touche les lignes de $@sum{k=3}{6} y_k$.",
+    "answer": [3, 4, 5, 6],
+    "hint": "L'indice s'appelle $k$ ici, ça ne change rien : de 3 à 6.",
+    "steps": ["Début : $k = 3$.", "Fin : $k = 6$, incluse.", "Lignes 3, 4, 5, 6."]
+  },
+  "pool-exp-1": {
+    "type": "terms", "skill": "sigma-expand", "pool": true,
+    "prompt": "Développe $@sum{i=1}{4} i^2$.",
+    "labels": ["$i=1$", "$i=2$", "$i=3$", "$i=4$"], "answers": [1, 4, 9, 16], "total": 30,
+    "hint": "$i^2$ = $i × i$. Pour $i = 2$ : 2 × 2.",
+    "steps": ["$1^2 = 1$, $2^2 = 4$", "$3^2 = 9$, $4^2 = 16$", "$1 + 4 + 9 + 16 = 30$"]
+  },
+  "pool-exp-2": {
+    "type": "number", "skill": "sigma-expand", "pool": true,
+    "table": { "name": "x", "start": 0, "values": [4, 1, 6, 2, 5] },
+    "prompt": "Calcule $@sum{i=1}{3} x_i$.", "answer": 9,
+    "traps": { "11": "Tu as commencé à la ligne 0. La somme commence à $i = 1$." },
+    "hint": "Le tableau commence à 0 mais la somme à 1 : $x_1 + x_2 + x_3$.",
+    "steps": ["$x_1 + x_2 + x_3$", "$= 1 + 6 + 2$", "$= 9$"]
+  },
+  "pool-exp-3": {
+    "type": "terms", "skill": "sigma-expand", "pool": true,
+    "prompt": "Développe $@sum{k=0}{2}(3k+1)$.",
+    "labels": ["$k=0$", "$k=1$", "$k=2$"], "answers": [1, 4, 7], "total": 12,
+    "hint": "Pour $k = 0$ : $3 × 0 + 1$.",
+    "steps": ["$k=0$ : 1", "$k=1$ : 4 ; $k=2$ : 7", "$1 + 4 + 7 = 12$"]
+  },
+  "pool-exp-4": {
+    "type": "number", "skill": "sigma-expand", "pool": true,
+    "prompt": "Calcule $@sum{i=1}{5} 2$.", "answer": 10,
+    "traps": { "2": "Il y a 5 termes, chacun vaut 2.", "30": "Il n'y a pas de $i$ dans le terme : on n'ajoute pas $i$." },
+    "hint": "Il n'y a pas de $i$ dans le terme : chaque terme vaut 2. Combien de termes ?",
+    "steps": ["5 termes ($i$ de 1 à 5).", "Chacun vaut 2.", "$5 × 2 = 10$"]
+  },
+  "pool-count-1": {
+    "type": "number", "skill": "sigma-count", "pool": true,
+    "prompt": "Combien de termes dans $@sum{i=3}{8} x_i$ ?", "answer": 6,
+    "traps": { "5": "8 − 3 = 5, mais on compte les deux bornes : + 1." },
+    "hint": "Haut − bas + 1.",
+    "steps": ["8 − 3 = 5", "+ 1 car 3 et 8 comptent tous les deux.", "6 termes."]
+  },
+  "pool-count-2": {
+    "type": "number", "skill": "sigma-count", "pool": true,
+    "prompt": "Combien de termes dans $@sum{k=0}{9} y_k$ ?", "answer": 10,
+    "traps": { "9": "Le 0 compte aussi." },
+    "hint": "Haut − bas + 1.",
+    "steps": ["9 − 0 = 9", "+ 1", "10 termes."]
+  },
+  "pool-count-3": {
+    "type": "number", "skill": "sigma-count", "pool": true,
+    "prompt": "Avec $n = 12$, combien de termes dans $@sum{i=1}{n} x_i$ ?", "answer": 12,
+    "hint": "De 1 à n : il y en a n.",
+    "steps": ["Haut − bas + 1 = $n − 1 + 1$.", "$= n$", "12 termes."]
+  },
+  "pool-mean-1": {
+    "type": "number", "skill": "mean", "pool": true,
+    "prompt": "Calcule la moyenne de 2, 4 et 9.", "answer": 5,
+    "traps": { "15": "C'est la somme. Divise par 3." },
+    "hint": "Somme, puis ÷ nombre de valeurs.",
+    "steps": ["$2 + 4 + 9 = 15$", "3 valeurs", "$15 ÷ 3 = 5$"]
+  },
+  "pool-mean-2": {
+    "type": "number", "skill": "mean", "pool": true,
+    "table": { "name": "x", "start": 1, "values": [10, 12, 11, 15] },
+    "prompt": "Calcule $@bar{x}$.", "answer": 12,
+    "traps": { "48": "C'est la somme. Divise par 4." },
+    "hint": "4 valeurs. Somme d'abord.",
+    "steps": ["$10 + 12 + 11 + 15 = 48$", "4 valeurs", "$48 ÷ 4 = 12$"]
+  },
+  "pool-mean-3": {
+    "type": "number", "skill": "mean", "pool": true,
+    "prompt": "Calcule la moyenne de −2, 4 et 7.", "answer": 3,
+    "traps": { "4.333333333333333": "Le −2 est négatif : la somme vaut 9, pas 13." },
+    "hint": "Attention au signe : −2 + 4 = 2.",
+    "steps": ["$-2 + 4 + 7 = 9$", "3 valeurs", "$9 ÷ 3 = 3$"]
+  },
+  "pool-mean-4": {
+    "type": "number", "skill": "mean", "pool": true,
+    "prompt": "Calcule la moyenne de 1, 2 et 2. Arrondis au centième (ou donne une fraction).",
+    "answer": 1.6666666666666667, "tol": 0.006,
+    "hint": "Somme 5, divisée par 3.",
+    "steps": ["$1 + 2 + 2 = 5$", "$@frac{5}{3}$", "≈ 1,67 au centième."]
+  },
+  "pool-en-1": {
+    "type": "choice", "skill": "read-en", "pool": true,
+    "en": "Show that $@sum{i=1}{3} i = 6$.",
+    "fr": "« Show that » = montre que. Le résultat (6) est donné : on attend le chemin.",
+    "prompt": "Qu'est-ce qu'on attend de toi ?",
+    "options": ["Écrire les termes et vérifier que le total fait 6", "Trouver la valeur de la somme sans indication", "Donner un contre-exemple", "Écrire juste « 6 »"],
+    "answer": 0,
+    "hint": "Le résultat est déjà écrit dans la consigne. Que reste-t-il à faire ?",
+    "steps": ["« Show that » : le résultat est donné.", "On attend les étapes : $1 + 2 + 3$.", "Puis la conclusion : $= 6$."]
+  },
+  "pool-en-2": {
+    "type": "choice", "skill": "read-en", "pool": true,
+    "en": "Find a counterexample to: for all real $x$, $x^2 > x$.",
+    "fr": "« counterexample » = contre-exemple · « for all real x » = pour tout réel x.",
+    "prompt": "Qu'est-ce qu'on te demande ?",
+    "options": ["Trouver UNE valeur de $x$ pour laquelle $x^2 > x$ est faux", "Prouver que c'est vrai pour tout $x$", "Calculer $x^2$", "Trouver toutes les valeurs de $x$"],
+    "answer": 0,
+    "hint": "Un contre-exemple casse une phrase « pour tout ». Combien en faut-il ?",
+    "steps": ["« for all » : la phrase prétend que c'est toujours vrai.", "Un seul cas où c'est faux suffit à la casser.", "Exemple : $x = 1$ donne $1 > 1$, faux."]
+  },
+  "pool-en-3": {
+    "type": "choice", "skill": "read-en", "pool": true,
+    "en": "Let $x_1, @dots, x_n$ be $n$ observations. Express their mean using Σ.",
+    "fr": "« Let … be » = soient · « express … using Σ » = écris avec le symbole Σ.",
+    "prompt": "Quelle formule répond ?",
+    "options": ["$@frac{1}{n} @sum{i=1}{n} x_i$", "$@sum{i=1}{n} x_i$", "$@frac{1}{x_n} @sum{i=1}{n} x_i$", "$n @sum{i=1}{n} x_i$"],
+    "answer": 0,
+    "hint": "Moyenne = somme ÷ nombre de valeurs. Combien de valeurs ?",
+    "steps": ["Somme : $@sum{i=1}{n} x_i$.", "Nombre de valeurs : $n$.", "Moyenne : $@frac{1}{n} @sum{i=1}{n} x_i$."]
+  },
+
+  "d-frac-1": {
+    "type": "number", "skill": "fractions", "fraction": true,
+    "prompt": "Calcule $@frac{1}{2} + @frac{1}{3}$ (réponds avec une fraction, ex. 3/4).", "answer": 0.8333333333333334,
+    "traps": { "0.4": "On n'additionne pas les hauts et les bas. Même dénominateur d'abord." },
+    "hint": "Mets les deux fractions sur 6.",
+    "steps": ["$@frac{1}{2} = @frac{3}{6}$ et $@frac{1}{3} = @frac{2}{6}$", "$@frac{3}{6} + @frac{2}{6} = @frac{5}{6}$", "Réponse : 5/6."]
+  },
+  "pool-frac-2": {
+    "type": "number", "skill": "fractions", "pool": true,
+    "prompt": "Combien font les $@frac{3}{4}$ de 20 ?", "answer": 15,
+    "hint": "« de » veut dire ×. 20 ÷ 4, puis × 3.",
+    "steps": ["$20 ÷ 4 = 5$", "$5 × 3 = 15$", "15."]
+  },
+  "pool-frac-3": {
+    "type": "number", "skill": "fractions", "pool": true, "fraction": true,
+    "prompt": "Calcule $@frac{2}{3} - @frac{1}{6}$ (fraction simplifiée).", "answer": 0.5,
+    "hint": "Mets $@frac{2}{3}$ sur 6.",
+    "steps": ["$@frac{2}{3} = @frac{4}{6}$", "$@frac{4}{6} - @frac{1}{6} = @frac{3}{6}$", "$= @frac{1}{2}$"]
+  },
+  "pool-frac-4": {
+    "type": "number", "skill": "fractions", "pool": true,
+    "prompt": "Écris $@frac{6}{4}$ sous forme simplifiée (fraction ou décimal).", "answer": 1.5,
+    "hint": "Divise le haut et le bas par 2.",
+    "steps": ["$6 ÷ 2 = 3$, $4 ÷ 2 = 2$", "$@frac{3}{2}$", "= 1,5"]
+  },
+  "d-sign-1": {
+    "type": "number", "skill": "signs",
+    "prompt": "Calcule $-3 - (-5)$.", "answer": 2,
+    "traps": { "-8": "Retirer −5, c'est ajouter 5 : $-3 + 5$." },
+    "hint": "Moins par moins : $-(-5) = +5$.",
+    "steps": ["$-(-5) = +5$", "$-3 + 5$", "$= 2$"]
+  },
+  "pool-sign-2": {
+    "type": "number", "skill": "signs", "pool": true,
+    "prompt": "Calcule $(-2) × (-4)$.", "answer": 8,
+    "traps": { "-8": "Négatif × négatif = positif." },
+    "hint": "Deux signes moins qui se multiplient donnent un plus.",
+    "steps": ["$2 × 4 = 8$", "− × − = +", "$8$"]
+  },
+  "pool-sign-3": {
+    "type": "number", "skill": "signs", "pool": true,
+    "prompt": "Calcule $-6 + 2$.", "answer": -4,
+    "traps": { "4": "Tu pars de −6 (une dette de 6) et tu gagnes 2 : il reste une dette." , "-8": "On ajoute 2, on ne retire pas." },
+    "hint": "Pense en dettes : tu dois 6, on te rend 2.",
+    "steps": ["Tu dois 6.", "On te donne 2.", "Tu dois encore 4 : $-4$."]
+  },
+  "pool-sign-4": {
+    "type": "number", "skill": "signs", "pool": true,
+    "prompt": "Calcule $-3^2$ (sans parenthèses).", "answer": -9,
+    "traps": { "9": "Sans parenthèses, le carré ne s'applique qu'au 3 : $-(3^2)$." },
+    "hint": "La puissance passe avant le signe moins.",
+    "steps": ["$-3^2 = -(3^2)$", "$3^2 = 9$", "$= -9$ (alors que $(-3)^2 = 9$)"]
+  },
+  "d-idx-1": {
+    "type": "number", "skill": "idx-read",
+    "prompt": "On a $x_1 = 6$, $x_2 = 1$, $x_3 = 8$, $x_4 = 2$. Que vaut $x_3$ ?", "answer": 8,
+    "traps": { "3": "3 est le numéro. On veut la valeur." },
+    "hint": "Lis la valeur rangée en case 3.",
+    "steps": ["Case 3.", "$x_3 = 8$.", "8."]
+  },
+  "d-sigma-1": {
+    "type": "number", "skill": "sigma-expand",
+    "prompt": "Calcule $@sum{i=1}{4} i$.", "answer": 10,
+    "traps": { "4": "Ce n'est pas le nombre de termes : on additionne 1 + 2 + 3 + 4." },
+    "hint": "Remplace $i$ par 1, 2, 3, 4 et additionne.",
+    "steps": ["$1 + 2 + 3 + 4$", "$= 10$", "10."]
+  },
+  "d-table-1": {
+    "type": "number", "skill": "mean-table",
+    "freq": { "values": [1, 2, 3], "counts": [2, 1, 1] },
+    "prompt": "Dans ce tableau d'effectifs, calcule la moyenne.", "answer": 1.75, "tol": 0.001,
+    "traps": { "2": "Tu as fait la moyenne de 1, 2, 3 sans tenir compte des effectifs." },
+    "hint": "La valeur 1 apparaît 2 fois : compte-la deux fois. Combien de valeurs au total ?",
+    "steps": ["Valeurs : 1, 1, 2, 3 (4 valeurs).", "Somme : $1×2 + 2×1 + 3×1 = 7$", "$7 ÷ 4 = 1,75$"]
+  },
+  "pool-table-2": {
+    "type": "number", "skill": "mean-table", "pool": true,
+    "freq": { "values": [0, 1, 2], "counts": [1, 2, 1] },
+    "prompt": "Calcule la moyenne de ce tableau d'effectifs.", "answer": 1,
+    "hint": "Somme des valeur × effectif, puis ÷ effectif total.",
+    "steps": ["$0×1 + 1×2 + 2×1 = 4$", "Effectif total : 4", "$4 ÷ 4 = 1$"]
+  },
+  "pool-table-3": {
+    "type": "number", "skill": "mean-table", "pool": true,
+    "freq": { "values": [10, 20], "counts": [3, 1] },
+    "prompt": "Calcule la moyenne de ce tableau d'effectifs.", "answer": 12.5, "tol": 0.001,
+    "traps": { "15": "Le 10 compte 3 fois : ce n'est pas la moyenne de 10 et 20." },
+    "hint": "Le 10 apparaît 3 fois.",
+    "steps": ["$10×3 + 20×1 = 50$", "Effectif total : 4", "$50 ÷ 4 = 12,5$"]
+  },
+  "d-mat-1": {
+    "type": "choice", "skill": "matrix-dim",
+    "prompt": "Quelle est la dimension de $A = @mat{1,0,4;2,5,7}$ ?",
+    "options": ["2 × 3", "3 × 2", "6", "2 × 2"], "answer": 0,
+    "traps": { "1": "Lignes d'abord, colonnes ensuite." },
+    "hint": "Compte les lignes (horizontales), puis les colonnes.",
+    "steps": ["2 lignes.", "3 colonnes.", "Dimension : 2 × 3 (lignes × colonnes)."]
+  },
+  "pool-mat-2": {
+    "type": "choice", "skill": "matrix-dim", "pool": true,
+    "prompt": "Quelle est la dimension de $v = @mat{3;-1;2}$ ?",
+    "options": ["3 × 1", "1 × 3", "3 × 3", "1"], "answer": 0,
+    "traps": { "1": "Lignes d'abord : ce vecteur colonne a 3 lignes." },
+    "hint": "3 lignes, combien de colonnes ?",
+    "steps": ["3 lignes.", "1 colonne.", "3 × 1 : c'est un vecteur colonne."]
+  },
+  "pool-mat-3": {
+    "type": "choice", "skill": "matrix-dim", "pool": true,
+    "en": "A is a 2 × 3 matrix and B is a 3 × 4 matrix. What is the size of AB?",
+    "fr": "A est 2 × 3, B est 3 × 4. Quelle est la taille de AB ?",
+    "prompt": "Choisis la taille de $AB$.",
+    "options": ["2 × 4", "3 × 3", "2 × 3", "AB n'existe pas"], "answer": 0,
+    "hint": "$(2 × 3)(3 × 4)$ : les 3 du milieu doivent être égaux, et ils disparaissent.",
+    "steps": ["Milieux égaux (3 et 3) : le produit existe.", "On garde les bords : 2 et 4.", "$AB$ est 2 × 4."]
+  },
+  "d-forall-1": {
+    "type": "choice", "skill": "read-math",
+    "prompt": "Comment lire $@forall x @in @R, x^2 @ge 0$ ?",
+    "options": ["Pour tout réel $x$, $x^2$ est positif ou nul", "Il existe un réel $x$ tel que $x^2 ≥ 0$", "$x$ vaut 0", "Pour tout $x$, $x ≥ 0$"],
+    "answer": 0,
+    "hint": "∀ = « pour tout », ∈ ℝ = « réel ».",
+    "steps": ["∀ se lit « pour tout ».", "$x ∈ ℝ$ : « $x$ réel ».", "« Pour tout réel x, x au carré est supérieur ou égal à 0 »."]
+  },
+  "pool-exists-1": {
+    "type": "choice", "skill": "read-math", "pool": true,
+    "prompt": "Que dit $@exists n @in @N, n > 100$ ?",
+    "options": ["Il existe au moins un entier naturel plus grand que 100", "Tous les entiers sont plus grands que 100", "Aucun entier n'est plus grand que 100", "n vaut 101"],
+    "answer": 0,
+    "hint": "∃ = « il existe ».",
+    "steps": ["∃ : il existe (au moins un).", "$n ∈ ℕ$ : n entier naturel.", "Un seul exemple (101) suffit à le prouver."]
+  },
+  "pool-implies-1": {
+    "type": "choice", "skill": "read-math", "pool": true,
+    "prompt": "Comment lire $x = 2 @implies x^2 = 4$ ?",
+    "options": ["Si $x = 2$, alors $x^2 = 4$", "$x^2 = 4$ seulement si $x = 2$", "$x = 2$ et $x^2 = 4$ veulent dire la même chose", "$x = 4$"],
+    "answer": 0,
+    "hint": "⇒ se lit « implique », ou « si… alors… ».",
+    "steps": ["⇒ : si… alors…", "Si $x = 2$, alors $x^2 = 4$.", "L'inverse est faux : $x = -2$ donne aussi 4."]
+  }
+}
