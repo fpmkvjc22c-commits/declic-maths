@@ -30,9 +30,9 @@ async function click(sel, text) {
   const pt = await ev(`(() => { const els = [...document.querySelectorAll(${JSON.stringify(sel)})].filter(e => ${text ? `e.textContent.includes(${JSON.stringify(text)})` : 'true'} && (e.offsetParent !== null || e instanceof SVGElement));
     const e = els[0]; if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
   if (!pt) throw new Error('élément introuvable : ' + sel + (text ? ' « ' + text + ' »' : ''));
-  await sleep(60);
+  await sleep(240); // lot 4 : pas de clic dans les 200 ms qui suivent un affichage (garde anti double appui)
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: pt.x, y: pt.y, button: 'left', clickCount: 1 });
-  await sleep(180);
+  await sleep(240); // lot 4 : au-delà de la garde anti double appui (200 ms)
 }
 async function press(key) { // vraie touche clavier
   const codes = { Enter: 13, ArrowLeft: 37, ArrowRight: 39, Tab: 9, Backspace: 8 };
@@ -99,7 +99,7 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await serve(ROOT);
   await send('Page.navigate', { url: URL0 });
-  ok(await waitFor(`!!document.querySelector('#fond-start')`), 'Accueil : carte Fondations');
+  ok(await waitFor(`!!document.querySelector('#start-act')`), 'Accueil : choix de départ avec une activité concrète (lot 4)');
   ok(await waitFor(`document.body.innerText.includes('Prêt hors ligne')`, 15000), 'Cache hors ligne prêt');
 
   // 1. Structure du lot 3

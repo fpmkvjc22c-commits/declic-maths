@@ -1,0 +1,223 @@
+{
+ "version": 1,
+ "items": [
+  {
+   "id": "dg-01-signes",
+   "skill": "f-num-compare",
+   "type": "choice",
+   "prompt": "Quel est le plus grand de ces nombres ?",
+   "options": [
+    "$−2,73$",
+    "$−2,37$",
+    "$−2,7$"
+   ],
+   "answer": 1,
+   "traps": {
+    "0": "Tu as comparé les distances à zéro comme si les nombres étaient positifs.",
+    "2": "Écris $−2,7$ sous la forme $−2,70$ pour comparer les centièmes."
+   },
+   "hint": "Parmi ces nombres négatifs, cherche celui qui est le plus proche de zéro.",
+   "steps": [
+    "Écris $−2,7 = −2,70$ : les trois nombres ont maintenant deux décimales.",
+    "Le plus proche de zéro est $−2,37$ : c’est le plus grand."
+   ],
+   "why": "Comparer deux nombres négatifs demande de repérer lequel est le plus à droite sur la droite graduée."
+  },
+  {
+   "id": "dg-02-priorites",
+   "skill": "f-num-priority",
+   "type": "number",
+   "prompt": "Calcule $26 + 7 × 6$.",
+   "answer": "68",
+   "calc": "26+7*6",
+   "accept": "integer",
+   "traps": {
+    "198": "Tu as commencé par l’addition. La multiplication est prioritaire.",
+    "42": "Tu as calculé le produit. Il reste à ajouter 26."
+   },
+   "hint": "Repère l’opération à faire avant l’addition.",
+   "steps": [
+    "Calcule le produit : $7 × 6 = 42$.",
+    "Ajoute 26 : $26 + 42 = 68$."
+   ],
+   "why": "Ce calcul vérifie que tu fais la multiplication avant l’addition."
+  },
+  {
+   "id": "dg-03-fractions-egales",
+   "skill": "f-frac-equiv",
+   "type": "choice",
+   "prompt": "Quelle fraction vaut autant que $@frac{11}{13}$ ?",
+   "options": [
+    "$@frac{24}{26}$",
+    "$@frac{11}{26}$",
+    "$@frac{22}{13}$",
+    "$@frac{22}{26}$"
+   ],
+   "answer": 3,
+   "traps": {
+    "0": "Tu as ajouté 13 en haut et en bas. Pour garder la même valeur, multiplie les deux par le même nombre.",
+    "1": "Tu as doublé le dénominateur seulement. Double aussi le numérateur.",
+    "2": "Tu as doublé le numérateur seulement. Double aussi le dénominateur."
+   },
+   "hint": "Cherche par quel nombre multiplier 13 pour obtenir 26.",
+   "steps": [
+    "Le dénominateur 26 est le double de 13.",
+    "Double aussi le numérateur : $11 × 2 = 22$.",
+    "Les fractions $@frac{11}{13}$ et $@frac{22}{26}$ sont égales."
+   ],
+   "why": "Deux fractions restent égales quand tu multiplies le numérateur et le dénominateur par le même nombre non nul."
+  },
+  {
+   "id": "dg-04-somme-fractions",
+   "skill": "f-frac-add",
+   "type": "number",
+   "prompt": "Calcule $@frac{5}{16} + @frac{7}{32}$. Donne une fraction.",
+   "answer": "17/32",
+   "calc": "5/16+7/32",
+   "accept": "fraction",
+   "traps": {
+    "12/48": "Tu as additionné les dénominateurs. Il faut d’abord écrire les deux fractions avec le même dénominateur.",
+    "12/32": "Tu as changé le dénominateur de la première fraction. Double aussi son numérateur."
+   },
+   "hint": "Écris la première fraction avec 32 au dénominateur.",
+   "steps": [
+    "Double le numérateur et le dénominateur de la première fraction : $@frac{5}{16} = @frac{10}{32}$.",
+    "Additionne les numérateurs : $@frac{10}{32} + @frac{7}{32} = @frac{17}{32}$."
+   ],
+   "why": "Additionner des fractions demande des parts de même taille."
+  },
+  {
+   "id": "dg-05-pourcentage",
+   "skill": "f-pct-convert",
+   "type": "choice",
+   "prompt": "Quel décimal et quel pourcentage valent $@frac{17}{50}$ ?",
+   "options": [
+    "$0,34$ et 34 %",
+    "$0,034$ et 3,4 %",
+    "$0,34$ et 0,34 %"
+   ],
+   "answer": 0,
+   "traps": {
+    "1": "Tu as lu 34 millièmes. En doublant 17 et 50, tu obtiens 34 centièmes.",
+    "2": "Tu as gardé le décimal tel quel. Multiplie-le par 100 avant d’écrire le signe %."
+   },
+   "hint": "Écris la fraction avec 100 au dénominateur.",
+   "steps": [
+    "Double le numérateur et le dénominateur : $@frac{17}{50} = @frac{34}{100}$.",
+    "34 centièmes s’écrit $0,34$ en décimal et 34 % en pourcentage."
+   ],
+   "why": "Une même proportion peut s’écrire en fraction, en décimal et en pourcentage."
+  },
+  {
+   "id": "dg-06-unitaire",
+   "skill": "f-prop-unit",
+   "type": "number",
+   "prompt": "Un ruban de 184 cm est coupé en 4 morceaux égaux. Quelle est la longueur d’un morceau, en cm ?",
+   "answer": "46",
+   "calc": "184/4",
+   "accept": "integer",
+   "traps": {
+    "180": "Tu as soustrait 4. Le 4 compte les morceaux : partage la longueur totale en quatre.",
+    "736": "Tu as multiplié par 4. Divise la longueur totale pour trouver celle d’un morceau."
+   },
+   "hint": "Partage la longueur totale entre les quatre morceaux.",
+   "steps": [
+    "Calcule $184 ÷ 4$ en prenant deux fois la moitié.",
+    "La moitié de 184 est 92, puis la moitié de 92 est 46.",
+    "Un morceau mesure 46 cm."
+   ],
+   "why": "Pour revenir à une unité, tu divises le total par le nombre d’unités."
+  },
+  {
+   "id": "dg-07-substitution",
+   "skill": "f-alg-subst",
+   "type": "number",
+   "prompt": "Calcule $26 + 3 × t$ pour $t = −11$.",
+   "answer": "-7",
+   "calc": "26+3*(-11)",
+   "accept": "integer",
+   "traps": {
+    "59": "Tu as utilisé 11. Garde le signe de $t$ en écrivant $(−11)$.",
+    "-33": "Tu as calculé le produit. Ajoute encore 26."
+   },
+   "hint": "Remplace la lettre par sa valeur entre parenthèses.",
+   "steps": [
+    "Remplace $t$ par $(−11)$ : $26 + 3 × (−11)$.",
+    "Calcule $3 × (−11) = −33$.",
+    "Termine avec $26 + (−33) = −7$."
+   ],
+   "why": "Remplacer une lettre par une valeur négative demande de conserver son signe dans le calcul."
+  },
+  {
+   "id": "dg-08-equation",
+   "skill": "f-eq-two-step",
+   "type": "number",
+   "prompt": "Dans $7x − 26 = 51$, combien vaut $x$ ?",
+   "answer": "11",
+   "calc": "(51+26)/7",
+   "accept": "integer",
+   "traps": {
+    "77": "Tu as trouvé $7x$. Divise par 7 pour obtenir $x$.",
+    "25/7": "Tu as retiré 26 au membre de droite. Pour annuler $−26$, ajoute 26 aux deux membres."
+   },
+   "hint": "Commence par isoler $7x$.",
+   "steps": [
+    "Ajoute 26 aux deux membres : $7x = 77$.",
+    "Divise les deux membres par 7 : $x = 11$.",
+    "Vérifie : $7 × 11 − 26 = 51$."
+   ],
+   "why": "Une équation à deux étapes se résout en défaisant les deux opérations qui portent sur l’inconnue."
+  },
+  {
+   "id": "dg-09-indice",
+   "skill": "f-idx-value",
+   "type": "choice",
+   "prompt": "On donne $x_{1} = 29$, $x_{2} = 37$, $x_{3} = 43$ et $x_{4} = 47$. Si $k = 3$, que vaut $x_{k}$ ?",
+   "options": [
+    "3",
+    "37",
+    "43"
+   ],
+   "answer": 2,
+   "traps": {
+    "0": "Tu as donné l’indice $k$. Lis la valeur associée à cet indice.",
+    "1": "Tu as lu $x_{2}$. Pour $k = 3$, cherche $x_{3}$."
+   },
+   "hint": "Repère le petit nombre écrit en bas à droite du $x$.",
+   "steps": [
+    "Avec $k = 3$, tu cherches $x_{3}$.",
+    "La valeur indiquée est $x_{3} = 43$."
+   ],
+   "why": "L’indice indique quelle valeur lire."
+  },
+  {
+   "id": "dg-10-sigma",
+   "skill": "f-sigma-sum",
+   "type": "number",
+   "table": {
+    "name": "a",
+    "start": 1,
+    "values": [
+     26,
+     32,
+     38,
+     44
+    ]
+   },
+   "prompt": "Calcule $@sum{i=2}{4} a_i$.",
+   "answer": "114",
+   "calc": "32+38+44",
+   "accept": "integer",
+   "traps": {
+    "70": "Tu as oublié le dernier terme. La borne 4 inclut $a_{4}$.",
+    "140": "Tu as pris toutes les valeurs. La somme commence à l’indice 2."
+   },
+   "hint": "Lis les valeurs des indices 2 à 4 en incluant les deux bornes.",
+   "steps": [
+    "La somme utilise $a_{2}$, $a_{3}$ et $a_{4}$.",
+    "Additionne leurs valeurs : $32 + 38 + 44 = 114$."
+   ],
+   "why": "Calculer une somme Σ demande d’additionner les valeurs de la première à la dernière borne incluse."
+  }
+ ]
+}

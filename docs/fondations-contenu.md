@@ -31,3 +31,17 @@ Fichier : `content/fondations.json` (validé par `node scripts/check-fondations.
 
 ## Relier un parcours aux activités
 Dans `content/meta.json`, un parcours peut lister des activités en appui : `"fond": ["b3-indice", …]`. Elles apparaissent en bandeau sur la carte du parcours, et la fin de chacune propose « Retour au parcours ».
+
+## Lot 4 — point de départ, révisions, détours
+
+### Diagnostic : `content/diagnostic.json`
+- `items[]` (6 à 10, rangés des bases vers l'algèbre) : `id` (`dg-NN-mot`, stable), `skill` (compétence des fondations), `type` `choice` ou `number`, `prompt`, `options` (QCM), `answer` (index ou valeur exacte en texte), `calc` et `accept` (nombre), `table` (facultatif, tableau `name/start/values`), `traps`, `hint`, `steps`, `why` (ce que la question vérifie).
+- Écrite par Codex, relue par Claude ; le validateur recalcule chaque `calc` et chaque somme Σ du tableau, refuse un piège égal à la réponse et une compétence inconnue.
+- Le diagnostic **ne valide rien** : ses réponses sont stockées (`d: 1`) et consultables, mais ignorées par la maîtrise et les révisions. Il sert seulement à choisir la première activité (`S.diag.rec`) et l'ordre des découvertes.
+
+### Détour après une erreur : `trapSkill`
+- Sur une question notée, `"trapSkill": { "<mauvaise réponse>": "<compétence>" }` relie un piège écrit à la compétence qui le traite (ex. somme Σ répondue avec la somme des numéros → `f-idx-value`). C'est le seul signal utilisé pour nommer une confusion.
+- Sans étiquette, le détour reprend la compétence de la question elle-même. Détour = carte de la leçon (modèle) → variante indépendante (d'une autre leçon si possible) → retour au problème de départ (réussite comptée « avec aide », révision sans aide le lendemain).
+
+### Correspondance avec l'ancien fil (`LEGACY_SKILL` dans `suivi.js`)
+- `idx-read` → `f-idx-value`, `sigma-bounds` → `f-sigma-select`, `sigma-expand` → `f-sigma-sum` : même savoir-faire, les preuves anciennes comptent. Les autres (`mean`, `sigma-count`, `fractions`…) ne sont pas reprises : leurs exercices mélangent plusieurs savoir-faire.

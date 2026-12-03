@@ -30,9 +30,9 @@ async function click(sel, text) {
   const pt = await ev(`(() => { const els = [...document.querySelectorAll(${JSON.stringify(sel)})].filter(e => ${text ? `e.textContent.includes(${JSON.stringify(text)})` : 'true'} && (e.offsetParent !== null || e instanceof SVGElement));
     const e = els[0]; if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
   if (!pt) throw new Error('élément introuvable : ' + sel + (text ? ' « ' + text + ' »' : ''));
-  await sleep(60);
+  await sleep(240); // lot 4 : pas de clic dans les 200 ms qui suivent un affichage (garde anti double appui)
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: pt.x, y: pt.y, button: 'left', clickCount: 1 });
-  await sleep(180);
+  await sleep(240); // lot 4 : au-delà de la garde anti double appui (200 ms)
 }
 async function press(key) { // vraie touche clavier
   const codes = { Enter: 13, ArrowLeft: 37, ArrowRight: 39, Tab: 9 };
@@ -93,13 +93,13 @@ try {
   await send('Page.navigate', { url: URL0 });
 
   // 1. Appareil vierge : la porte d'entrée est A1
-  ok(await waitFor(`!!document.querySelector('#fond-start')`), 'Accueil : carte Fondations');
+  ok(await waitFor(`!!document.querySelector('#start-act')`), 'Accueil : choix de départ avec une activité concrète (lot 4)');
   ok(await waitFor(`document.body.innerText.includes('Prêt hors ligne')`, 15000), 'Cache hors ligne prêt');
-  ok(await ev(`document.querySelector('.fcard').innerText.includes('Les nombres négatifs')`), 'Première activité proposée : A1 nombres négatifs');
+  ok(await ev(`document.querySelector('#startcard').innerText.includes('Les nombres négatifs')`), 'Première activité proposée : A1 nombres négatifs');
   ok(await ev(`F.order.length === 27 && ['A1', 'A2', 'A3'].every(m => F.modules.find(x => x.id === m)) && F.modules.filter(m => /^A/.test(m.id)).reduce((n, m) => n + m.lessons.length, 0) === 14`), '14 leçons dans le socle A1–A3 (27 activités en tout)');
 
   // 2. A1 signes : manipulation dans le mauvais sens, comparaison, placement de décimaux négatifs
-  await click('#fond-start'); await click('#ok');
+  await click('#start-act'); await click('#ok');
   await click('#stage .opt[data-k="0"]'); await click('#ok');
   ok((await ev(`document.querySelector('#fsay').innerText`)).includes('−5 °C'), 'Droite des températures : départ à −5 °C');
   await click('#stage [data-a="1"]');
@@ -276,7 +276,9 @@ try {
   await click('#quit'); await click('#tabs [data-tab="progress"]');
   for (const sk of ['f-num-move', 'f-num-move', 'f-pct-successive', 'f-frac-add']) {
     const n0 = await ev(`S.attempts.length`);
-    await click(`[data-train="${sk}"]`); c = await cur();
+    await click(`[data-train="${sk}"]`);
+    if (await ev(`!!S.session.cur?.solved`)) { ok(await ev(`!!document.querySelector('#cont')`), `Lot 4 : l’entraînement quitté de ${sk} est repris là où il était (bouton Continuer)`); await click('#cont'); }
+    c = await cur();
     ok(c.q && c.q.skill === sk && !c.q.guided, `Variante hors ligne de ${sk} (${c.id})`);
     await answerQ(c);
     ok(await ev(`!!document.querySelector('.fb.ok') && S.attempts.length === ${n0 + 1}`), `Réponse saisie au pavé et enregistrée hors ligne (${c.q.answer})`);

@@ -32,9 +32,9 @@ async function click(sel, text) {
   const pt = await ev(`(() => { const els = [...document.querySelectorAll(${JSON.stringify(sel)})].filter(e => ${text ? `e.textContent.includes(${JSON.stringify(text)})` : 'true'} && e.offsetParent !== null);
     const e = els[0]; if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
   if (!pt) throw new Error('élément introuvable : ' + sel + (text ? ' « ' + text + ' »' : ''));
-  await sleep(60);
+  await sleep(240); // lot 4 : pas de clic dans les 200 ms qui suivent un affichage (garde anti double appui)
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: pt.x, y: pt.y, button: 'left', clickCount: 1 });
-  await sleep(180);
+  await sleep(240); // lot 4 : au-delà de la garde anti double appui (200 ms)
 }
 const cur = () => ev(`(() => { const s = S.session; if (!s) return null; const it = s.items[s.idx]; return it ? { id: it.id, kind: it.kind, idx: s.idx, n: s.items.length, q: C.q[it.id] || null, flash: C.flash.find(f => f.id === it.id) || null, variant: !!it.variant } : null; })()`);
 async function typeKeys(str) { for (const ch of String(str)) await click(`#dock [data-key="${ch === '-' ? '-' : ch === '.' ? ',' : ch}"]`); }
@@ -62,13 +62,13 @@ try {
   await send('Page.navigate', { url: URL0 });
 
   // 1. Chargement et cache
-  ok(await waitFor(`!!document.querySelector('#go')`), 'Accueil chargé, bouton principal présent');
+  ok(await waitFor(`!!document.querySelector('#startcard')`), 'Accueil chargé, choix de départ présent (lot 4)');
   ok(await waitFor(`document.body.innerText.includes('Prêt hors ligne')`, 15000), '« Prêt hors ligne » affiché une fois le contenu en cache');
-  ok(await ev(`document.querySelector('#go').textContent.includes('Commencer')`), 'Bouton « Commencer » au premier lancement');
+  ok(await ev(`!!document.querySelector('#start-act') && !!document.querySelector('#start-diag')`), 'Premier lancement : activité concrète ou point de départ');
   ok(await ev(`document.documentElement.scrollWidth <= 390`), 'Pas de débordement horizontal à 390 px (accueil)');
 
-  // 2. Première séance : erreur → indice → réussite avec aide
-  await click('#go');
+  // 2. Première séance (Indices → Σ, lancée directement : depuis le lot 4 elle n'est plus sur l'accueil d'un appareil neuf)
+  await ev(`startSession('first'); true`);
   let c = await cur(); ok(c && c.id === 'p1-lesson-indice', 'Séance démarrée sur la leçon des indices');
   await answer(c); c = await cur();
   ok(c.id === 'p1-q-x2', 'Question x₂');
@@ -108,8 +108,8 @@ try {
   ok(await ev(`S.attempts.some(a => a.s === 'sigma-expand' && !a.ok)`) && await ev(`skillInfo('sigma-expand').state !== 'mastered'`), 'Un seul succès ne compte pas comme maîtrise');
 
   // 6. Diagnostic facultatif et interrompable
-  await click('#dgo'); c = await cur(); ok(c && c.id === 'pool-en-1', 'Diagnostic lancé');
-  await click('#block'); ok(await ev(`S.diag.results['pool-en-1'] === 'bloque'`), '« Je bloque » enregistré');
+  await click('#dgo'); c = await cur(); ok(c && c.id === 'dg-01-signes', 'Diagnostic lancé (banque du lot 4)');
+  await click('#block'); ok(await ev(`S.diag.results['dg-01-signes'] === 'bloque'`), '« Je bloque » enregistré');
   await click('#cont'); await click('#quit');
   ok(await ev(`document.querySelector('#go').textContent.includes('Reprendre')`), 'Diagnostic interrompu, reprise proposée');
 

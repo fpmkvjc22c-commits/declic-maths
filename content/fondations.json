@@ -5494,6 +5494,7 @@
                 "9": "$2 + 3 + 4 = 9$ additionne les numéros des lignes. Additionne les valeurs $x_2$, $x_3$, $x_4$.",
                 "19": "Tu as pris toutes les lignes. La somme commence à $i = 2$."
               },
+              "trapSkill": { "9": "f-idx-value" },
               "hint": "Additionne $x_2 + x_3 + x_4$.",
               "steps": [
                 "$x_2 + x_3 + x_4 = 2 + 8 + 4$.",
@@ -5525,6 +5526,7 @@
                 "18": "$3 + 4 + 5 + 6 = 18$ additionne les indices. Prends les valeurs de ces lignes.",
                 "28": "La somme s’arrête à la ligne 6. La valeur 9 de la ligne 7 reste en dehors."
               },
+              "trapSkill": { "18": "f-idx-value" },
               "hint": "Lis une valeur à chaque ligne, de 3 à 6, en gardant les répétitions.",
               "steps": [
                 "$m_3 = 4$, $m_4 = 7$, $m_5 = 4$ et $m_6 = 4$.",
@@ -5571,6 +5573,7 @@
               "14": "Tu as pris les lignes 1 à 3. Ici la première ligne est $i = 0$ : $y_0 = 3$ fait partie de la somme.",
               "17": "17 est le total sur les quatre jours du tableau. La somme s’arrête au jour 2."
             },
+            "trapSkill": { "3": "f-idx-value" },
             "hint": "Repère d’abord les lignes $i = 0$, $1$ et $2$, puis additionne leurs valeurs.",
             "steps": [
               "Lignes $i = 0, 1, 2$ : $y_0 = 3$, $y_1 = 7$, $y_2 = 1$.",
@@ -5599,6 +5602,7 @@
                 "3": "3 est l’indice. La somme a un seul terme : $x_3$, la valeur de la ligne 3.",
                 "12": "La borne du haut est aussi 3. La ligne 4 est en dehors de la somme."
               },
+              "trapSkill": { "3": "f-idx-value" },
               "hint": "De $i = 3$ à $i = 3$ : une seule ligne.",
               "steps": [
                 "Un seul terme : $x_3$.",

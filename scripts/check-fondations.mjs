@@ -176,6 +176,38 @@ const inputOk = T('−3', '-3').ok && T('0,25', '1/4').ok && T('0.25', '1/4').ok
 // Auto-test des retours automatiques : signe, virgule décalée, piège saisi arrondi
 const AT = (v, a, traps) => E.fAutoTrap({ type: 'number', answer: a, traps }, v) || '';
 const autoOk = AT(7, '-7').includes('signe') && AT(0.6, '0.06').includes('10 fois trop grande') && AT(4.76, '5', { '100/21': 'arrivée' }) === 'arrivée' && AT(3, '5') === '';
+// Lot 4 : banque du diagnostic (content/diagnostic.json) et étiquettes de détour (trapSkill) des pièges.
+const DG = JSON.parse(readFileSync(new URL('content/diagnostic.json', ROOT)));
+const QS = JSON.parse(readFileSync(new URL('content/questions.json', ROOT)));
+const META = JSON.parse(readFileSync(new URL('content/meta.json', ROOT)));
+const allSkills = new Set([...Object.keys(D.skills), ...Object.keys(META.skills)]);
+const sameVal = (a, b) => { const x = E.fParse(String(a)), y = E.fParse(String(b)); return !x.err && !y.err && E.fEqR(x, y); };
+const dgIds = new Set();
+if (!(DG.items?.length >= 6 && DG.items.length <= 10)) res.errs.push(`diagnostic — ${DG.items?.length} questions, il en faut 6 à 10`);
+for (const q of DG.items || []) {
+  const W = 'diagnostic › ' + q.id; const e = m => res.errs.push(`${W} — ${m}`);
+  if (dgIds.has(q.id)) e('identifiant en double'); dgIds.add(q.id);
+  if (!D.skills[q.skill]) e('compétence des fondations inconnue ' + q.skill);
+  if (!q.prompt || !q.hint || !q.steps?.length || !q.why) e('consigne, indice, correction ou « why » manquant');
+  if (!Object.keys(q.traps || {}).length) e('aucun piège prévu');
+  if (q.type === 'choice') {
+    if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= (q.options || []).length) e('index de réponse invalide');
+    for (const k of Object.keys(q.traps || {})) if (+k === q.answer || +k >= q.options.length) e('piège ' + k + ' invalide');
+  } else if (q.type === 'number') {
+    try { if (!E.fEqR(calc(q.calc), E.fParse(String(q.answer)))) e(`recalcul ${q.calc} ≠ ${q.answer}`); } catch (x) { e('calc illisible : ' + x.message); }
+    for (const k of Object.keys(q.traps || {})) if (sameVal(k, q.answer)) e('un piège égale la bonne réponse : ' + k);
+  } else e('type non prévu ' + q.type);
+  if (q.table) { /* somme Σ : recalcul depuis le tableau */
+    const m = /@sum\{i=(\d+)\}\{(\d+)\}/.exec(q.prompt); if (m) { const v = q.table.values.slice(+m[1] - q.table.start, +m[2] - q.table.start + 1).reduce((a, b) => a + b, 0); if (!sameVal(v, q.answer)) e(`somme du tableau ${v} ≠ ${q.answer}`); }
+  }
+}
+const order = (DG.items || []).map(q => Object.values(D.modules).findIndex(m => m.lessons.some(L => L.id === D.skills[q.skill]?.lesson)));
+if (order.some((x, k) => k && x < order[k - 1] && D.modules[x].id[0] === D.modules[order[k - 1]].id[0])) res.errs.push('diagnostic — questions pas rangées des bases vers l’algèbre');
+let tagged = 0;
+const checkTag = (W, q) => { for (const [k, sk] of Object.entries(q.trapSkill || {})) { tagged++; if (!allSkills.has(sk)) res.errs.push(`${W} — trapSkill vers une compétence inconnue ${sk}`); if (!(q.traps || {})[k]) res.errs.push(`${W} — trapSkill « ${k} » sans piège écrit`); } };
+for (const m of D.modules) for (const L of m.lessons) { [...L.steps, L.transfer, ...L.reserve].forEach((q, i) => q && checkTag(`${m.id} › ${L.id} › ${q.id || i}`, q)); }
+for (const [id, q] of Object.entries(QS)) checkTag('questions › ' + id, q);
+console.log(`✓ diagnostic : ${DG.items.length} questions vérifiées ; ${tagged} piège(s) étiqueté(s) pour un détour`);
 for (const e of res.errs) console.log('✗', e);
 console.log(selftest ? '✓ auto-test : une réponse fausse est localisée (module › leçon › étape)' : '✗ auto-test de localisation');
 console.log(inputOk ? '✓ auto-test de saisie : −3, 0,25, 0.25, 2/4, incomplet, division par 0, approché, irréductible, −0,06, 22/30 = 11/15, signe' : '✗ auto-test de saisie');

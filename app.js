@@ -2,7 +2,7 @@
 /* Déclic Maths — moteur. Le contenu vit dans content/*.json. */
 const APP_VERSION = '0.4.0';
 const STORE_KEY = 'declic-maths';
-const DATA_VERSION = 1;
+const DATA_VERSION = 2; // v2 (lot 4) : diagnostic des fondations, preuves classées, révisions espacées
 const ANSWERABLE = ['choice', 'number', 'rows', 'terms', 'place'];
 const PLAN = {
   5:  { flash: 1, review: 1, fresh: 3,  paper: 0 },
@@ -19,7 +19,10 @@ const BLOCK = {
   melange: { ic: '✦', label: 'Mélange des compétences' },
   papier: { ic: '✎', label: 'Exercice sur papier' },
   diag: { ic: '◎', label: 'Diagnostic' },
-  fond: { ic: '◆', label: 'Fondations' }
+  fond: { ic: '◆', label: 'Fondations' },
+  pont: { ic: '◇', label: 'Pont vers ton examen' },
+  detour: { ic: '↪', label: 'Détour' },
+  retour: { ic: '↩', label: 'Retour au problème de départ' }
 };
 
 let C = null;   // contenu
@@ -32,7 +35,8 @@ const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pad2 = n => String(n).padStart(2, '0');
-const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+let clock = () => Date.now(); // remplaçable dans les tests (frontières de date)
+const dayKey = (d = new Date(clock())) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 const daysUntil = iso => Math.round((new Date(iso + 'T12:00') - new Date(dayKey() + 'T12:00')) / 864e5);
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
@@ -82,18 +86,33 @@ const rich = str => str == null ? '' : String(str).split('$').map((seg, k) => k 
 function freshState() {
   return { v: DATA_VERSION, created: Date.now(), attempts: [], seen: {}, flashSeen: {}, pathPos: {}, session: null,
     days: {}, diag: { idx: 0, results: {}, done: false }, videos: {}, videoOfDay: null,
-    settings: { duration: 30, exams: [] }, firstDone: false, lastExport: null,
-    fond: { done: {}, pred: {} }, parked: null };
+    settings: { duration: 30, exams: [], focus: 'mix' }, firstDone: false, lastExport: null,
+    fond: { done: {}, pred: {}, explore: {} }, parked: null };
 }
+const validSave = d => !!d && typeof d === 'object' && typeof d.v === 'number' && Array.isArray(d.attempts);
+/* Migration répétable : ne touche ni aux horodatages des tentatives, ni aux jours (dates locales « AAAA-MM-JJ »), ni aux dates d'examen. */
 function migrate(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.attempts)) return freshState();
   const f = freshState();
   for (const k in f) if (!(k in d)) d[k] = f[k];
+  if (!d.settings || typeof d.settings !== 'object') d.settings = f.settings;
   if (!Array.isArray(d.settings.exams)) d.settings.exams = [];
-  // futures migrations : if (d.v < 2) {...}
-  d.v = DATA_VERSION;
+  if (![5, 15, 30].includes(d.settings.duration)) d.settings.duration = 30;
+  if (!FOCUS_KEYS.includes(d.settings.focus)) d.settings.focus = 'mix';
+  for (const k of ['done', 'pred', 'explore']) if (!d.fond[k] || typeof d.fond[k] !== 'object') d.fond[k] = {};
+  if (!(d.v >= 2)) {
+    // v1 → v2 : l'ancien diagnostic (8 questions d'examen) est gardé à part et consultable ; ses réponses ne valident plus rien.
+    if (d.diag && Object.keys(d.diag.results || {}).length) d.diagV1 = d.diag;
+    d.diag = { idx: 0, results: {}, done: false };
+    if (d.session && d.session.mode === 'diag') d.session = null; // un ancien diagnostic interrompu repart sur le nouveau
+    if (d.parked && d.parked.mode === 'diag') d.parked = null;
+    d.attempts.forEach(a => { if (a.ctx === 'diag') a.d = 1; });
+  }
+  if (!d.diag || typeof d.diag !== 'object' || typeof d.diag.results !== 'object') d.diag = { idx: 0, results: {}, done: false };
+  d.v = Math.max(d.v || 1, DATA_VERSION);
   return d;
 }
+const FOCUS_KEYS = ['mix', 'bases', 'cours'];
 function load() { try { const r = localStorage.getItem(STORE_KEY); return r ? migrate(JSON.parse(r)) : freshState(); } catch (e) { return freshState(); } }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { toast('Sauvegarde impossible sur cet appareil'); } }
 
@@ -118,8 +137,8 @@ function streak() {
 }
 
 /* ---------------- Compétences ---------------- */
-function skillInfo(skill) {
-  const at = S.attempts.filter(a => a.s === skill);
+function skillInfo(skill) { // preuves du diagnostic et questions passées exclues (suivi.js › evidence)
+  const at = evidence(skill);
   if (!at.length) return { state: 'new', fails: 0 };
   const clean = at.filter(a => a.ok && !a.help && !a.g); // une étape guidée d'activité ne prouve pas la maîtrise
   const qs = new Set(clean.map(a => a.q));
@@ -132,53 +151,19 @@ function skillInfo(skill) {
   else if (qs.size >= 2 && delayed) state = 'mastered';
   return { state, last, fails, clean: clean.length };
 }
-function record(q, qid, ok, help, ctx) {
+function record(q, qid, ok, help, ctx, extra = {}) {
   if (!q.skill) return;
-  S.attempts.push({ t: Date.now(), q: qid, s: q.skill, ok: !!ok, help: !!help, ctx, ...(q.guided ? { g: 1 } : {}) });
+  S.attempts.push({ t: clock(), q: qid, s: q.skill, ok: !!ok, help: !!help, ctx, ...(q.guided ? { g: 1 } : {}), ...(ctx === 'diag' ? { d: 1 } : {}), ...extra });
   if (S.attempts.length > 3000) S.attempts = S.attempts.slice(-3000);
 }
-function pickVariant(skill, exclude = []) {
-  const ahead = aheadIds();
-  const ids = Object.keys(C.q).filter(id => C.q[id].skill === skill && ANSWERABLE.includes(C.q[id].type) && !C.q[id].guided && !exclude.includes(id) && !ahead.includes(id));
-  if (!ids.length) return null;
-  const min = Math.min(...ids.map(id => S.seen[id] || 0));
-  return rnd(ids.filter(id => (S.seen[id] || 0) === min));
-}
-function dueSkills(all = false) {
-  const today = dayKey();
-  const out = [];
-  for (const sk of Object.keys(C.meta.skills)) {
-    const inf = skillInfo(sk); if (inf.state === 'new') continue;
-    const lastDay = dayKey(new Date(inf.last.t));
-    const age = (Date.now() - inf.last.t) / 864e5;
-    if (inf.state === 'review' && (all || lastDay !== today)) out.push({ sk, p: 0, inf });
-    else if (!all && inf.state === 'progress' && lastDay !== today) out.push({ sk, p: 1, inf });
-    else if (!all && inf.state === 'mastered' && age >= 4) out.push({ sk, p: 2, inf });
-  }
-  return out.sort((a, b) => a.p - b.p || a.inf.last.t - b.inf.last.t);
-}
+/* pickVariant, dueSkills, variantOrCard : voir suivi.js (lot 4). */
 const reviewNow = () => Object.keys(C.meta.skills).filter(sk => skillInfo(sk).state === 'review');
 
 /* ---------------- Construction des séances ---------------- */
 const path = (id = 'p1') => C.meta.paths.find(p => p.id === id) || C.meta.paths[0];
 const pathPos = (id = 'p1') => S.pathPos[id] || 0;
 const aheadIds = () => C.meta.paths.flatMap(p => p.steps.slice(pathPos(p.id)));
-const examSoon = () => S.settings.exams.some(e => { const d = daysUntil(e.date); return d >= 0 && d <= 14; });
-function takeFromPath(p, quota, items, P, posMap) {
-  if (!p) return 0;
-  let pos = posMap[p.id] ??= pathPos(p.id), count = 0;
-  const block = p.id === 'bases' ? 'bases' : 'parcours';
-  while (pos < p.steps.length && count < quota) {
-    const id = p.steps[pos]; const q = C.q[id];
-    if (!q) { pos++; continue; }
-    if (q.type === 'paper' && !P.paper) break;
-    items.push({ id, kind: 'q', block: q.type === 'paper' ? 'papier' : block, pathId: p.id, pathIdx: pos });
-    if (q.type !== 'lesson') count++;
-    pos++;
-  }
-  posMap[p.id] = pos;
-  return count;
-}
+/* Séance du jour : suivi.js › buildDaily / takeByTime (lot 4). */
 
 function buildSession(mode, duration) {
   const items = []; const P = PLAN[duration] || PLAN[30];
@@ -186,38 +171,23 @@ function buildSession(mode, duration) {
   if (mode === 'first') {
     p.steps.slice(0, p.firstSession).forEach((id, k) => items.push({ id, kind: 'q', block: 'parcours', pathId: 'p1', pathIdx: k }));
   } else if (mode === 'review') {
-    reviewNow().forEach(sk => { const id = pickVariant(sk); if (id) items.push({ id, kind: 'q', block: 'erreurs', variantOf: sk }); });
+    const used = []; reviewNow().forEach(sk => { const v = variantOrCard(sk, used); if (v && !used.includes(v.id)) { used.push(v.id); items.push({ ...v, block: 'erreurs' }); } });
   } else if (mode === 'diag') {
     C.meta.diagnostic.slice(S.diag.idx).forEach(id => items.push({ id, kind: 'q', block: 'diag' }));
   } else if (mode.startsWith('skill:')) {
     const sk = mode.slice(6); const used = [];
-    for (let k = 0; k < 3; k++) { const id = pickVariant(sk, used); if (!id) break; used.push(id); items.push({ id, kind: 'q', block: 'erreurs', variantOf: sk }); }
-  } else { // séance du jour
-    const today = dayKey();
-    const flashes = [...C.flash].sort((a, b) => (S.flashSeen[a.id] || '').localeCompare(S.flashSeen[b.id] || ''))
-      .filter(f => S.flashSeen[f.id] !== today).slice(0, P.flash);
-    flashes.forEach(f => items.push({ id: f.id, kind: 'flash', block: 'echauffement' }));
-    const used = [];
-    dueSkills().slice(0, P.review).forEach(d => { const id = pickVariant(d.sk, used); if (id) { used.push(id); items.push({ id, kind: 'q', block: 'erreurs', variantOf: d.sk }); } });
-    // Fil principal : bases + intuition ; puis le parcours Statistics. Moitié-moitié si un examen tombe dans 14 jours.
-    const posMap = {}; const bases = path('bases') !== p ? path('bases') : null;
-    let count = takeFromPath(bases, Math.round(P.fresh * (examSoon() ? .5 : .65)), items, P, posMap);
-    count += takeFromPath(p, P.fresh - count, items, P, posMap);
-    if (count < P.fresh) count += takeFromPath(bases, P.fresh - count, items, P, posMap);
-    if (count < P.fresh) { // parcours fini : on mélange les compétences déjà travaillées
-      const known = Object.keys(C.meta.skills).filter(sk => skillInfo(sk).state !== 'new');
-      for (let k = 0; k < P.fresh - count && known.length; k++) {
-        const id = pickVariant(known[k % known.length], used); if (!id) continue;
-        used.push(id); items.push({ id, kind: 'q', block: 'melange', variantOf: C.q[id].skill });
-      }
-    }
-  }
+    for (let k = 0; k < 3; k++) { const v = variantOrCard(sk, used); if (!v || used.includes(v.id)) break; used.push(v.id); items.push({ ...v, block: 'erreurs' }); if (v.replace) break; }
+  } else items.push(...buildDaily(duration)); // séance du jour : suivi.js › buildDaily (bases d'abord, pont de cours si examen proche)
   return { id: Date.now(), mode, duration, items, idx: 0, cur: null, started: Date.now(), results: { clean: 0, help: 0, fail: 0 } };
 }
 function startSession(mode, duration) {
-  if (mode === 'diag' && S.diag.done) { S.diag = { idx: 0, results: {}, done: false }; }
+  if (mode === 'diag' && S.diag.done) { S.diag = { idx: 0, results: {}, done: false, prev: S.diag.done ? { rec: S.diag.rec, at: S.diag.at } : undefined }; }
+  const cur = S.session;
+  const live = cur && cur.idx < cur.items.length && !(cur.idx === cur.items.length - 1 && cur.cur && (cur.cur.solved || cur.cur.failed)); // dernière question déjà corrigée = séance finie
+  if (live && cur.mode === mode) return go('player'); // même séance déjà en cours : on la reprend
   const s = buildSession(mode, duration ?? S.settings.duration);
   if (!s.items.length) { toast(mode === 'review' ? 'Rien à revoir pour l’instant 🎉' : 'Rien à proposer pour l’instant'); return; }
+  if (live && !S.parked) S.parked = cur; // la séance en cours est mise de côté, pas écrasée
   S.session = s; save(); go('player');
 }
 
@@ -263,13 +233,6 @@ function sessionLabel() {
   if (s && s.idx < s.items.length) return { label: `Reprendre · ${s.idx + 1}/${s.items.length}`, action: 'resume' };
   if (!S.firstDone) return { label: 'Commencer', action: 'first' };
   return { label: `Commencer ma séance · ${S.settings.duration} min`, action: 'daily' };
-}
-function planPreview(duration) {
-  const s = buildSession('daily', duration);
-  const groups = {};
-  s.items.forEach(it => { groups[it.block] = (groups[it.block] || 0) + 1; });
-  const mins = { echauffement: 1, erreurs: 1.5, bases: 1.3, parcours: 1.2, melange: 1.5, papier: 6 };
-  return Object.entries(groups).map(([b, n]) => ({ b, n, min: Math.max(1, Math.round(n * (mins[b] || 1))) }));
 }
 function videoOfDay() {
   const today = dayKey();
@@ -327,17 +290,18 @@ function viewHome(app) {
     </header>
     ${swInfo.waiting ? `<div class="banner" style="margin-top:14px">Nouvelle version prête <button id="upd">Mettre à jour</button></div>` : ''}
 
-    <div class="card hero">
+    ${!S.firstDone && sl.action !== 'resume' && F ? startChoice() : `<div class="card hero">
       ${mascot()}
       <div class="txt">
         <div class="eyebrow">${!S.firstDone ? 'Premier pas' : sl.action === 'resume' ? 'En cours' : `Séance du jour · ${S.settings.duration} min`}</div>
         <h3>${!S.firstDone ? 'Ta première séance : 3 minutes' : sl.action === 'resume' ? 'Tu t’es arrêté en route' : todayDone ? 'Encore un tour ?' : 'Ta séance du jour'}</h3>
-        <div class="sub">${!S.firstDone ? rich('Lire $x_i$, développer Σ, calculer une moyenne.') : sl.action === 'resume' ? 'On reprend à la question près.' : 'Bases + intuition d’abord, puis Statistics.'}</div>
+        <div class="sub">${!S.firstDone ? rich('Lire $x_i$, développer Σ, calculer une moyenne.') : sl.action === 'resume' ? 'On reprend à la question près.' : focusLine()}</div>
       </div>
-      ${preview && sl.action !== 'resume' ? `<div class="blocks">${preview.map(p => `<div class="block"><span class="ic">${BLOCK[p.b].ic}</span><span>${BLOCK[p.b].label}</span><span class="t">${p.min} min</span></div>`).join('')}</div>` : ''}
+      ${preview && sl.action !== 'resume' ? `<div class="blocks">${preview.map(p => `<div class="block"><span class="ic">${BLOCK[p.b]?.ic || '·'}</span><span>${p.label ? rich(p.label) : BLOCK[p.b]?.label || ''}</span><span class="t">${p.min} min</span></div>`).join('')}</div>` : ''}
       <button class="btn" id="go">${sl.label} →</button>
-    </div>
-    ${S.firstDone ? `<div class="seg dur" role="group" aria-label="Durée">${[5, 15, 30].map(d => `<button data-d="${d}" class="${S.settings.duration === d ? 'on' : ''}">${d} min</button>`).join('')}</div>` : ''}
+    </div>`}
+    ${S.firstDone ? `<div class="seg dur" role="group" aria-label="Durée">${[5, 15, 30].map(d => `<button data-d="${d}" class="${S.settings.duration === d ? 'on' : ''}">${d} min</button>`).join('')}</div>
+      <div class="seg focus" role="group" aria-label="Contenu de la séance">${Object.entries(FOCUS).map(([k, l]) => `<button data-focus="${k}" class="${(S.settings.focus || 'mix') === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}
 
     ${fondHomeCard()}
 
@@ -357,16 +321,20 @@ function viewHome(app) {
 
     ${C.visuels?.length ? `<h2>🎨 Un dessin pour comprendre</h2>${visuCard(C.visuels[Object.keys(S.days).length % C.visuels.length])}` : ''}
 
-    ${S.firstDone && !S.diag.done ? `<h2>Diagnostic express</h2>
-      <button class="li" id="diag"><div><b>${S.diag.idx ? 'Reprendre le diagnostic' : '8 questions pour viser juste'}</b><div class="meta">Facultatif · tu peux dire « je bloque » ou passer</div></div><span class="chip">${S.diag.idx}/${C.meta.diagnostic.length}</span></button>` : ''}
+    ${S.firstDone && !S.diag.done ? `<h2>Trouver mon point de départ</h2>
+      <button class="li" id="diag"><div><b>${S.diag.idx ? 'Reprendre le diagnostic' : `${C.meta.diagnostic.length} questions pour viser juste`}</b><div class="meta">Facultatif · « Je bloque » et « Passer » possibles · interrompable</div></div><span class="chip">${S.diag.idx}/${C.meta.diagnostic.length}</span></button>` : ''}
 
     <p style="margin-top:22px;text-align:center"><span class="offline ${swInfo.ready ? 'ready' : ''}" id="offl"><span class="dot"></span>${offlineText()}</span></p>`;
 
-  $('#go').onclick = () => {
+  if ($('#go')) $('#go').onclick = () => {
     if (sl.action === 'resume') go('player');
     else startSession(sl.action);
   };
   $$('.dur button').forEach(b => b.onclick = () => { S.settings.duration = +b.dataset.d; save(); render(); });
+  $$('.focus button').forEach(b => b.onclick = () => { S.settings.focus = b.dataset.focus; save(); render(); });
+  if ($('#start-act')) $('#start-act').onclick = () => startRecommended();
+  if ($('#start-diag')) $('#start-diag').onclick = () => startSession('diag');
+  if ($('#start-map')) $('#start-map').onclick = () => go('fond');
   if ($('#rev')) $('#rev').onclick = () => startSession('review');
   if ($('#diag')) $('#diag').onclick = () => startSession('diag');
   if ($('#upd')) $('#upd').onclick = applyUpdate;
@@ -412,14 +380,19 @@ function viewPlayer(app) {
   if (!s.cur.countedSeen) { S.seen[it.id] = (S.seen[it.id] || 0) + 1; s.cur.countedSeen = true; }
   ({ lesson: playLesson, video: playVideo, paper: playPaper }[q.type] || playQuestion)(stage, it, q);
 }
+let lastNext = 0, dockAt = 0;
 function next(extraSec = true) {
   const s = S.session; const it = curItem();
+  // double appui : le 2e clic tombe sur le bouton qui vient d'apparaître (écran suivant ou « Continuer » après « Valider »)
+  if (!s || Date.now() - lastNext < 200 || Date.now() - dockAt < 200) return;
+  lastNext = Date.now();
+  if (it && it.endLesson && !S.fond.done[it.endLesson]) S.fond.done[it.endLesson] = { at: clock(), results: { ...s.results }, in: s.mode };
   if (extraSec && s.cur) logDay('sec', Math.min(120, Math.round((Date.now() - s.cur.shown) / 1000)));
   logDay('items');
   if (it && it.pathIdx != null) { const pid = it.pathId || 'p1'; S.pathPos[pid] = Math.max(pathPos(pid), it.pathIdx + 1); }
   s.idx++; s.cur = null; save(); render(); window.scrollTo(0, 0);
 }
-function dock(html) { const d = $('#dock'); d.innerHTML = html; const fb = $('#fb'); if (fb && fb.innerHTML) requestAnimationFrame(() => { const r = fb.getBoundingClientRect(); const lim = d.getBoundingClientRect().top - 12; if (r.bottom > lim) window.scrollBy({ top: r.bottom - lim, behavior: 'smooth' }); }); return d; }
+function dock(html) { const d = $('#dock'); d.innerHTML = html; dockAt = Date.now(); const fb = $('#fb'); if (fb && fb.innerHTML) requestAnimationFrame(() => { const r = fb.getBoundingClientRect(); const lim = d.getBoundingClientRect().top - 12; if (r.bottom > lim) window.scrollBy({ top: r.bottom - lim, behavior: 'smooth' }); }); return d; }
 
 function tableHtml(t, pick = false) {
   if (!t) return '';
@@ -515,13 +488,15 @@ function trapMsg(q, value) {
 function playQuestion(stage, it, q) {
   const s = S.session; const cur = s.cur; const diag = it.block === 'diag';
   const laterBadge = it.later ? `<div class="badge-help">↺ Variante sans indice : montre que c’est acquis</div>` : '';
-  const varBadge = it.variant ? `<div class="badge-help">↻ Variante, même compétence</div>` : '';
+  const varBadge = it.back ? `<div class="badge-help">↩ Retour au problème de départ : à toi de le finir</div>`
+    : it.detourOf ? `<div class="badge-help">↪ Détour : ${esc(C.meta.skills[q.skill]?.title || '')}</div>`
+    : it.variant ? `<div class="badge-help">↻ Variante, même compétence</div>` : '';
   let ui = '';
   if (q.type === 'choice') ui = `<div class="opts">${q.options.map((o, k) => `<button class="opt" data-k="${k}">${rich(o)}</button>`).join('')}</div>`;
   if (q.type === 'number') ui = `<div class="row"><span class="field wide on" data-f="0"></span></div>`;
   if (q.type === 'place') ui = `<div id="place"></div><div class="fact two"><button class="opt" data-mv="-1" aria-label="Reculer d’une graduation">← Reculer</button><button class="opt" data-mv="1" aria-label="Avancer d’une graduation">Avancer →</button></div>`;
   if (q.type === 'terms') ui = `<div class="terms">${q.labels.map((l, k) => `${k ? '<span class="op">+</span>' : ''}<div class="slot"><span class="lbl">${rich(l)}</span><span class="field" data-f="${k}"></span></div>`).join('')}<span class="op">=</span><div class="slot"><span class="lbl">total</span><span class="field" data-f="${q.labels.length}"></span></div></div>`;
-  stage.innerHTML = `${laterBadge}${varBadge}${enHtml(q)}<div class="qtitle">${rich(q.prompt)}</div>${q.type === 'rows' ? tableHtml(q.table, true) : tableHtml(q.table)}${freqHtml(q.freq)}${q.type !== 'place' && q.model ? fModel(q.model) : ''}${ui}<div id="fb"></div>`;
+  stage.innerHTML = `${laterBadge}${varBadge}${diag ? `<div class="dghead small muted">Point de départ · question ${S.diag.idx + 1}/${C.meta.diagnostic.length} <button class="link small" id="dstop">Arrêter et voir mon résultat</button></div>` : ''}${enHtml(q)}<div class="qtitle">${rich(q.prompt)}</div>${q.type === 'rows' ? tableHtml(q.table, true) : tableHtml(q.table)}${freqHtml(q.freq)}${q.type !== 'place' && q.model ? fModel(q.model) : ''}${ui}<div id="fb"></div>`;
   bindEn();
 
   // état de la saisie (gardé pour la reprise)
@@ -591,13 +566,14 @@ function playQuestion(stage, it, q) {
   }
   const answerText = () => q.answerLabel ? rich(q.answerLabel) : q.exact ? String(q.answer).replace('.', ',') : q.type === 'choice' ? rich(q.options[q.answer]) : q.type === 'rows' ? 'lignes ' + q.answer.join(', ') : q.type === 'terms' ? q.answers.join(' + ') + ' = ' + q.total : String(Math.round(q.answer * 1000) / 1000).replace('.', ',');
 
-  function resolve(ok, help) { // fin de la question
+  function resolve(ok, help, extra = {}) { // fin de la question
     if (cur.solved) return; cur.solved = true;
-    record(q, it.id, ok, help, diag ? 'diag' : it.block);
+    help = help || !!it.back; // après un détour, le problème de départ est réussi « avec aide »
+    record(q, it.id, ok, help, diag ? 'diag' : it.block, { ...extra, ...(it.back ? { back: 1 } : {}) });
     s.results[ok ? (help ? 'help' : 'clean') : 'fail']++;
-    if (diag) { S.diag.results[it.id] = ok ? 'ok' : 'ko'; S.diag.idx++; }
+    if (diag) { S.diag.results[it.id] = extra.x === 'block' ? 'bloque' : ok ? 'ok' : 'ko'; S.diag.idx++; }
     // variante sans indice plus tard dans la séance si aide
-    if (!diag && ok && help && q.skill && s.items.length - s.idx < 40) {
+    if (!diag && !it.back && ok && help && q.skill && s.items.length - s.idx < 40) { // après un détour, la révision sans aide vient le lendemain
       const id = pickVariant(q.skill, [it.id]); if (id) s.items.push({ id, kind: 'q', block: 'erreurs', later: true, variantOf: q.skill });
     }
     save();
@@ -620,13 +596,23 @@ function playQuestion(stage, it, q) {
     if (state === 'ko') {
       const trap = trapMsg(q, res.val) || (q.exact && typeof fAutoTrap === 'function' ? fAutoTrap(q, res.val) : null);
       const close = q.type === 'number' && !q.exact && res.val != null && Math.abs(res.val - q.answer) < .02 && !trap;
+      const dt = !it.back && !it.detourOf && q.skill ? detourSkill(q, res.val) : null;
+      if (dt) { cur.detour = { sk: dt.sk, signal: dt.signal, val: res.val }; save(); }
       fb.innerHTML = `<div class="fb ko"><h4>Pas encore</h4><div>${trap ? rich(trap) : close ? 'Presque : donne la valeur exacte (une fraction comme 5/6) ou plus de décimales.' : cur.hint ? 'Relis l’indice et corrige ta réponse.' : 'Modifie ta réponse, ou prends un indice.'}</div>
-        ${cur.hint ? `<div class="fb hint" style="margin:10px 0 0"><b>Indice :</b> ${rich(q.hint)}</div>` : ''}</div>`;
+        ${cur.hint ? `<div class="fb hint" style="margin:10px 0 0"><b>Indice :</b> ${rich(q.hint)}</div>` : ''}
+        ${dt ? `<div class="detour"><div class="small">${dt.signal ? `Cette réponse ressemble à une confusion sur « <b>${esc(C.meta.skills[dt.sk].title)}</b> ».` : 'Si ça coince, on peut revoir le modèle.'} Détour proposé : la carte, une variante, puis retour ici.</div><button class="btn soft small" id="detour">↪ Faire le détour (≈ 3 min)</button></div>` : ''}</div>`;
       dock(`${padHtml()}<div class="aux"><button id="h">${cur.hint ? '' : '💡 Un indice'}</button><button id="corr">Voir la correction</button></div><button class="btn" id="check">Valider à nouveau</button>`); bindPad();
       if (!cur.hint) $('#h').onclick = showHint; else $('#h').remove();
+      if (dt) $('#detour').onclick = () => takeDetour(dt, res.val);
       $('#corr').onclick = showSteps; $('#check').onclick = onCheck; paint();
       return;
     }
+  }
+  function takeDetour(dt, val) {
+    if (cur.solved) return;
+    const tr = Object.keys(q.trapSkill || {}).find(k => trapKeyMatches(q, k, val));
+    resolve(false, false, { dt: dt.sk, ...(tr != null ? { tr } : {}) });
+    insertDetour(s, it, dt.sk); save(); next();
   }
   function showHint() {
     cur.hint = true; save();
@@ -641,9 +627,9 @@ function playQuestion(stage, it, q) {
       if (cur.steps < st.length) { dock(`<button class="btn soft" id="more">Étape suivante (${cur.steps}/${st.length})</button>`); $('#more').onclick = () => { cur.steps++; save(); draw(); }; }
       else {
         resolve(false, true); markRight();
-        const variant = pickVariant(q.skill, [it.id]);
-        dock(`${variant ? `<button class="btn yellow" id="var">Une variante pour vérifier →</button>` : ''}<button class="btn ${variant ? 'ghost' : 'yellow'}" id="cont">Continuer</button>`);
-        if (variant) $('#var').onclick = () => { s.items.splice(s.idx + 1, 0, { id: variant, kind: 'q', block: ['parcours', 'bases'].includes(it.block) ? it.block : 'erreurs', variant: true, variantOf: q.skill }); next(); };
+        const v = q.skill ? variantOrCard(q.skill, [it.id]) : null;
+        dock(`${v ? `<button class="btn yellow" id="var">${v.replace ? 'Revoir la carte de la leçon →' : 'Une variante pour vérifier →'}</button>` : ''}<button class="btn ${v ? 'ghost' : 'yellow'}" id="cont">Continuer</button>`);
+        if (v) $('#var').onclick = () => { s.items.splice(s.idx + 1, 0, { ...v, block: ['parcours', 'bases', 'fond'].includes(it.block) ? it.block : 'erreurs', variant: !v.replace }); next(); };
         $('#cont').onclick = () => next();
       }
     };
@@ -668,13 +654,14 @@ function playQuestion(stage, it, q) {
     bindPad();
     $('#check').onclick = onCheck;
     if (diag) {
-      $('#block').onclick = () => { resolve(false, false); S.diag.results[it.id] = 'bloque'; save(); markRight(); feedback('block'); };
-      $('#skip').onclick = () => { cur.solved = true; S.diag.results[it.id] = 'passe'; S.diag.idx++; save(); feedback('skip'); };
+      $('#block').onclick = () => { if (cur.solved) return; resolve(false, false, { x: 'block' }); save(); markRight(); feedback('block'); };
+      $('#skip').onclick = () => { if (cur.solved) return; cur.solved = true; record(q, it.id, false, false, 'diag', { x: 'pass' }); S.diag.results[it.id] = 'passe'; S.diag.idx++; save(); feedback('skip'); };
     } else {
       if (cur.hint || it.later) $('#block').textContent = ''; else $('#block').onclick = showHint;
       $('#cards').onclick = () => openCard(q.skill);
     }
   }
+  if ($('#dstop')) $('#dstop').onclick = () => { if (S.session !== s) return; s.idx = s.items.length; s.cur = null; save(); finishSession(); };
   if (cur.solved) { // reprise après fermeture sur une question terminée
     markRight(); dock(`<button class="btn yellow" id="cont">Continuer →</button>`); $('#cont').onclick = () => next(); paint(); return;
   }
@@ -696,24 +683,15 @@ function openCard(skill) {
 function finishSession() {
   const s = S.session; if (!s) return go('home');
   const wasFirst = s.mode === 'first'; const wasDiag = s.mode === 'diag';
-  if (s.mode.startsWith('lesson:')) S.fond.done[s.mode.slice(7)] = { at: Date.now(), results: s.results };
+  if (s.mode.startsWith('lesson:')) S.fond.done[s.mode.slice(7)] = { at: clock(), results: s.results };
   logDay('sessions');
-  if (wasFirst) S.firstDone = true;
-  if (wasDiag) S.diag.done = true;
+  if (wasFirst || wasDiag || s.mode.startsWith('lesson:')) S.firstDone = true;
+  if (wasDiag) diagFinish();
   S.lastSession = { mode: s.mode, results: s.results, n: s.items.length, at: Date.now() };
   S.session = null;
   if (S.parked) { S.session = S.parked; S.parked = null; } // la séance du jour mise de côté redevient la séance en cours
   save();
   go('end');
-}
-function diagSummary() {
-  const byArea = {};
-  for (const id of C.meta.diagnostic) {
-    const q = C.q[id]; const area = C.meta.skills[q.skill].area; const r = S.diag.results[id];
-    const a = byArea[area] || (byArea[area] = { ok: 0, n: 0 }); a.n++; if (r === 'ok') a.ok++;
-  }
-  const rows = Object.entries(byArea).map(([a, v]) => ({ a, ...v, rate: v.ok / v.n })).sort((x, y) => x.rate - y.rate);
-  return rows;
 }
 function viewEnd(app) {
   const L = S.lastSession || { results: { clean: 0, help: 0, fail: 0 }, mode: 'daily' };
@@ -724,14 +702,10 @@ function viewEnd(app) {
   else if (L.mode === 'first') extra = `<div class="card" style="text-align:left"><h3>En 3 minutes, tu sais :</h3><p>• lire $x_i$ comme « la valeur de la case $i$ »<br>• sélectionner les lignes de $@sum{i=1}{3}$<br>• développer une somme et calculer $@bar{x}$</p>
       <h3 style="margin-top:12px">La suite, à ton rythme</h3><div class="seg" id="durs">${[5, 15, 30].map(d => `<button data-d="${d}" class="${S.settings.duration === d ? 'on' : ''}">${d} min</button>`).join('')}</div>
       <div class="btns"><button class="btn yellow" id="dgo">Diagnostic express (facultatif, ~4 min)</button><button class="btn ghost" id="cont">Continuer le parcours</button></div></div>`;
-  else if (L.mode === 'diag') {
-    const rows = diagSummary(); const weak = rows[0];
-    extra = `<div class="card" style="text-align:left"><h3>Ton diagnostic</h3>${rows.map(x => `<div class="skill"><span>${esc(C.meta.areas[x.a])}</span><span class="chip ${x.rate >= .99 ? 'ok' : x.rate >= .5 ? 'blue' : 'ko'}">${x.ok}/${x.n}</span></div>`).join('')}
-      ${weak && weak.rate < 1 ? `<p><b>Prochaine action :</b> ${esc(C.meta.advice[weak.a])}</p>` : '<p><b>Tout juste.</b> On fonce sur le parcours.</p>'}</div>`;
-  }
-  app.innerHTML = `<div class="end">${mascot('happy')}<h1>${lessonEnd ? 'Activité terminée' : L.mode === 'first' ? 'Premier déclic !' : L.mode === 'diag' ? 'Diagnostic terminé' : 'Séance bouclée'}</h1>
+  else if (L.mode === 'diag') extra = diagEndHtml();
+  app.innerHTML = `<div class="end">${mascot('happy')}<h1>${lessonEnd ? 'Activité terminée' : L.mode === 'first' ? 'Premier déclic !' : L.mode === 'diag' ? 'Ton point de départ' : 'Séance bouclée'}</h1>
     <p class="muted">🔥 ${st} jour${st > 1 ? 's' : ''} d’affilée${st ? '' : ' (ça démarre demain)'}</p>
-    <div class="stats"><div><b>${r.clean}</b><span>sans aide</span></div><div><b>${r.help}</b><span>avec aide</span></div><div><b>${r.fail}</b><span>à revoir</span></div></div>
+    ${L.mode === 'diag' ? '' : `<div class="stats"><div><b>${r.clean}</b><span>sans aide</span></div><div><b>${r.help}</b><span>avec aide</span></div><div><b>${r.fail}</b><span>à revoir</span></div></div>`}
     ${extra}
     <div class="btns"><button class="btn ${L.mode === 'first' ? 'ghost' : 'yellow'}" id="home">Retour à l’accueil</button></div></div>`;
   confetti();
@@ -740,6 +714,7 @@ function viewEnd(app) {
   if ($('#dgo')) $('#dgo').onclick = () => startSession('diag');
   if ($('#cont')) $('#cont').onclick = () => startSession('daily');
   if (lessonEnd) fondBindEnd();
+  if (L.mode === 'diag') diagBindEnd();
 }
 
 /* ---------------- Parcours ---------------- */
@@ -774,10 +749,10 @@ function viewProgress(app) {
   const groups = {};
   for (const [sk, m] of Object.entries(C.meta.skills)) (groups[m.area] ||= []).push(sk);
   const days = Object.values(S.days); const min = Math.round(days.reduce((a, d) => a + (d.sec || 0), 0) / 60);
-  app.innerHTML = `<h1>Progrès</h1><p class="muted">« Réussi sans aide » = deux réussites différentes sans indice, dont une un autre jour.</p>
+  app.innerHTML = `<h1>Progrès</h1><p class="muted">« Réussi sans aide » = deux exercices différents réussis sans aide, dont un un autre jour (date de l’appareil, au moins 12 h d’écart). Le diagnostic, les questions passées et les manipulations ne valident rien.</p>
     <div class="stats"><div><b>${streak()}</b><span>jours d’affilée</span></div><div><b>${min}</b><span>minutes au total</span></div><div><b>${Object.keys(C.meta.skills).filter(s => skillInfo(s).state === 'mastered').length}</b><span>acquises</span></div></div>
     ${Object.entries(groups).map(([a, sks]) => `<div class="card"><h3>${esc(C.meta.areas[a])}</h3>${sks.map(sk => { const inf = skillInfo(sk);
-      return `<div class="skill"><div><b>${esc(C.meta.skills[sk].title)}</b>${inf.fails >= 3 ? `<div><button class="link small" data-help="${sk}">Préparer une demande d’aide</button></div>` : ''}</div><div class="row"><span class="chip ${STATE_CHIP[inf.state]}">${STATE_LABEL[inf.state]}</span>${inf.state !== 'new' ? `<button class="chip line" data-train="${sk}">▶</button>` : ''}</div></div>`; }).join('')}</div>`).join('')}`;
+      return `<div class="skill"><div><b>${esc(C.meta.skills[sk].title)}</b>${evidenceLine(sk)}${inf.fails >= 3 ? `<div><button class="link small" data-help="${sk}">Préparer une demande d’aide</button></div>` : ''}</div><div class="row"><span class="chip ${STATE_CHIP[inf.state]}">${STATE_LABEL[inf.state]}</span>${inf.state !== 'new' ? `<button class="chip line" data-train="${sk}">▶</button>` : ''}</div></div>`; }).join('')}</div>`).join('')}`;
   $$('[data-train]').forEach(b => b.onclick = () => startSession('skill:' + b.dataset.train));
   $$('[data-help]').forEach(b => b.onclick = () => helpRequest(b.dataset.help));
 }
@@ -800,7 +775,7 @@ function viewMore(app) {
     <h2>Cartes de secours</h2>
     <div class="list">${C.cards.map(c => `<details class="card helpcard"><summary><span class="ic">${esc(c.icon)}</span>${esc(c.title)}</summary><div class="body">${rich(c.body)}</div></details>`).join('')}</div>
     <h2>Diagnostic</h2>
-    <button class="li" id="diag"><div><b>${S.diag.done ? 'Refaire le diagnostic' : S.diag.idx ? 'Reprendre le diagnostic' : 'Faire le diagnostic'}</b><div class="meta">8 questions, facultatif, interrompable</div></div><span class="chip">${S.diag.done ? 'fait' : S.diag.idx + '/' + C.meta.diagnostic.length}</span></button>
+    <button class="li" id="diag"><div><b>${S.diag.done ? 'Refaire le diagnostic' : S.diag.idx ? 'Reprendre le diagnostic' : 'Faire le diagnostic'}</b><div class="meta">${C.meta.diagnostic.length} questions, facultatif, interrompable</div></div><span class="chip">${S.diag.done ? 'fait' : S.diag.idx + '/' + C.meta.diagnostic.length}</span></button>
     <h2>🎨 Dessins et animations pour comprendre</h2>
     <p class="muted small">À ouvrir avec Internet. Chaque fiche dit quoi essayer.</p>
     <div class="list">${(C.visuels || []).map(visuCard).join('')}</div>
@@ -836,14 +811,20 @@ function exportData() {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   S.lastExport = Date.now(); save(); toast('Sauvegarde exportée');
 }
+/* Import : rien n'est remplacé tant que la sauvegarde n'est pas lisible et compatible. Copie de l'ancienne progression gardée. */
+function checkImport(str) {
+  let o; try { o = JSON.parse(str); } catch (e) { return { err: 'Ce texte n’est pas une sauvegarde Déclic Maths (JSON illisible). Ta progression n’a pas changé.' }; }
+  if (!o || o.app !== 'declic-maths' || !o.data) return { err: 'Ce fichier n’est pas une sauvegarde Déclic Maths. Ta progression n’a pas changé.' };
+  if (!validSave(o.data)) return { err: 'Sauvegarde incomplète ou abîmée (version ou tentatives manquantes). Ta progression n’a pas changé.' };
+  if (o.data.v > DATA_VERSION) return { err: `Sauvegarde faite avec une version plus récente de l’appli (données v${o.data.v}, appli v${DATA_VERSION}) : mets l’appli à jour. Ta progression n’a pas changé.` };
+  return { data: migrate(JSON.parse(JSON.stringify(o.data))) };
+}
 function importString(str) {
-  try {
-    const o = JSON.parse(str);
-    if (o.app !== 'declic-maths' || !o.data || typeof o.data.v !== 'number') throw new Error('format');
-    if (o.data.v > DATA_VERSION) return toast('Sauvegarde d’une version plus récente : mets l’appli à jour');
-    if (!confirm('Remplacer la progression de cet appareil par cette sauvegarde ?')) return;
-    S = migrate(o.data); save(); toast('Progression importée ✓'); go('home');
-  } catch (e) { toast('Ce fichier n’est pas une sauvegarde Déclic Maths'); }
+  const r = checkImport(str);
+  if (r.err) { toast(r.err); return false; }
+  if (!confirm('Remplacer la progression de cet appareil par cette sauvegarde ?')) return false;
+  try { localStorage.setItem(STORE_KEY + '-avant-import', JSON.stringify(S)); } catch (e) {}
+  S = r.data; save(); toast('Progression importée ✓'); go('home'); return true;
 }
 
 /* ---------------- Hors ligne (service worker) ---------------- */
@@ -889,6 +870,7 @@ async function boot() {
     }
     const fond = await get('content/fondations.json').catch(() => null);
     if (fond && Array.isArray(fond.modules)) fondRegister(fond);
+    if (F) diagRegister(await get('content/diagnostic.json').catch(() => null));
   } catch (e) {
     $('#app').innerHTML = `<div class="card"><h3>Contenu introuvable</h3><p>Ouvre l’appli une première fois avec Internet pour la mettre en cache.</p></div>`; return;
   }

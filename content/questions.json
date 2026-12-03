@@ -68,7 +68,8 @@
     "table": { "name": "y", "start": 1, "values": [5, 2, 8, 1, 9] },
     "prompt": "Calcule $@sum{i=2}{4} y_i$.",
     "answer": 11,
-    "traps": { "16": "Tu as pris $y_1$ à $y_3$. La somme commence à $i = 2$.", "25": "Tu as tout additionné. Seules les lignes 2 à 4 comptent." },
+    "traps": { "16": "Tu as pris $y_1$ à $y_3$. La somme commence à $i = 2$.", "25": "Tu as tout additionné. Seules les lignes 2 à 4 comptent.", "9": "$2 + 3 + 4 = 9$ additionne les numéros des lignes. On additionne les valeurs $y_2$, $y_3$, $y_4$." },
+    "trapSkill": { "9": "f-idx-value" },
     "hint": "Écris d'abord $y_2 + y_3 + y_4$, puis remplace par les valeurs.",
     "steps": ["$@sum{i=2}{4} y_i = y_2 + y_3 + y_4$", "$= 2 + 8 + 1$", "$= 11$"]
   },
