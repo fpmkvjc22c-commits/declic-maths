@@ -6809,7 +6809,7 @@
                 "lines": [
                   "Données dépliées : $4, 6, 6, 6, 8, 8$ (6 matchs).",
                   "Somme : $4 × 1 + 6 × 3 + 8 × 2 = 38$.",
-                  "Moyenne : $@bar{x} = @frac{@sum n_i x_i}{@sum n_i} = @frac{38}{6} = @frac{19}{3} ≈ 6,33$ points."
+                  "Moyenne : $@bar{x} = @frac{@sum n_i x_i}{@sum n_i}$ $= @frac{38}{6} = @frac{19}{3}$ $≈ 6,33$ points."
                 ]
               },
               "body": "Le numérateur additionne toutes les données : c’est la somme simple de la liste dépliée. Le dénominateur compte toutes les données : l’effectif total, 6, et non les 3 lignes. Deux tableaux différents peuvent partager la même moyenne : 1 match à 4 et 1 match à 8 donnent 6, comme 5 matchs à 6. La moyenne seule ne dit donc pas comment les données sont réparties."

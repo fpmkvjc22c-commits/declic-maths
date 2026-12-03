@@ -186,7 +186,7 @@ try {
 
   // 7. Parcours Indices → Σ → moyenne relié au module Langage
   await ev(`go('path')`);
-  const links = await ev(`[...document.querySelectorAll('[data-flesson]')].map(b => b.dataset.flesson)`);
+  const links = await ev(`[...document.querySelectorAll('.flinks [data-flesson]')].map(b => b.dataset.flesson)`);
   ok(JSON.stringify(links) === JSON.stringify(['b3-indice', 'b3-sigma', 'b3-moyenne', 'b3-enonce']), `Carte du parcours : bandeau des 4 activités de langage (${links})`);
   await click('[data-flesson="b3-moyenne"]');
   ok(await ev(`S.session.mode === 'lesson:b3-moyenne'`), 'Le bandeau ouvre l’activité');

@@ -1,6 +1,24 @@
 # Point de reprise — chantier « Fondations interactives »
 
-**Lot 5 terminé (2026-12-03, Claude), branche `claude/fondations-interactives`.** Rien n'est publié. Lot 1 = `6ee7eca`, lot 2 = `b599a8b`, lot 3 = `0e83571`, lot 4 = `9f6b436`.
+## Lot 6 — recette finale et version 0.5.0 (2026-12-03, Claude)
+Branche `claude/recette-finale`, partie du lot 5 (`faf94cf`). `APP_VERSION` 0.5.0, cache `declic-maths-v0.5.0`. Deux retouches reprises de la session du lot 5 : formule de `c1-ponderee#s3` coupée (débordait à 320 px), sélecteur du bandeau de `e2e-lot3.mjs`.
+
+**Vérifié automatiquement**
+- `check-fondations.mjs` : 39 leçons, 127 exercices de transfert/réserve, 0 erreur. `check-content.mjs` : 2 987 contrôles, 0 erreur.
+- Recalcul indépendant en Python, avec des fractions exactes, hors du validateur JS : 121 réponses numériques recalculées depuis leur calcul, 12 statistiques recalculées depuis les données (moyenne, médiane, variance par $n$, effectif, fréquence, écart). Pour chaque leçon : un transfert, au moins 2 réserves distinctes, aucun piège égal à la réponse. 0 erreur.
+- `scripts/recette-lot6.mjs` (Chrome sans fenêtre, vrais clics, toucher émulé, site servi sous `/declic-maths/`) : les 39 activités s'ouvrent par Parcours → Fondations interactives ; passage de la v0.4.0, avec des données, à la nouvelle version (migration v1 → v2, horodatages, jours locaux, examen et séance gardés, ancien cache supprimé) ; mise à jour arrivée pendant une activité : pas de rechargement, bandeau à la sortie, reprise à la même étape ; 20/20 fichiers précachés, manifeste et portée relatifs à `/declic-maths/` ; serveur coupé, onglet fermé puis rouvert : activité finie, erreur expliquée, correction déroulée, révision du lendemain jouée, données gardées au retour en ligne ; import d'un vrai fichier exporté par la v0.4.0, refus d'une sauvegarde abîmée ; jour local et compte à rebours justes à Paris, Los Angeles et Kiritimati autour de minuit ; 320, 360, 390 et 1 280 px sans débordement, texte ≥ 12 px, cibles tactiles ≥ 32 px, Tab + Entrée avec contour de focus, mouvement réduit, zoom permis.
+
+**Vérifié à la main** : les 60 questions notées des 12 ponts (lot 5), énoncé, réponse, pièges et correction ; bornes de Σ dites incluses ; réponses non décimales demandées en valeur exacte ou fraction ; base des pourcentages nommée.
+
+**Vérifié sur échantillon** : 16 exercices des lots 1 à 4 tirés au hasard, refaits à la main, tous justes. Le contenu Tilt réutilisé (523 réponses) n'est pas recalculé ici : il a été comparé à sa source par `convert_tilt.py` en v0.2.0.
+
+**Non vérifié** : Safari/WebKit (pas de Xcode ni de pilote Safari sur le Mac) et iPhone réel. Test restant sur iPhone : Safari → adresse publique → Partager → Sur l'écran d'accueil → ouvrir l'app → faire 2 étapes de « Pourquoi deux fractions peuvent être égales » → mode avion → fermer l'app (balayer) → la rouvrir → reprendre → répondre → réactiver Internet → vérifier Plus › À propos : « v0.5.0 » et « Prêt hors ligne ».
+
+**Tests de bout en bout** : lancés un par un sur le code final : `e2e.mjs` 33/33, `e2e-fondations.mjs` 61/61, `e2e-lot2.mjs` 87/87, `e2e-lot3.mjs` 61/61, `e2e-lot4.mjs` 88/88, `e2e-lot5.mjs` 101/101, `recette-lot6.mjs` 63/63. Lancés à six en parallèle, les tests lot 3 à 5 échouent sur des délais (accueil > 8 s) ou se bloquent : ce n'est pas un défaut de l'appli, mais lancez-les un par un. Les ports sont fixes : deux sessions qui testent en même temps se gênent.
+
+**Publication** : ce commit est poussé sur `main` (GitHub Pages, source `main` /). L'adresse vérifiée et le commit publié sont notés dans la mémoire commune (`Projets en cours.md`).
+
+**Lot 5 terminé (2026-12-03, Claude), branche `claude/fondations-interactives`, commit `faf94cf`.** Lot 1 = `6ee7eca`, lot 2 = `b599a8b`, lot 3 = `0e83571`, lot 4 = `9f6b436`.
 
 ## Lot 5 — 12 ponts vers les cours (39 activités en tout)
 - **C1 Statistics** : `c1-tableau` (valeur, effectif, fréquence), `c1-ponderee` (moyenne pondérée, pivot d'équilibre), `c1-mediane` (une valeur extrême bouge), `c1-dispersion` (même moyenne, écarts, variance).
