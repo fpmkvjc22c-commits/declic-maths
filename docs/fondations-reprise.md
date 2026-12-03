@@ -1,6 +1,34 @@
 # Point de reprise — chantier « Fondations interactives »
 
-**Lot 4 terminé (2026-12-03, Claude + Codex), branche `claude/fondations-interactives`.** Rien n'est publié. Lot 1 = `6ee7eca`, lot 2 = `b599a8b`, lot 3 = `0e83571`.
+**Lot 5 terminé (2026-12-03, Claude), branche `claude/fondations-interactives`.** Rien n'est publié. Lot 1 = `6ee7eca`, lot 2 = `b599a8b`, lot 3 = `0e83571`, lot 4 = `9f6b436`.
+
+## Lot 5 — 12 ponts vers les cours (39 activités en tout)
+- **C1 Statistics** : `c1-tableau` (valeur, effectif, fréquence), `c1-ponderee` (moyenne pondérée, pivot d'équilibre), `c1-mediane` (une valeur extrême bouge), `c1-dispersion` (même moyenne, écarts, variance).
+- **C2 Foundations** : `c2-ensembles` (∈ / ⊂), `c2-quantif` (∀ / ∃, négation), `c2-implication` (réciproque, contre-exemple 6), `c2-contrex` (exemple ≠ preuve, argument général).
+- **C3 Linear Algebra I** : `c3-vecteur` (composantes = arrivée − départ), `c3-combinaison` (coefficients nul et négatif, colinéarité), `c3-matrice` (lignes × colonnes, $a_{ij}$, produit matrice × vecteur), `c3-systeme` (vérifier dans les deux équations, parallèles = aucune solution, confondues).
+- Chaque pont : prérequis reliés (affichés « S'appuie sur » dans l'objectif), manipulation, transfert autonome, 2 variantes de révision, compétence `f-…` dédiée. 127 exercices de transfert/réserve au total (39 transferts + 88 réserves).
+- **Conventions** : variance = division par $n$ (manuel MAT11-5), écrite dans chaque consigne et chaque correction qui parle de variance ; le validateur l'exige. Médiane : moyenne des deux valeurs centrales si $n$ pair.
+- **Rattachement au programme** : champ `bridge` (chapitre de `content/programme.json`). 10 ponts « notion présente dans le manuel du cours, à confirmer avec le prof », 2 « à confirmer » (tableau d'effectifs et moyenne pondérée : absents du manuel MAT11-5). Références précises dans `prive/rattachements-lot5.md` (non versé). Sur l'onglet Parcours, chaque chapitre de la carte affiche ses ponts.
+- **Moteur** : `plane` reçoit des flèches et des droites $ax + by = c$ dont les champs peuvent être des expressions ; `numline` des points calculés et des repères (moyenne, médiane) ; nouveau modèle `mat`. Symboles ⊂, ∉, ∅ et accolades. Format détaillé : section « Lot 5 » de `docs/fondations-contenu.md`.
+- Validateur : statistiques recalculées depuis les données (champ `stat`), convention de variance, flèches dans le repère pour tous les états atteignables, ponts reliés à la carte ; 8 fautes injectées exprès, toutes détectées.
+
+## Tests du lot 5 (03/12)
+- `node scripts/check-fondations.mjs` → 39 leçons, 127 exercices, 0 erreur ; 8/8 fautes injectées détectées.
+- `node scripts/check-content.mjs` → 2 987 contrôles, 0 erreur.
+- Recalcul indépendant (Python) des réponses d'algèbre linéaire et de logique : 15/15. Statistiques : recalculées par le validateur depuis les données.
+- `node scripts/e2e-lot5.mjs <dossier-neuf>` (premier lancement) → 95 réussis, 6 échoués, tous dus à une seule cause : une formule longue de `c3-combinaison` ne passait pas à la ligne et élargissait l'écran. Corrigé (formules coupées, 6 au total) ; **le relancement après correction n'est pas encore fait au moment du commit.** Ce qui passait déjà : trois trajets complets des bases jusqu'à Statistics et Foundations, contrôles ciblés (pivot d'équilibre, « divisé par le nombre de lignes » + détour, médiane, variance n − 1 refusée avec explication, ensembles, contre-exemple, flèches, matrice ligne 3 refusée, point sur une seule droite), carte du programme, hors ligne.
+- Anciens tests après mise à jour des totaux (27 → 39) : `e2e.mjs` 33/33, `e2e-fondations.mjs` 61/61, `e2e-lot2.mjs` 87/87 ; `e2e-lot3.mjs` et `e2e-lot4.mjs` en cours au moment du commit.
+- Non testé : Safari, iPhone réel.
+
+## En suspens après le lot 5
+- Relancer `e2e-lot5.mjs` (profil neuf) et finir `e2e-lot3/4`.
+- Problèmes de synthèse reliant plusieurs ponts (prévus dans le kit) : non faits, hors du périmètre demandé.
+- Questions aux profs : voir `prive/rattachements-lot5.md`.
+- `APP_VERSION` / cache du service worker toujours inchangés (lot 6).
+
+---
+
+# Archive : lot 4 (2026-12-03, Claude + Codex, commit `9f6b436`)
 
 ## Ce qui existait avant le lot 4
 - 27 activités : 14 du socle (A1–A3, lot 2) et 13 du lot 3 (B1 algèbre, B2 graphiques et fonctions, B3 langage des maths : indices, Σ, moyenne, énoncés). Format : `docs/fondations-contenu.md`.
@@ -41,4 +69,4 @@
 - Branche non poussée : session locale.
 
 ## Reprise
-Lot suivant : lot 5. Logique de suivi dans `suivi.js` (chargé après `app.js`), état dans `app.js` (`freshState`, `migrate`). Pour toute nouvelle question de diagnostic ou étiquette de piège, voir la section « Lot 4 » de `docs/fondations-contenu.md`, puis relancer les commandes ci-dessus. Les tests e2e utilisent un profil Chrome neuf à chaque lancement (sinon le service worker sert l'ancien code).
+Lot suivant : lot 6 (recette finale et publication). Logique de suivi dans `suivi.js` (chargé après `app.js`), état dans `app.js` (`freshState`, `migrate`). Pour toute nouvelle question de diagnostic ou étiquette de piège, voir la section « Lot 4 » de `docs/fondations-contenu.md`, puis relancer les commandes ci-dessus. Les tests e2e utilisent un profil Chrome neuf à chaque lancement (sinon le service worker sert l'ancien code).

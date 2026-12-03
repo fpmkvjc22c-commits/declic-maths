@@ -45,3 +45,24 @@ Dans `content/meta.json`, un parcours peut lister des activités en appui : `"fo
 
 ### Correspondance avec l'ancien fil (`LEGACY_SKILL` dans `suivi.js`)
 - `idx-read` → `f-idx-value`, `sigma-bounds` → `f-sigma-select`, `sigma-expand` → `f-sigma-sum` : même savoir-faire, les preuves anciennes comptent. Les autres (`mean`, `sigma-count`, `fractions`…) ne sont pas reprises : leurs exercices mélangent plusieurs savoir-faire.
+
+## Lot 5 — ponts vers les cours (modules C1, C2, C3)
+
+### Leçon-pont
+- `bridge` : `{ course, chapter, title, status }`. `chapter` est un identifiant de `content/programme.json` ; `course` et `title` doivent reprendre `matiere` et `titre_fr` de ce chapitre (contrôlé). `status` : `manuel` (notion trouvée dans le manuel du cours, à confirmer avec le prof) ou `a_confirmer` (pas trouvée dans les sources). Les références précises (fichier, section) restent dans `prive/rattachements-lot5.md`, jamais dans le dépôt public.
+- Un pont a toujours au moins un prérequis (`prereq`). L’objectif de la leçon affiche le pont et « S’appuie sur : … » (✓ pour les prérequis faits) ; la carte du programme (onglet Parcours) affiche sous chaque chapitre un bouton par pont.
+- Comme pour le socle et l’algèbre, chaque compétence d’un module C a au moins 2 exercices non guidés.
+
+### Statistiques recalculées depuis les données : `stat`
+- Sur une question notée : `"stat": { "op": …, "data": [...] }` ou, pour un tableau d’effectifs, `op` seul avec `freq`. `op` : `mean`, `median`, `range`, `var` (division par $n$), `var1` (division par $n − 1$), `total` (effectif total), `wsum` (Σ effectif × valeur), `pct` (fréquence en % de `value`), `dev` (écart `value` − moyenne).
+- Le validateur recalcule en fractions exactes depuis les données, compare à `answer` (indépendamment de `calc`) et vérifie que chaque donnée figure dans l’énoncé.
+- **Variance** : toute question notée qui parle de variance doit écrire sa convention (« on divise par $n$ », « division par $n − 1$ »…) dans la consigne **et** dans la correction (`steps`). Avec `op: var`, la consigne doit dire « par $n$ » ; avec `var1`, « $n − 1$ ». Convention par défaut de l’appli = manuel MAT11-5 : division par $n$.
+
+### Modèles étendus
+- `plane` : `arrows` [{x, y, dx, dy, label, cls}] (flèches, `cls` : `u`, `v`, `ghost`) et `lines` [{a, b, c, label, cls}] (droite $ax + by = c$ coupée au cadre). **Un champ texte est une expression** du modèle (ex. `"dx": "2 * a"`), recalculée après chaque geste ; le validateur vérifie que les flèches restent dans le repère dans tous les états atteignables.
+- `numline` : un point peut avoir `e` (expression) au lieu de `v` ; `marks` [{label, v}] = repères sous l’axe (moyenne, médiane…), `v` pouvant être une expression.
+- `mat` : `name`, `rows` (lignes), `hr`/`hc` (ligne/colonne mises en avant, à partir de 1), `x` (vecteur colonne affiché à droite pour un produit).
+- Symboles ajoutés dans les formules : `@subset` ⊂, `@notin` ∉, `@empty` ∅, `@lb` / `@rb` pour les accolades d’un ensemble (`$@lb 1, 2 @rb$`).
+
+### Vérifier
+`node scripts/check-fondations.mjs` (dont 8 fautes injectées exprès pour le lot 5), puis `node scripts/e2e-lot5.mjs <dossier-neuf>` : trois trajets complets des bases jusqu’à chaque cours sur un profil neuf, contrôles ciblés, 320 px, hors ligne.

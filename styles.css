@@ -438,3 +438,24 @@ h1 em, h2 em, h3 em { font-style: italic; color: var(--amber); font-weight: 400;
 .detour { margin-top: 10px; padding-top: 10px; border-top: 1px dashed currentColor; }
 .detour .btn { margin-top: 8px; }
 .evid { margin-top: 2px; }
+
+/* ---------- Lot 5 : ponts vers les cours (vecteurs, droites, matrices, repères de moyenne) ---------- */
+.fbridge { margin: 6px 0; padding: 6px 10px; border-radius: var(--r-s); background: var(--yellow-soft); }
+.fbr { flex-wrap: wrap; gap: 6px; margin: -2px 0 10px; }
+.fbr .chip { cursor: pointer; }
+.pl-vec { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.pl-vh { fill: var(--ink); }
+.pl-vec.u { stroke: var(--amber); } .pl-vh.u, .pl-pl.u { fill: var(--amber); }
+.pl-vec.v { stroke: var(--ko); } .pl-vh.v, .pl-pl.v { fill: var(--ko); }
+.pl-vec.ghost { stroke: var(--muted); stroke-dasharray: 5 4; } .pl-vh.ghost { fill: var(--muted); }
+.pl-line { stroke: var(--ink); stroke-width: 2.4; }
+.pl-line.u { stroke: var(--amber); } .pl-line.v { stroke: var(--ko); stroke-dasharray: 8 5; }
+.nl-mk2 { fill: var(--ink); }
+.nl-ml { font: 700 12px var(--font); fill: var(--ink); text-anchor: middle; }
+.fmat { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 10px 6px; }
+.fmat .mname { font: 700 18px var(--font); }
+.mtab { border-collapse: separate; border-spacing: 2px; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); border-radius: 6px; padding: 2px 4px; }
+.mtab td { min-width: 34px; height: 32px; text-align: center; font: 600 17px var(--font); border-radius: 6px; }
+.mtab td.hr, .mtab td.hc { background: var(--yellow-soft); }
+.mtab td.hit { background: var(--sun2); outline: 2px solid var(--ink); }
+.pl-pl, .nl-ml { paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }

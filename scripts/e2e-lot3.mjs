@@ -107,7 +107,7 @@ try {
   ok(ids.length === 13, `13 micro-leçons dans B1–B3 (${ids.join(', ')})`);
   ok(await ev(`F.modules.find(m => m.id === 'B1').lessons.length === 5 && F.modules.find(m => m.id === 'B2').lessons.length === 4 && F.modules.find(m => m.id === 'B3').lessons.length === 4`), 'Répartition 5 algèbre · 4 graphiques · 4 langage');
   ok(ids.includes('b1-balance') && ids.includes('b3-sigma'), 'Les deux pilotes font partie du lot');
-  ok(await ev(`F.order.length === 27`), '27 activités en tout (14 socle + 13 lot 3)');
+  ok(await ev(`F.order.length === 39`), '39 activités en tout (14 socle + 13 lot 3 + 12 ponts du lot 5)');
 
   // 2. Repère : axe qui ne part pas de 0
   await openLesson('b2-axes'); await playUntil('b2-axes#s2');
@@ -216,7 +216,7 @@ try {
   // 9. Hors connexion : lot 3 en cache, manipulation et variantes de révision
   await ev(`go('home')`); await stopServer();
   await send('Page.reload'); await waitFor(`!!document.querySelector('#go')`, 8000);
-  ok(await ev(`document.body.innerText.includes('Prêt hors ligne') && F.order.length === 27`), 'Serveur coupé : 27 activités chargées depuis le cache');
+  ok(await ev(`document.body.innerText.includes('Prêt hors ligne') && F.order.length === 39`), 'Serveur coupé : 39 activités chargées depuis le cache');
   await openLesson('b2-fonction'); await playUntil('b2-fonction#s2'); await click('#stage [data-a="1"]');
   ok(await ev(`S.session.cur.fs.st.vx === 5`), 'Hors ligne : la droite verticale se déplace');
   await click('#quit'); await click('#tabs [data-tab="progress"]');

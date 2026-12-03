@@ -33,7 +33,19 @@
     "f-prop-unit": {"title": "Trouver un taux unitaire (revenir à 1)", "lesson": "a3-unitaire", "prereq": []},
     "f-prop-recognize": {"title": "Reconnaître une situation proportionnelle", "lesson": "a3-proportion", "prereq": ["f-prop-unit"]},
     "f-pct-reference": {"title": "Choisir la valeur de référence d’un pourcentage", "lesson": "a3-reference", "prereq": ["f-pct-convert"]},
-    "f-pct-successive": {"title": "Enchaîner des évolutions en multipliant les coefficients", "lesson": "a3-successives", "prereq": ["f-pct-reference"]}
+    "f-pct-successive": {"title": "Enchaîner des évolutions en multipliant les coefficients", "lesson": "a3-successives", "prereq": ["f-pct-reference"]},
+    "f-stat-freq": {"title": "Lire valeur, effectif et fréquence dans un tableau", "lesson": "c1-tableau", "prereq": ["f-pct-convert"]},
+    "f-stat-wmean": {"title": "Calculer une moyenne pondérée par les effectifs", "lesson": "c1-ponderee", "prereq": ["f-stat-freq", "f-mean-count"]},
+    "f-stat-median": {"title": "Trouver la médiane et la comparer à la moyenne", "lesson": "c1-mediane", "prereq": ["f-mean-count"]},
+    "f-stat-spread": {"title": "Comparer des dispersions : écarts, variance en divisant par n", "lesson": "c1-dispersion", "prereq": ["f-stat-median", "f-num-move"]},
+    "f-set-member": {"title": "Distinguer élément (∈) et sous-ensemble (⊂)", "lesson": "c2-ensembles", "prereq": ["f-alg-enonce"]},
+    "f-logic-quant": {"title": "Tester « pour tout » et « il existe » sur un ensemble fini", "lesson": "c2-quantif", "prereq": ["f-set-member", "f-alg-subst"]},
+    "f-logic-impl": {"title": "Distinguer une implication de sa réciproque", "lesson": "c2-implication", "prereq": ["f-logic-quant"]},
+    "f-logic-proof": {"title": "Réfuter par un contre-exemple, justifier en général", "lesson": "c2-contrex", "prereq": ["f-logic-impl", "f-alg-distrib"]},
+    "f-vec-comp": {"title": "Lire les composantes d’un vecteur (arrivée moins départ)", "lesson": "c3-vecteur", "prereq": ["f-table-point", "f-num-move"]},
+    "f-vec-comb": {"title": "Combiner deux vecteurs avec des coefficients", "lesson": "c3-combinaison", "prereq": ["f-vec-comp", "f-alg-subst"]},
+    "f-mat-dim": {"title": "Lire la taille d’une matrice et faire un produit matrice × vecteur", "lesson": "c3-matrice", "prereq": ["f-vec-comb", "f-idx-value"]},
+    "f-sys-check": {"title": "Vérifier une solution dans les deux équations d’un système", "lesson": "c3-systeme", "prereq": ["f-alg-subst", "f-table-point"]}
   },
   "modules": [
     {
@@ -6324,6 +6336,2831 @@
               "steps": [
                 "Durée : $12 ÷ 24 = 0,5$ h.",
                 "$0,5 × 60 = 30$ minutes."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "title": "Statistics : lire et résumer des données",
+      "group": "Ponts vers les cours · Statistics",
+      "lessons": [
+        {
+          "id": "c1-tableau",
+          "title": "Lire valeur, effectif et fréquence",
+          "goal": "Dire à quelle question répond chaque colonne d’un tableau, trouver l’effectif total et écrire une fréquence en fraction ou en pourcentage.",
+          "minutes": 6,
+          "prereq": [
+            "a3-ecritures"
+          ],
+          "skills": [
+            "f-stat-freq"
+          ],
+          "bridge": {
+            "course": "Statistics",
+            "chapter": "stat-moyenne",
+            "title": "Tendance centrale",
+            "status": "a_confirmer"
+          },
+          "card": {
+            "intuition": "Un tableau d’effectifs est une liste rangée : au lieu d’écrire trois fois 6, on écrit 6 une fois et 3 à côté.",
+            "body": "La colonne des valeurs répond à « quel résultat ? », celle des effectifs à « combien de fois ? ». L’effectif total est la somme des effectifs, pas le nombre de lignes. La fréquence d’une valeur vaut son effectif divisé par l’effectif total. Elle s’écrit en fraction, en décimal ou en pourcentage. Toutes les fréquences ensemble font 1, soit 100 %."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Une équipe note les points marqués à chaque match. Combien de matchs le tableau résume-t-il ?",
+              "model": {
+                "kind": "ratio",
+                "rows": [
+                  [
+                    "points marqués",
+                    4,
+                    6,
+                    8
+                  ],
+                  [
+                    "nombre de matchs",
+                    1,
+                    3,
+                    2
+                  ]
+                ]
+              },
+              "options": [
+                "3 matchs, un par colonne.",
+                "6 matchs.",
+                "18 matchs."
+              ],
+              "expect": 1,
+              "after": "Compte les matchs barre par barre pour vérifier."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Chaque barre montre un effectif. Compte les matchs en ajoutant les effectifs ligne par ligne.",
+              "model": {
+                "kind": "bars",
+                "items": [
+                  {
+                    "label": "4 points",
+                    "v": 1
+                  },
+                  {
+                    "label": "6 points",
+                    "v": 3
+                  },
+                  {
+                    "label": "8 points",
+                    "v": 2
+                  }
+                ],
+                "max": 4,
+                "unit": "match(s)",
+                "k": 0,
+                "tot": 0,
+                "mode": "",
+                "hi": -1
+              },
+              "actions": [
+                {
+                  "label": "Ajouter les matchs de la ligne suivante",
+                  "do": {
+                    "tot": "tot + items[k].v",
+                    "hi": "k",
+                    "k": "k + 1",
+                    "mode": "''"
+                  },
+                  "guard": "k < items.length",
+                  "refuse": "Tu as déjà ajouté les trois lignes."
+                },
+                {
+                  "label": "Compter les lignes du tableau",
+                  "do": {
+                    "mode": "'lignes'"
+                  }
+                },
+                {
+                  "label": "Additionner les points 4 + 6 + 8",
+                  "do": {
+                    "mode": "'valeurs'"
+                  }
+                }
+              ],
+              "checks": [
+                {
+                  "if": "mode === 'lignes'",
+                  "msg": "3 compte les lignes, c’est-à-dire les résultats différents. Une ligne peut regrouper plusieurs matchs : regarde la longueur des barres."
+                },
+                {
+                  "if": "mode === 'valeurs'",
+                  "msg": "4 + 6 + 8 = 18 additionne des points, pas des matchs. « Combien de matchs ? » se lit dans la colonne des effectifs."
+                }
+              ],
+              "say": "[[k ? 'Matchs comptés : ' + tot + ' (lignes 1 à ' + k + ').' : 'Aucun match compté.']]",
+              "goal": "k === 3 && mode === ''",
+              "recall": "s1",
+              "hint": "Ajoute l’effectif de chaque ligne : 1, puis 3, puis 2.",
+              "reveal": "6 matchs en tout : $1 + 3 + 2 = 6$. La ligne « 6 points » compte trois matchs, parce que trois matchs ont fini sur 6 points."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Écris une fréquence",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "Effectif total : $N = 1 + 3 + 2 = 6$ matchs.",
+                  "Fréquence de « 6 points » : $@frac{3}{6} = @frac{1}{2} = 0,5$, soit 50 % des matchs.",
+                  "Contrôle : $@frac{1}{6} + @frac{3}{6} + @frac{2}{6} = 1$, soit 100 %."
+                ]
+              },
+              "body": "Une fréquence compare l’effectif d’une valeur à l’effectif total. Dis toujours de quoi c’est la fréquence : « 50 % des matchs », pas seulement « 50 % ». Les fréquences de toutes les valeurs doivent faire 1, soit 100 %."
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-stat-freq",
+              "prompt": "Dans ce tableau de notes, à quelle question répond la ligne « effectif » ?",
+              "model": {
+                "kind": "ratio",
+                "rows": [
+                  [
+                    "note",
+                    10,
+                    12,
+                    15
+                  ],
+                  [
+                    "effectif",
+                    4,
+                    5,
+                    1
+                  ]
+                ]
+              },
+              "options": [
+                "Quelle note a été obtenue ?",
+                "Combien d’élèves ont obtenu cette note ?",
+                "Quelle est la moyenne de la classe ?",
+                "Combien de notes différentes y a-t-il ?"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "C’est le rôle de la ligne « note », celle des valeurs.",
+                "2": "Le tableau ne donne pas la moyenne : il faudrait la calculer.",
+                "3": "Les notes différentes se comptent avec les colonnes : il y en a 3. L’effectif dit combien de fois chaque note revient."
+              },
+              "hint": "Lis la ligne comme une réponse à « combien de fois ? » ou à « quoi ? ».",
+              "steps": [
+                "La ligne « note » donne les valeurs.",
+                "La ligne « effectif » dit combien d’élèves ont chaque note : 4 élèves ont 10, par exemple."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-stat-freq",
+              "prompt": "Des élèves ont noté leur temps de trajet, en minutes. Quel pourcentage des élèves met 20 minutes ?",
+              "freq": {
+                "values": [
+                  10,
+                  20,
+                  30
+                ],
+                "counts": [
+                  5,
+                  12,
+                  3
+                ]
+              },
+              "stat": {
+                "op": "pct",
+                "value": 20
+              },
+              "answer": "60",
+              "calc": "12/20*100",
+              "answerLabel": "60 %",
+              "traps": {
+                "12": "12 est l’effectif : le nombre d’élèves. Divise-le par l’effectif total.",
+                "0.6": "0,6 est la bonne fréquence en décimal. La consigne demande un pourcentage : multiplie par 100.",
+                "20": "20 est la valeur (20 minutes), pas sa fréquence.",
+                "400": "Tu as divisé par le nombre de lignes, 3. Divise par l’effectif total : 20 élèves."
+              },
+              "trapSkill": {
+                "400": "f-mean-count"
+              },
+              "hint": "Effectif de la valeur ÷ effectif total, puis × 100.",
+              "steps": [
+                "Effectif total : $5 + 12 + 3 = 20$ élèves.",
+                "Fréquence de 20 min : $@frac{12}{20} = 0,6$.",
+                "En pourcentage : $0,6 × 100 = 60$ %."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-stat-freq",
+            "prompt": "Une boulangerie note le nombre de croissants achetés par client un matin. Combien de clients le tableau compte-t-il ?",
+            "freq": {
+              "values": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "counts": [
+                7,
+                9,
+                3,
+                1
+              ]
+            },
+            "stat": {
+              "op": "total"
+            },
+            "answer": "20",
+            "calc": "7+9+3+1",
+            "answerLabel": "20 clients",
+            "traps": {
+              "4": "4 est le nombre de lignes, donc de valeurs différentes. Chaque ligne regroupe plusieurs clients.",
+              "10": "1 + 2 + 3 + 4 additionne les valeurs. Le nombre de clients se lit dans la colonne des effectifs.",
+              "38": "38 est le nombre de croissants vendus ($1 × 7 + 2 × 9 + 3 × 3 + 4 × 1$). La question porte sur les clients."
+            },
+            "hint": "Quelle colonne répond à « combien de clients ? » ?",
+            "steps": [
+              "Chaque effectif compte des clients.",
+              "Effectif total : $7 + 9 + 3 + 1 = 20$ clients."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-stat-freq",
+              "prompt": "Une classe déclare son nombre de frères et sœurs. Quel pourcentage de la classe a exactement 1 frère ou sœur ?",
+              "freq": {
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3
+                ],
+                "counts": [
+                  6,
+                  10,
+                  3,
+                  1
+                ]
+              },
+              "stat": {
+                "op": "pct",
+                "value": 1
+              },
+              "answer": "50",
+              "calc": "10/20*100",
+              "answerLabel": "50 %",
+              "traps": {
+                "10": "10 est l’effectif. Divise-le par l’effectif total, puis multiplie par 100.",
+                "0.5": "0,5 est la fréquence en décimal. Exprime-la en pourcentage.",
+                "250": "Tu as divisé par le nombre de lignes, 4. L’effectif total est $6 + 10 + 3 + 1 = 20$.",
+                "1": "1 est la valeur, pas sa fréquence."
+              },
+              "hint": "Effectif total d’abord, puis 10 sur ce total.",
+              "steps": [
+                "Effectif total : $6 + 10 + 3 + 1 = 20$.",
+                "Fréquence : $@frac{10}{20} = 0,5$, soit 50 %."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-stat-freq",
+              "prompt": "Dans une enquête auprès de 40 personnes, la réponse « oui » a une fréquence de 25 %. Combien de personnes ont répondu « oui » ?",
+              "answer": "10",
+              "calc": "40*25/100",
+              "traps": {
+                "25": "25 % est une fréquence, pas un nombre de personnes. Prends 25 % de 40.",
+                "160": "Tu as divisé 40 par 0,25. Une fréquence se multiplie par l’effectif total : $0,25 × 40$.",
+                "15": "Tu as calculé $40 − 25$. Un pourcentage se prend « de » l’effectif total : multiplie."
+              },
+              "hint": "Effectif = fréquence × effectif total.",
+              "steps": [
+                "25 % $= 0,25$.",
+                "$0,25 × 40 = 10$ personnes."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c1-ponderee",
+          "title": "Construire une moyenne pondérée",
+          "goal": "Calculer la moyenne d’un tableau d’effectifs en dépliant les données, puis avec $@frac{@sum n_i x_i}{@sum n_i}$, et la voir comme un point d’équilibre.",
+          "minutes": 7,
+          "prereq": [
+            "c1-tableau",
+            "b3-moyenne"
+          ],
+          "skills": [
+            "f-stat-wmean"
+          ],
+          "bridge": {
+            "course": "Statistics",
+            "chapter": "stat-moyenne",
+            "title": "Tendance centrale",
+            "status": "a_confirmer"
+          },
+          "card": {
+            "intuition": "Un tableau d’effectifs est une liste compressée. Pour la moyenne, on la déplie : chaque valeur compte autant de fois que son effectif.",
+            "body": "Moyenne $= @frac{n_1 x_1 + n_2 x_2 + …}{n_1 + n_2 + …}$ $= @frac{@sum n_i x_i}{@sum n_i}$. Le haut additionne toutes les données dépliées, le bas compte toutes les données : c’est l’effectif total. Diviser par le nombre de lignes est l’erreur typique, car une ligne peut contenir plusieurs données. La moyenne est le point d’équilibre : les écarts à gauche compensent exactement les écarts à droite."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Mêmes matchs : 4, 6 ou 8 points, avec 1, 3 et 2 matchs. La moyenne de points par match est…",
+              "model": {
+                "kind": "ratio",
+                "rows": [
+                  [
+                    "points",
+                    4,
+                    6,
+                    8
+                  ],
+                  [
+                    "matchs",
+                    1,
+                    3,
+                    2
+                  ]
+                ]
+              },
+              "options": [
+                "exactement 6, le milieu de 4 et 8.",
+                "un peu au-dessus de 6.",
+                "un peu en dessous de 6."
+              ],
+              "expect": 1,
+              "after": "Cherche le point d’équilibre des six matchs."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Chaque match est un poids posé sur la droite. Déplace le pivot jusqu’à l’équilibre : les écarts à gauche doivent compenser ceux de droite.",
+              "model": {
+                "kind": "numline",
+                "min": 3,
+                "max": 9,
+                "den": 3,
+                "at": 4,
+                "data": [
+                  4,
+                  6,
+                  6,
+                  6,
+                  8,
+                  8
+                ],
+                "points": [
+                  {
+                    "v": 4,
+                    "label": "4"
+                  },
+                  {
+                    "v": 6,
+                    "label": "6"
+                  },
+                  {
+                    "v": 6,
+                    "label": "6"
+                  },
+                  {
+                    "v": 6,
+                    "label": "6"
+                  },
+                  {
+                    "v": 8,
+                    "label": "8"
+                  },
+                  {
+                    "v": 8,
+                    "label": "8"
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "label": "Pivot + 1",
+                  "do": {
+                    "at": "at + 1"
+                  },
+                  "guard": "at + 1 <= 9",
+                  "refuse": "Le pivot est au bout de la droite."
+                },
+                {
+                  "label": "Pivot + un tiers",
+                  "do": {
+                    "at": "at + 1/3"
+                  },
+                  "guard": "at + 1/3 <= 9 + 1e-9",
+                  "refuse": "Le pivot est au bout de la droite."
+                },
+                {
+                  "label": "Pivot − un tiers",
+                  "do": {
+                    "at": "at - 1/3"
+                  },
+                  "guard": "at - 1/3 >= 3 - 1e-9",
+                  "refuse": "Le pivot est au début de la droite."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "Math.abs(at - 6) < 1e-9",
+                  "msg": "En 6, à gauche seul le 4 tire (écart 2) ; à droite, les deux 8 tirent $2 + 2 = 4$. Ça penche à droite : avance encore un peu."
+                },
+                {
+                  "if": "Math.abs(at - 7) < 1e-9",
+                  "msg": "Trop loin : maintenant la gauche pèse plus. Recule par tiers."
+                }
+              ],
+              "say": "Pivot en [[fmt(at)]] · écarts à gauche : [[fmt(data.filter(v => v < at).reduce((s, v) => s + at - v, 0))]] · à droite : [[fmt(data.filter(v => v > at).reduce((s, v) => s + v - at, 0))]]",
+              "goal": "Math.abs(data.reduce((s, v) => s + v - at, 0)) < 1e-9",
+              "recall": "s1",
+              "hint": "Avance du côté le plus lourd ; quand tu es proche, avance d’un tiers à la fois.",
+              "reveal": "Équilibre en $@frac{19}{3} ≈ 6,33$ : à gauche $@frac{7}{3} + 3 × @frac{1}{3} = @frac{10}{3}$, à droite $2 × @frac{5}{3} = @frac{10}{3}$. C’est la moyenne : $@frac{4 × 1 + 6 × 3 + 8 × 2}{1 + 3 + 2}$ $= @frac{38}{6} = @frac{19}{3}$."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Déplie, puis écris la formule",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "Données dépliées : $4, 6, 6, 6, 8, 8$ (6 matchs).",
+                  "Somme : $4 × 1 + 6 × 3 + 8 × 2 = 38$.",
+                  "Moyenne : $@bar{x} = @frac{@sum n_i x_i}{@sum n_i} = @frac{38}{6} = @frac{19}{3} ≈ 6,33$ points."
+                ]
+              },
+              "body": "Le numérateur additionne toutes les données : c’est la somme simple de la liste dépliée. Le dénominateur compte toutes les données : l’effectif total, 6, et non les 3 lignes. Deux tableaux différents peuvent partager la même moyenne : 1 match à 4 et 1 match à 8 donnent 6, comme 5 matchs à 6. La moyenne seule ne dit donc pas comment les données sont réparties."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-stat-wmean",
+              "prompt": "Les notes d’un petit groupe sont résumées ci-dessous. Calcule la moyenne exacte des notes.",
+              "freq": {
+                "values": [
+                  9,
+                  12,
+                  14
+                ],
+                "counts": [
+                  2,
+                  5,
+                  3
+                ]
+              },
+              "stat": {
+                "op": "mean"
+              },
+              "answer": "12",
+              "calc": "(9*2+12*5+14*3)/(2+5+3)",
+              "traps": {
+                "40": "Tu as divisé par le nombre de lignes, 3. Une ligne regroupe plusieurs élèves : divise par l’effectif total, 10.",
+                "35/3": "Tu as fait la moyenne des trois notes sans les effectifs. Cinq élèves ont 12 : cette note pèse plus.",
+                "120": "120 est la somme de toutes les notes. Il reste à diviser par le nombre d’élèves."
+              },
+              "trapSkill": {
+                "40": "f-mean-count"
+              },
+              "hint": "Multiplie chaque note par son effectif, additionne, puis divise par le nombre d’élèves.",
+              "steps": [
+                "Somme : $9 × 2 + 12 × 5 + 14 × 3$ $= 18 + 60 + 42 = 120$.",
+                "Effectif total : $2 + 5 + 3 = 10$.",
+                "Moyenne : $@frac{120}{10} = 12$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-stat-wmean",
+            "prompt": "Un club compte les buts marqués à chaque match de la saison. Quelle est la moyenne de buts par match ?",
+            "freq": {
+              "values": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "counts": [
+                3,
+                4,
+                2,
+                1
+              ]
+            },
+            "stat": {
+              "op": "mean"
+            },
+            "answer": "11/10",
+            "calc": "(0*3+1*4+2*2+3*1)/(3+4+2+1)",
+            "answerLabel": "1,1 but par match",
+            "traps": {
+              "11/4": "Tu as divisé par les 4 lignes. Le club a joué $3 + 4 + 2 + 1 = 10$ matchs.",
+              "3/2": "Tu as fait la moyenne de 0, 1, 2 et 3 sans les effectifs : quatre matchs à 1 but pèsent plus qu’un match à 3.",
+              "11": "11 est le nombre total de buts. Partage-le entre les matchs.",
+              "11/7": "Les 3 matchs sans but comptent aussi dans l’effectif total."
+            },
+            "trapSkill": {
+              "11/4": "f-mean-count"
+            },
+            "hint": "Total des buts, puis nombre de matchs.",
+            "steps": [
+              "Total des buts : $0 × 3 + 1 × 4 + 2 × 2 + 3 × 1 = 11$.",
+              "Nombre de matchs : $3 + 4 + 2 + 1 = 10$.",
+              "Moyenne : $@frac{11}{10} = 1,1$ but par match."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-stat-wmean",
+              "prompt": "En 4 jours, Inès a couru 5 km un jour, 8 km deux jours et 14 km un jour. Quelle est sa distance moyenne par jour, en km ?",
+              "stat": {
+                "op": "mean",
+                "data": [
+                  5,
+                  8,
+                  8,
+                  14
+                ]
+              },
+              "answer": "35/4",
+              "calc": "(5*1+8*2+14*1)/(1+2+1)",
+              "answerLabel": "8,75 km",
+              "traps": {
+                "9": "9 est la moyenne de 5, 8 et 14 : le jour à 8 km a été compté une seule fois au lieu de deux.",
+                "35/3": "Tu as divisé par 3 distances différentes. Il y a 4 jours.",
+                "35": "35 km est la distance totale. Partage-la entre les 4 jours."
+              },
+              "trapSkill": {
+                "35/3": "f-mean-count"
+              },
+              "hint": "Déplie : 5, 8, 8, 14.",
+              "steps": [
+                "Liste dépliée : $5, 8, 8, 14$ ; somme $35$.",
+                "Moyenne : $@frac{35}{4} = 8,75$ km."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-stat-wmean",
+              "prompt": "Une série ne contient que des 10 et des 20. Le 10 apparaît 3 fois. Combien de fois doit apparaître 20 pour que la moyenne vaille 14 ?",
+              "answer": "2",
+              "calc": "(14-10)*3/(20-14)",
+              "accept": "integer",
+              "traps": {
+                "3": "Avec trois 20, la moyenne vaudrait 15 : à effectifs égaux, l’équilibre tombe au milieu, 15. Pour 14, il faut moins de 20.",
+                "1": "Avec un seul 20 : $@frac{30 + 20}{4} = 12,5$. C’est trop bas."
+              },
+              "hint": "Pense au point d’équilibre : chaque 10 est à 4 sous la moyenne, chaque 20 à 6 au-dessus.",
+              "steps": [
+                "Écarts à gauche : $3 × (14 − 10) = 12$.",
+                "Chaque 20 compense $20 − 14 = 6$ : il en faut $12 ÷ 6 = 2$.",
+                "Contrôle : $@frac{3 × 10 + 2 × 20}{5} = @frac{70}{5} = 14$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c1-mediane",
+          "title": "Moyenne ou médiane quand une valeur extrême bouge",
+          "goal": "Trier une petite série, trouver sa médiane (effectif pair ou impair) et prévoir ce que font moyenne et médiane quand une valeur extrême s’éloigne.",
+          "minutes": 7,
+          "prereq": [
+            "b3-moyenne"
+          ],
+          "skills": [
+            "f-stat-median"
+          ],
+          "bridge": {
+            "course": "Statistics",
+            "chapter": "stat-moyenne",
+            "title": "Tendance centrale",
+            "status": "manuel"
+          },
+          "card": {
+            "intuition": "La médiane coupe la série triée en deux moitiés de même taille. Elle regarde combien de valeurs sont de chaque côté, pas à quelle distance : une valeur extrême peut s’éloigner sans la faire bouger.",
+            "body": "Trie d’abord. Si l’effectif $n$ est impair, la médiane est la valeur du milieu, au rang $@frac{n + 1}{2}$. Si $n$ est pair, c’est la moyenne des deux valeurs du milieu. La moyenne utilise toutes les valeurs : si une valeur augmente de $d$, la moyenne augmente de $@frac{d}{n}$."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Série : 3, 4, 5, 6, 7. Le 7 devient 17. Que font la moyenne et la médiane ?",
+              "options": [
+                "Les deux augmentent de 10.",
+                "La moyenne augmente, la médiane ne bouge pas.",
+                "Les deux restent à 5."
+              ],
+              "expect": 1,
+              "after": "Éloigne la dernière valeur et regarde les deux repères."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Le point rond est la dernière valeur de la série 3, 4, 5, 6, …. Éloigne-la jusqu’à 17 et suis la moyenne et la médiane.",
+              "model": {
+                "kind": "numline",
+                "min": 0,
+                "max": 20,
+                "den": 1,
+                "at": 7,
+                "points": [
+                  {
+                    "v": 3,
+                    "label": "3"
+                  },
+                  {
+                    "v": 4,
+                    "label": "4"
+                  },
+                  {
+                    "v": 5,
+                    "label": "5"
+                  },
+                  {
+                    "v": 6,
+                    "label": "6"
+                  }
+                ],
+                "marks": [
+                  {
+                    "label": "moyenne",
+                    "v": "(18 + at) / 5"
+                  },
+                  {
+                    "label": "médiane",
+                    "v": "[3, 4, 5, 6, at].sort((p, q) => p - q)[2]"
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "label": "Éloigner la valeur (+ 5)",
+                  "do": {
+                    "at": "at + 5"
+                  },
+                  "guard": "at + 5 <= 20",
+                  "refuse": "La droite s’arrête à 20."
+                },
+                {
+                  "label": "La rapprocher (− 5)",
+                  "do": {
+                    "at": "at - 5"
+                  },
+                  "guard": "at - 5 >= 2",
+                  "refuse": "On s’arrête là pour cette série."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "at === 2",
+                  "msg": "Passée sous les autres, la valeur change l’ordre : la série triée devient 2, 3, 4, 5, 6 et la médiane vaut 4. C’est le rang dans la série triée qui compte."
+                }
+              ],
+              "say": "Série triée : [[[3, 4, 5, 6, at].sort((p, q) => p - q).join(' ; ')]] · moyenne [[fmt((18 + at) / 5)]] · médiane [[fmt([3, 4, 5, 6, at].sort((p, q) => p - q)[2])]]",
+              "goal": "at >= 17",
+              "recall": "s1",
+              "hint": "Clique deux fois sur « Éloigner ».",
+              "reveal": "De 7 à 17, la moyenne passe de 5 à 7 : les 10 de plus sont partagés entre 5 valeurs ($@frac{10}{5} = 2$). La médiane reste 5 : il y a toujours deux valeurs de chaque côté."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Pair ou impair",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "Impair : $2, 9, 4, 7, 5$ → triée $2, 4, 5, 7, 9$ → médiane $5$ (3e valeur).",
+                  "Pair : $8, 1, 6, 3$ → triée $1, 3, 6, 8$ → médiane $@frac{3 + 6}{2} = 4,5$.",
+                  "Avec un effectif pair, la médiane n’est pas forcément une des données."
+                ]
+              },
+              "body": "Le premier geste est toujours de trier. Avec $n$ valeurs : si $n$ est impair, la médiane est au rang $@frac{n + 1}{2}$ ; si $n$ est pair, prends les valeurs aux rangs $@frac{n}{2}$ et $@frac{n}{2} + 1$, puis fais leur moyenne. Quand une valeur extrême tire la moyenne (salaires, prix, temps d’attente), la médiane décrit mieux une valeur typique."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-stat-median",
+              "prompt": "Trouve la médiane de la série : 12, 3, 8, 15, 5, 9.",
+              "stat": {
+                "op": "median",
+                "data": [
+                  12,
+                  3,
+                  8,
+                  15,
+                  5,
+                  9
+                ]
+              },
+              "answer": "17/2",
+              "calc": "(8+9)/2",
+              "answerLabel": "8,5",
+              "traps": {
+                "23/2": "Tu as pris les deux valeurs du milieu de la liste non triée (8 et 15). Trie d’abord.",
+                "8": "8 est une des deux valeurs centrales. Avec 6 valeurs, fais la moyenne de 8 et 9.",
+                "9": "9 est une des deux valeurs centrales. Avec 6 valeurs, fais la moyenne de 8 et 9.",
+                "26/3": "C’est la moyenne ($52 ÷ 6$), pas la médiane."
+              },
+              "hint": "Trie la série, puis repère les deux valeurs du milieu.",
+              "steps": [
+                "Série triée : $3, 5, 8, 9, 12, 15$.",
+                "6 valeurs : les rangs 3 et 4 sont au milieu, soit 8 et 9.",
+                "Médiane : $@frac{8 + 9}{2} = 8,5$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-stat-median",
+            "prompt": "Temps d’attente à un guichet, en minutes : 4, 3, 38, 2, 3. Quelle est la médiane de ces temps ?",
+            "stat": {
+              "op": "median",
+              "data": [
+                4,
+                3,
+                38,
+                2,
+                3
+              ]
+            },
+            "answer": "3",
+            "calc": "3",
+            "traps": {
+              "10": "10 est la moyenne : le 38 l’a tirée vers le haut. La médiane se lit au milieu de la série triée.",
+              "38": "Tu as pris la valeur au milieu de la liste non triée. Trie d’abord : 2, 3, 3, 4, 38."
+            },
+            "hint": "Trie, puis prends la valeur du milieu.",
+            "steps": [
+              "Série triée : $2, 3, 3, 4, 38$.",
+              "5 valeurs : la médiane est la 3e, soit 3 minutes.",
+              "La moyenne vaut 10 minutes : elle décrit mal une attente typique."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "choice",
+              "skill": "f-stat-median",
+              "prompt": "Série : 10, 11, 12, 13, 14. La plus grande valeur passe de 14 à 64. Que devient la moyenne ?",
+              "options": [
+                "Elle reste 12.",
+                "Elle augmente de 10 et vaut 22.",
+                "Elle augmente de 50 et vaut 62.",
+                "Elle vaut 13."
+              ],
+              "values": [
+                "12",
+                "22",
+                "62",
+                "13"
+              ],
+              "target": "22",
+              "answer": 1,
+              "traps": {
+                "0": "C’est la médiane qui reste 12. La moyenne utilise la valeur 64.",
+                "2": "Les 50 de plus sont partagés entre 5 valeurs : $50 ÷ 5 = 10$.",
+                "3": "Recalcule : $10 + 11 + 12 + 13 + 64 = 110$ et $110 ÷ 5 = 22$."
+              },
+              "hint": "De combien augmente la somme ? Entre combien de valeurs est-elle partagée ?",
+              "steps": [
+                "La somme passe de 60 à 110 : $+ 50$.",
+                "Moyenne : $110 ÷ 5 = 22$, soit $+ 10$. La médiane, elle, reste 12."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-stat-median",
+              "prompt": "Série de 8 valeurs déjà triées : 1, 2, 2, 4, 6, 7, 9, 20. Quelle est la médiane ?",
+              "stat": {
+                "op": "median",
+                "data": [
+                  1,
+                  2,
+                  2,
+                  4,
+                  6,
+                  7,
+                  9,
+                  20
+                ]
+              },
+              "answer": "5",
+              "calc": "(4+6)/2",
+              "traps": {
+                "4": "4 est la 4e valeur. Avec 8 valeurs, fais la moyenne des 4e et 5e : 4 et 6.",
+                "6": "6 est la 5e valeur. Avec 8 valeurs, fais la moyenne des 4e et 5e : 4 et 6.",
+                "51/8": "C’est la moyenne ($51 ÷ 8$), pas la médiane."
+              },
+              "hint": "8 valeurs : quelles sont les deux du milieu ?",
+              "steps": [
+                "Rangs du milieu : 4 et 5, soit les valeurs 4 et 6.",
+                "Médiane : $@frac{4 + 6}{2} = 5$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c1-dispersion",
+          "title": "Même moyenne, dispersion différente",
+          "goal": "Comparer deux séries de même moyenne par leurs écarts, puis calculer une variance en annonçant sa convention (division par $n$).",
+          "minutes": 8,
+          "prereq": [
+            "c1-mediane",
+            "a1-soustraction"
+          ],
+          "skills": [
+            "f-stat-spread"
+          ],
+          "bridge": {
+            "course": "Statistics",
+            "chapter": "stat-dispersion",
+            "title": "Dispersion et boîte à moustaches",
+            "status": "manuel"
+          },
+          "card": {
+            "intuition": "Deux séries peuvent avoir le même centre et des formes très différentes : la moyenne ne dit pas si les valeurs sont serrées ou éparpillées.",
+            "body": "L’écart d’une valeur à la moyenne vaut $x_i − @bar{x}$. La somme des écarts vaut toujours 0, donc on les élève au carré. Variance descriptive (convention du manuel du cours, à confirmer avec le prof) : $s^2 = @frac{1}{n} @sum (x_i − @bar{x})^2$, on divise par $n$, le nombre de valeurs. Une autre convention divise par $n − 1$ (variance corrigée, utilisée par défaut dans pandas) : annonce toujours celle que tu utilises. L’écart-type $s$ est la racine carrée de $s^2$, dans l’unité des données."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Série A : 4, 5, 6. Série B : 1, 5, 9. Laquelle a la plus grande moyenne ?",
+              "options": [
+                "A.",
+                "B.",
+                "Elles ont la même moyenne."
+              ],
+              "expect": 2,
+              "after": "Étire la série pour voir ce qui change, et ce qui ne change pas."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "La série vaut $5 − k$, $5$, $5 + k$. Écarte les valeurs jusqu’à obtenir 1, 5, 9 et suis la moyenne et la variance.",
+              "model": {
+                "kind": "numline",
+                "min": 0,
+                "max": 10,
+                "den": 1,
+                "k": 1,
+                "points": [
+                  {
+                    "e": "5 - k",
+                    "label": "x₁"
+                  },
+                  {
+                    "v": 5,
+                    "label": "x₂"
+                  },
+                  {
+                    "e": "5 + k",
+                    "label": "x₃"
+                  }
+                ],
+                "marks": [
+                  {
+                    "label": "moyenne",
+                    "v": "(5 - k + 5 + 5 + k) / 3"
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "label": "Écarter (+ 1)",
+                  "do": {
+                    "k": "k + 1"
+                  },
+                  "guard": "k + 1 <= 5",
+                  "refuse": "La droite s’arrête à 0 et 10."
+                },
+                {
+                  "label": "Resserrer (− 1)",
+                  "do": {
+                    "k": "k - 1"
+                  },
+                  "guard": "k - 1 >= 0",
+                  "refuse": "Les trois valeurs sont déjà confondues."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "k === 0",
+                  "msg": "Les trois valeurs valent 5 : aucun écart, variance 0. La dispersion mesure justement cet éparpillement."
+                }
+              ],
+              "say": "Série [[fmt(5 - k)]] ; 5 ; [[fmt(5 + k)]] · moyenne 5 · écarts [[fmt(-k)]], 0, [[fmt(k, true)]] (somme 0) · variance, en divisant par n = 3 : [[fmt(2 * k * k / 3)]]",
+              "goal": "k === 4",
+              "recall": "s1",
+              "hint": "Écarte trois fois.",
+              "reveal": "Pour 1, 5, 9 : écarts $−4, 0, +4$. Leur somme vaut 0, comme toujours ; on prend donc les carrés : $16 + 0 + 16 = 32$, puis on divise par $n = 3$. Variance $@frac{32}{3} ≈ 10,7$. Pour 4, 5, 6 : $@frac{1 + 0 + 1}{3} = @frac{2}{3}$. Même moyenne, une variance 16 fois plus grande."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Une variance s’écrit avec sa convention",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "Série $1, 5, 9$ : $@bar{x} = 5$.",
+                  "Écarts : $−4, 0, 4$ ; carrés : $16, 0, 16$ ; somme $32$.",
+                  "Convention du cours, division par $n = 3$ : $s^2 = @frac{32}{3} ≈ 10,67$.",
+                  "Autre convention, division par $n − 1 = 2$ : $@frac{32}{2} = 16$. Même série, autre nombre."
+                ]
+              },
+              "body": "Dans cette appli, une variance est toujours accompagnée de sa convention. Sauf mention contraire, c’est la variance descriptive du manuel du cours : division par $n$, le nombre de valeurs. La division par $n − 1$ sert à estimer la dispersion d’une population à partir d’un échantillon ; elle donne un nombre plus grand. Convention à confirmer avec ton prof."
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-stat-spread",
+              "prompt": "Deux séries ont la même moyenne, 10. Série P : 8, 10, 12. Série Q : 2, 10, 18. Laquelle est la plus dispersée ?",
+              "options": [
+                "P, car ses valeurs sont plus proches de 10.",
+                "Q, car ses écarts à la moyenne sont plus grands (8 au lieu de 2).",
+                "Aucune : même moyenne veut dire même dispersion.",
+                "On ne peut pas comparer sans calculer la médiane."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Des valeurs proches de la moyenne, c’est justement peu de dispersion.",
+                "2": "La moyenne ne dit rien de l’éparpillement : les écarts de Q sont 4 fois plus grands.",
+                "3": "Les deux médianes valent 10 aussi. Ce sont les écarts à la moyenne qui mesurent la dispersion."
+              },
+              "hint": "Calcule l’écart de chaque valeur à 10.",
+              "steps": [
+                "Écarts de P : $−2, 0, 2$. Écarts de Q : $−8, 0, 8$.",
+                "Q est plus dispersée, avec la même moyenne."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-stat-spread",
+              "prompt": "Série : 2, 4, 9. Sa moyenne vaut 5. Quel est l’écart de la valeur 9 à la moyenne ?",
+              "stat": {
+                "op": "dev",
+                "value": 9,
+                "data": [
+                  2,
+                  4,
+                  9
+                ]
+              },
+              "answer": "4",
+              "calc": "9-5",
+              "traps": {
+                "9": "9 est la valeur. L’écart se calcule par rapport à la moyenne : $9 − 5$.",
+                "7": "7 est l’écart entre la plus petite et la plus grande valeur (l’étendue). On demande l’écart à la moyenne."
+              },
+              "hint": "Écart = valeur − moyenne.",
+              "steps": [
+                "$9 − 5 = 4$ : la valeur 9 est 4 au-dessus de la moyenne.",
+                "Les autres écarts valent $−3$ et $−1$ ; la somme des trois fait 0."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-stat-spread",
+            "prompt": "Série : 2, 6, 7, 9 (moyenne 6). Calcule sa variance descriptive : on divise par $n$, le nombre de valeurs (convention du manuel du cours). Donne la valeur exacte.",
+            "stat": {
+              "op": "var",
+              "data": [
+                2,
+                6,
+                7,
+                9
+              ]
+            },
+            "answer": "13/2",
+            "calc": "((2-6)*(2-6)+(6-6)*(6-6)+(7-6)*(7-6)+(9-6)*(9-6))/4",
+            "answerLabel": "6,5",
+            "traps": {
+              "26/3": "Tu as divisé par $n − 1 = 3$ : c’est l’autre convention. La consigne demande la division par $n = 4$.",
+              "26": "26 est la somme des carrés des écarts. Divise-la par $n = 4$.",
+              "0": "La somme des écarts sans carré vaut toujours 0. Élève chaque écart au carré avant d’additionner.",
+              "2": "C’est la moyenne des écarts sans leur signe, pas la variance : élève les écarts au carré."
+            },
+            "hint": "Écarts à 6, carrés, somme, puis division par 4.",
+            "steps": [
+              "Écarts à 6 : $−4, 0, 1, 3$.",
+              "Carrés : $16, 0, 1, 9$ ; somme $26$.",
+              "Convention : division par $n = 4$, donc $s^2 = @frac{26}{4} = @frac{13}{2} = 6,5$."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-stat-spread",
+              "prompt": "Série : 3, 4, 4, 9 (moyenne 5). Calcule sa variance descriptive, en divisant par $n$, le nombre de valeurs (convention du manuel du cours).",
+              "stat": {
+                "op": "var",
+                "data": [
+                  3,
+                  4,
+                  4,
+                  9
+                ]
+              },
+              "answer": "11/2",
+              "calc": "((3-5)*(3-5)+(4-5)*(4-5)+(4-5)*(4-5)+(9-5)*(9-5))/4",
+              "answerLabel": "5,5",
+              "traps": {
+                "22/3": "Tu as divisé par $n − 1 = 3$. La consigne demande la division par $n = 4$.",
+                "22": "22 est la somme des carrés des écarts. Divise-la par $n = 4$.",
+                "21/4": "Les deux valeurs 4 comptent chacune : il y a quatre écarts, $−2, −1, −1, 4$.",
+                "7": "Les deux valeurs 4 comptent chacune : il y a quatre écarts, et on divise par $n = 4$."
+              },
+              "hint": "Quatre écarts, dont deux égaux.",
+              "steps": [
+                "Écarts à 5 : $−2, −1, −1, 4$.",
+                "Carrés : $4, 1, 1, 16$ ; somme $22$.",
+                "Convention : division par $n = 4$, donc $s^2 = @frac{22}{4} = 5,5$."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-stat-spread",
+              "prompt": "Trois séries de moyenne 6 : A = 6, 6, 6, 6 ; B = 5, 6, 6, 7 ; C = 3, 6, 6, 9. Range-les de la plus petite à la plus grande variance (variance descriptive : division par $n$, le nombre de valeurs).",
+              "options": [
+                "A, B, C.",
+                "C, B, A.",
+                "B, A, C.",
+                "Elles ont toutes la même variance."
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "C’est l’ordre inverse : A n’a aucun écart, sa variance vaut 0.",
+                "2": "A n’a aucun écart : sa variance vaut 0, la plus petite possible.",
+                "3": "Même moyenne ne veut pas dire même variance : compare les écarts."
+              },
+              "hint": "Compare les écarts à 6 de chaque série.",
+              "steps": [
+                "Convention : division par $n = 4$.",
+                "A : $0$. B : $@frac{1 + 0 + 0 + 1}{4} = 0,5$. C : $@frac{9 + 0 + 0 + 9}{4} = 4,5$.",
+                "Ordre : A, B, C."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "title": "Foundations : ensembles et logique",
+      "group": "Ponts vers les cours · Foundations",
+      "lessons": [
+        {
+          "id": "c2-ensembles",
+          "title": "Élément ou sous-ensemble ?",
+          "goal": "Dire si un objet appartient à un ensemble ($@in$) ou si un ensemble est inclus dans un autre ($@subset$), sur de petits ensembles écrits en entier.",
+          "minutes": 6,
+          "prereq": [
+            "b3-enonce"
+          ],
+          "skills": [
+            "f-set-member"
+          ],
+          "bridge": {
+            "course": "Foundations",
+            "chapter": "found-ensembles",
+            "title": "Ensembles",
+            "status": "manuel"
+          },
+          "card": {
+            "intuition": "Un ensemble est un sac. Ce qu’il contient, un par un, ce sont ses éléments. Un sous-ensemble est un petit sac dont tout le contenu se trouve aussi dans le grand.",
+            "body": "$x @in A$ se lit « $x$ appartient à $A$ » : à gauche un objet, à droite un ensemble. $B @subset A$ se lit « $B$ est inclus dans $A$ » : à gauche un ensemble, dont chaque élément est dans $A$. Ainsi $2 @in @lb 1, 2, 3 @rb$, mais $@lb 2 @rb @subset @lb 1, 2, 3 @rb$. L’ensemble vide $@empty$ est inclus dans tout ensemble."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Ensemble de référence $E = @lb 1, 2, 3, 4, 5, 6 @rb$ et $P = @lb 2, 4, 6 @rb$. Quelle écriture est correcte ?",
+              "options": [
+                "$2 @subset P$",
+                "$2 @in P$",
+                "$P @in E$"
+              ],
+              "expect": 1,
+              "after": "Construis un ensemble pour voir la différence."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Construis un ensemble $B$ de deux éléments pris dans $E = @lb 1, 2, 3, 4, 5, 6 @rb$, de sorte que $B @subset P$, avec $P = @lb 2, 4, 6 @rb$.",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$E = @lb 1, 2, 3, 4, 5, 6 @rb$",
+                  "$P = @lb 2, 4, 6 @rb$"
+                ],
+                "pick": []
+              },
+              "actions": [
+                {
+                  "label": "Prendre 1",
+                  "do": {
+                    "pick": "pick.includes(1) ? pick : pick.concat(1)"
+                  }
+                },
+                {
+                  "label": "Prendre 2",
+                  "do": {
+                    "pick": "pick.includes(2) ? pick : pick.concat(2)"
+                  }
+                },
+                {
+                  "label": "Prendre 3",
+                  "do": {
+                    "pick": "pick.includes(3) ? pick : pick.concat(3)"
+                  }
+                },
+                {
+                  "label": "Prendre 4",
+                  "do": {
+                    "pick": "pick.includes(4) ? pick : pick.concat(4)"
+                  }
+                },
+                {
+                  "label": "Prendre 5",
+                  "do": {
+                    "pick": "pick.includes(5) ? pick : pick.concat(5)"
+                  }
+                },
+                {
+                  "label": "Prendre 6",
+                  "do": {
+                    "pick": "pick.includes(6) ? pick : pick.concat(6)"
+                  }
+                },
+                {
+                  "label": "Vider B",
+                  "do": {
+                    "pick": "[]"
+                  }
+                }
+              ],
+              "checks": [
+                {
+                  "if": "pick.some(v => v % 2)",
+                  "msg": "B contient un nombre impair, qui n’est pas dans P : un seul élément hors de P suffit pour que B ne soit pas inclus dans P. Vide B et recommence."
+                },
+                {
+                  "if": "pick.length > 2",
+                  "msg": "B est bien inclus dans P, mais la consigne demande deux éléments."
+                }
+              ],
+              "say": "[[pick.length ? 'B = {' + pick.slice().sort((p, q) => p - q).join(', ') + '}' + (pick.every(v => v % 2 === 0) ? ' : B ⊂ P' : ' : B n’est pas inclus dans P') : 'B est vide pour l’instant (∅ est inclus dans P).']]",
+              "goal": "pick.length === 2 && pick.every(v => v % 2 === 0)",
+              "recall": "s1",
+              "hint": "Prends deux éléments de P.",
+              "reveal": "Par exemple $B = @lb 2, 6 @rb$ : chaque élément de $B$ est dans $P$, donc $B @subset P$. Attention : $2 @in B$ (2 est un élément), mais $@lb 2 @rb @subset B$ (un ensemble à un seul élément)."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Deux symboles, deux questions",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$x @in A$ : l’objet $x$ est-il dans le sac $A$ ?",
+                  "$B @subset A$ : tout ce qui est dans $B$ est-il aussi dans $A$ ?",
+                  "$3 @in @lb 1, 3 @rb$ ; $@lb 3 @rb @subset @lb 1, 3 @rb$ ; $@empty @subset @lb 1, 3 @rb$."
+                ]
+              },
+              "body": "Pour choisir le symbole, regarde ce qui est à gauche : un objet appelle $@in$, un ensemble appelle $@subset$. Pour montrer $B @subset A$, il faut vérifier chaque élément de $B$. Pour montrer que $B$ n’est pas inclus dans $A$, un seul élément de $B$ hors de $A$ suffit. Précise toujours l’ensemble de référence, ici $E$."
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-set-member",
+              "prompt": "$A = @lb 1, 3, 5, 7 @rb$ et $B = @lb 3, 7 @rb$. Quelle affirmation est vraie ?",
+              "options": [
+                "$B @in A$",
+                "$B @subset A$",
+                "$A @subset B$",
+                "$7 @subset A$"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "$B$ est un ensemble. Les éléments de $A$ sont 1, 3, 5 et 7 : $B$ n’en fait pas partie.",
+                "2": "1 est dans $A$ mais pas dans $B$ : $A$ n’est pas inclus dans $B$.",
+                "3": "7 est un nombre, pas un ensemble : on écrit $7 @in A$."
+              },
+              "hint": "Qu’y a-t-il à gauche du symbole : un objet ou un ensemble ?",
+              "steps": [
+                "3 et 7 sont dans $A$.",
+                "Donc chaque élément de $B$ est dans $A$ : $B @subset A$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "choice",
+            "skill": "f-set-member",
+            "prompt": "$M = @lb 3, 6, 9, 12 @rb$. Lequel de ces ensembles est inclus dans $M$ ?",
+            "options": [
+              "$@lb 3, 6, 10 @rb$",
+              "$@lb 6, 12 @rb$",
+              "$@lb 1, 3 @rb$",
+              "$@lb 3, 6, 9, 12, 15 @rb$"
+            ],
+            "answer": 1,
+            "traps": {
+              "0": "10 n’est pas dans $M$ : un seul élément dehors suffit à refuser l’inclusion.",
+              "2": "1 n’est pas dans $M$.",
+              "3": "15 n’est pas dans $M$ : cet ensemble contient $M$, il n’est pas inclus dedans."
+            },
+            "hint": "Vérifie chaque élément de chaque proposition.",
+            "steps": [
+              "6 et 12 sont dans $M$.",
+              "Donc $@lb 6, 12 @rb @subset M$."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-set-member",
+              "prompt": "Combien d’éléments contient l’ensemble $@lb @lb 1, 2 @rb, 3 @rb$ ?",
+              "answer": "2",
+              "calc": "1+1",
+              "traps": {
+                "3": "Le sac contient deux objets : le sous-sac $@lb 1, 2 @rb$ compte pour un seul élément, puis il y a 3.",
+                "1": "Il y a deux objets séparés par la virgule principale : $@lb 1, 2 @rb$ et 3."
+              },
+              "hint": "Compte les objets séparés par les virgules du sac extérieur.",
+              "steps": [
+                "Les éléments sont $@lb 1, 2 @rb$ et $3$.",
+                "Il y en a 2. Remarque : $1$ n’est pas un élément de cet ensemble."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-set-member",
+              "prompt": "$E = @lb 1, 2, 3, 4 @rb$. Laquelle de ces écritures est fausse ?",
+              "options": [
+                "$@empty @subset E$",
+                "$@lb 4 @rb @subset E$",
+                "$4 @in E$",
+                "$@lb 4 @rb @in E$"
+              ],
+              "answer": 3,
+              "traps": {
+                "0": "L’ensemble vide est inclus dans tout ensemble : c’est vrai.",
+                "1": "L’ensemble $@lb 4 @rb$ a son seul élément dans $E$ : il est inclus, c’est vrai.",
+                "2": "4 est bien un élément de $E$ : c’est vrai."
+              },
+              "hint": "Les éléments de $E$ sont des nombres. Un ensemble peut-il en faire partie ?",
+              "steps": [
+                "Les éléments de $E$ sont 1, 2, 3 et 4.",
+                "$@lb 4 @rb$ est un ensemble, pas un de ces nombres : $@lb 4 @rb @in E$ est faux. On écrit $@lb 4 @rb @subset E$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c2-quantif",
+          "title": "« Pour tout » et « il existe »",
+          "goal": "Tester un énoncé « pour tout » ou « il existe » sur un petit ensemble, lire les symboles en mots et écrire sa négation.",
+          "minutes": 7,
+          "prereq": [
+            "c2-ensembles",
+            "b1-subst"
+          ],
+          "skills": [
+            "f-logic-quant"
+          ],
+          "bridge": {
+            "course": "Foundations",
+            "chapter": "found-logique",
+            "title": "Logique",
+            "status": "manuel"
+          },
+          "card": {
+            "intuition": "« Pour tout » est exigeant : un seul cas qui rate suffit à le rendre faux. « Il existe » est modeste : un seul cas qui marche suffit à le rendre vrai.",
+            "body": "$@forall x @in A, P(x)$ se lit « pour tout $x$ de $A$, $P(x)$ est vrai ». $@exists x @in A, P(x)$ se lit « il existe au moins un $x$ de $A$ tel que $P(x)$ ». Pour nier, on échange $@forall$ et $@exists$, puis on nie la propriété : « pas pour tout » devient « il existe un cas où c’est faux ». Indique toujours l’ensemble où vit $x$ : changer d’ensemble peut changer la vérité."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "$A = @lb −2, −1, 0, 1, 2 @rb$. L’énoncé « pour tout $x$ de $A$, $x^2 > 0$ » est-il vrai ?",
+              "options": [
+                "Vrai : un carré est toujours positif.",
+                "Faux : il y a un cas qui rate.",
+                "On ne peut pas savoir sans formule."
+              ],
+              "expect": 1,
+              "after": "Teste les éléments un par un."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Teste « $x^2 > 0$ » pour chaque élément de $A = @lb −2, −1, 0, 1, 2 @rb$, de gauche à droite. Arrête-toi au premier cas qui rate.",
+              "model": {
+                "kind": "numline",
+                "min": -3,
+                "max": 3,
+                "den": 1,
+                "at": -2,
+                "tested": [],
+                "points": [
+                  {
+                    "v": -2,
+                    "label": "−2"
+                  },
+                  {
+                    "v": -1,
+                    "label": "−1"
+                  },
+                  {
+                    "v": 0,
+                    "label": "0"
+                  },
+                  {
+                    "v": 1,
+                    "label": "1"
+                  },
+                  {
+                    "v": 2,
+                    "label": "2"
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "label": "Tester l’élément marqué, puis passer au suivant",
+                  "do": {
+                    "tested": "tested.concat(at)",
+                    "at": "Math.min(at + 1, 2)"
+                  },
+                  "guard": "tested.length < 5",
+                  "refuse": "Tous les éléments sont testés."
+                }
+              ],
+              "say": "[[tested.length ? tested.map(v => 'x = ' + fmt(v) + ' : x² = ' + fmt(v * v) + (v * v > 0 ? ' > 0 ✓' : ', pas > 0 ✗')).join(' · ') : 'Aucun élément testé.']]",
+              "goal": "tested.includes(0)",
+              "recall": "s1",
+              "hint": "Teste −2, puis −1, puis 0.",
+              "reveal": "Pour $x = 0$, $x^2 = 0$, qui n’est pas $> 0$ : ce seul contre-exemple rend le « pour tout » faux. En revanche « il existe $x @in A$ tel que $x^2 > 0$ » est vrai : $x = 1$ suffit."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Lire, puis nier",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$@forall x @in A, x^2 > 0$ : « pour tout $x$ de $A$, $x^2 > 0$ » → faux ($x = 0$).",
+                  "Négation : $@exists x @in A, x^2 @le 0$ : « il existe un $x$ de $A$ avec $x^2 @le 0$ » → vrai.",
+                  "Autre ensemble : sur $@lb 1, 2, 3 @rb$, « pour tout $x$, $x^2 > 0$ » est vrai."
+                ]
+              },
+              "body": "Pour nier un énoncé quantifié, échange $@forall$ et $@exists$ et nie la propriété : le contraire de « $>$ » est « $@le$ ». Le contraire de « tout le monde a réussi » est « quelqu’un a échoué », pas « tout le monde a échoué »."
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-logic-quant",
+              "prompt": "$B = @lb 1, 3, 5, 7 @rb$. Quel énoncé est vrai ?",
+              "options": [
+                "$@forall x @in B$, $x$ est pair.",
+                "$@exists x @in B$, $x > 6$.",
+                "$@forall x @in B$, $x > 2$.",
+                "$@exists x @in B$, $x = 4$."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Aucun élément de $B$ n’est pair : $x = 1$ suffit déjà à réfuter.",
+                "2": "$x = 1$ est un contre-exemple : 1 n’est pas $> 2$.",
+                "3": "4 n’est pas dans $B$."
+              },
+              "hint": "Pour « il existe », un seul cas suffit ; pour « pour tout », un seul contre-exemple suffit à réfuter.",
+              "steps": [
+                "$7 @in B$ et $7 > 6$ : l’énoncé « il existe » est vrai.",
+                "Les autres sont faux : 1 n’est ni pair ni $> 2$, et 4 n’est pas dans $B$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "choice",
+            "skill": "f-logic-quant",
+            "prompt": "Quelle est la négation de « pour tout $x$ de $C$, $x < 10$ » ?",
+            "options": [
+              "Pour tout $x$ de $C$, $x @ge 10$.",
+              "Il existe $x$ dans $C$ tel que $x @ge 10$.",
+              "Il existe $x$ dans $C$ tel que $x < 10$.",
+              "Pour tout $x$ de $C$, $x > 10$."
+            ],
+            "answer": 1,
+            "traps": {
+              "0": "C’est trop fort : pour nier « tous », il suffit qu’un seul cas rate.",
+              "2": "Tu as changé le quantificateur sans nier la propriété : le contraire de $x < 10$ est $x @ge 10$.",
+              "3": "Il faut échanger « pour tout » en « il existe », et le contraire de $<$ est $@ge$, pas $>$."
+            },
+            "hint": "Échange le quantificateur, puis nie la propriété.",
+            "steps": [
+              "« pour tout » devient « il existe ».",
+              "« $x < 10$ » devient « $x @ge 10$ »."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-logic-quant",
+              "prompt": "$D = @lb −3, −1, 2, 4, 6 @rb$. Combien d’éléments de $D$ sont des contre-exemples à « pour tout $x$ de $D$, $x > 0$ » ?",
+              "answer": "2",
+              "calc": "1+1",
+              "traps": {
+                "1": "Un seul contre-exemple suffit à réfuter, mais la question demande de tous les compter.",
+                "3": "2 est positif : $2 > 0$ est vrai, ce n’est pas un contre-exemple."
+              },
+              "hint": "Un contre-exemple est un élément de $D$ pour lequel $x > 0$ est faux.",
+              "steps": [
+                "$−3$ et $−1$ ne sont pas $> 0$.",
+                "2, 4 et 6 le sont. Il y a 2 contre-exemples."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-logic-quant",
+              "prompt": "$E = @lb 2, 4, 6 @rb$. L’énoncé « il existe $x$ dans $E$ tel que $x$ est impair » est…",
+              "options": [
+                "vrai, car 3 est impair.",
+                "faux, car aucun élément de $E$ n’est impair.",
+                "vrai, car un énoncé « il existe » est toujours vrai.",
+                "impossible à décider."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "3 n’est pas dans $E$ : seuls 2, 4 et 6 comptent.",
+                "2": "« Il existe » demande un élément qui marche. S’il n’y en a aucun, c’est faux.",
+                "3": "L’ensemble est fini et écrit en entier : il suffit de tester 2, 4 et 6."
+              },
+              "hint": "Teste les trois éléments de $E$.",
+              "steps": [
+                "2, 4 et 6 sont pairs.",
+                "Aucun élément ne convient : l’énoncé est faux."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c2-implication",
+          "title": "Implication et réciproque",
+          "goal": "Repérer l’hypothèse et la conclusion d’une implication, et réfuter sa réciproque par un contre-exemple.",
+          "minutes": 7,
+          "prereq": [
+            "c2-quantif"
+          ],
+          "skills": [
+            "f-logic-impl"
+          ],
+          "bridge": {
+            "course": "Foundations",
+            "chapter": "found-logique",
+            "title": "Logique",
+            "status": "manuel"
+          },
+          "card": {
+            "intuition": "« Si $P$, alors $Q$ » est une promesse à sens unique : chaque fois que $P$ est vrai, $Q$ l’est aussi. Elle ne dit rien dans l’autre sens.",
+            "body": "Dans $P @implies Q$, $P$ est l’hypothèse et $Q$ la conclusion. La réciproque est $Q @implies P$ : elle peut être fausse alors que l’implication est vraie. « $n$ divisible par 4 $@implies$ $n$ pair » est vrai ; sa réciproque « $n$ pair $@implies$ $n$ divisible par 4 » est fausse, comme le montre $n = 6$. Une implication n’est fausse que dans un cas : hypothèse vraie et conclusion fausse."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "« Si $n$ est divisible par 4, alors $n$ est pair. » Et dans l’autre sens : « si $n$ est pair, alors $n$ est divisible par 4 » ?",
+              "options": [
+                "Les deux phrases sont vraies.",
+                "La première est vraie, la seconde est fausse.",
+                "Les deux sont fausses."
+              ],
+              "expect": 1,
+              "after": "Cherche un nombre qui départage les deux phrases."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Déplace $n$ pour trouver un nombre qui rend la réciproque fausse : pair, mais pas divisible par 4.",
+              "model": {
+                "kind": "numline",
+                "min": 0,
+                "max": 12,
+                "den": 1,
+                "at": 8,
+                "points": [
+                  {
+                    "v": 4,
+                    "label": "×4"
+                  },
+                  {
+                    "v": 8,
+                    "label": "×4"
+                  },
+                  {
+                    "v": 12,
+                    "label": "×4"
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "label": "$n + 1$",
+                  "do": {
+                    "at": "at + 1"
+                  },
+                  "guard": "at + 1 <= 12",
+                  "refuse": "On reste entre 1 et 12."
+                },
+                {
+                  "label": "$n − 1$",
+                  "do": {
+                    "at": "at - 1"
+                  },
+                  "guard": "at - 1 >= 1",
+                  "refuse": "On reste entre 1 et 12."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "at % 4 === 0",
+                  "msg": "$n$ est divisible par 4 et pair : cet exemple illustre les deux phrases, il ne les départage pas."
+                },
+                {
+                  "if": "at % 2 === 1",
+                  "msg": "$n$ est impair : l’hypothèse de la réciproque (« $n$ pair ») est fausse, donc ce nombre ne la teste pas."
+                }
+              ],
+              "say": "n = [[at]] · divisible par 4 : [[at % 4 === 0 ? 'oui' : 'non']] · pair : [[at % 2 === 0 ? 'oui' : 'non']]",
+              "goal": "at % 2 === 0 && at % 4 !== 0",
+              "recall": "s1",
+              "hint": "Essaie 6 ou 10.",
+              "reveal": "Avec $n = 6$ ou $n = 10$ : pair, mais pas divisible par 4. La réciproque est fausse. Aucun nombre ne peut réfuter l’implication de départ : un multiple de 4 s’écrit $4k = 2 × (2k)$, il est toujours pair."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Hypothèse, conclusion, réciproque",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$P$ : « $n$ divisible par 4 » (hypothèse).",
+                  "$Q$ : « $n$ pair » (conclusion).",
+                  "$P @implies Q$ : vrai. Réciproque $Q @implies P$ : fausse ($n = 6$)."
+                ]
+              },
+              "body": "L’hypothèse suit « si », la conclusion suit « alors ». « Il suffit que $P$ pour avoir $Q$ » et « il faut $Q$ pour avoir $P$ » disent aussi $P @implies Q$. Quand l’implication et sa réciproque sont vraies toutes les deux, on écrit $P @iff Q$."
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-logic-impl",
+              "prompt": "« Si un quadrilatère est un carré, alors ses quatre côtés ont la même longueur. » Quelle est la réciproque, et est-elle vraie ?",
+              "options": [
+                "« Si les quatre côtés ont la même longueur, c’est un carré » : vraie.",
+                "« Si les quatre côtés ont la même longueur, c’est un carré » : fausse, un losange non carré le montre.",
+                "« Si ce n’est pas un carré, les côtés n’ont pas tous la même longueur » : c’est la réciproque, et elle est vraie.",
+                "La réciproque est la même phrase."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Un losange aux angles non droits a quatre côtés égaux sans être un carré : la réciproque est fausse.",
+                "2": "Cette phrase nie les deux morceaux sans les échanger : ce n’est pas la réciproque. Et elle est fausse (un losange).",
+                "3": "La réciproque échange hypothèse et conclusion : ce n’est plus la même phrase."
+              },
+              "hint": "Échange ce qui suit « si » et ce qui suit « alors ».",
+              "steps": [
+                "Réciproque : « si les quatre côtés sont égaux, alors c’est un carré ».",
+                "Un losange non carré a quatre côtés égaux : la réciproque est fausse."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-logic-impl",
+            "prompt": "« Si un entier se termine par 0, alors il est divisible par 5 » est vrai. Quel est le plus petit entier positif qui réfute la réciproque « si un entier est divisible par 5, alors il se termine par 0 » ?",
+            "answer": "5",
+            "calc": "5",
+            "accept": "integer",
+            "traps": {
+              "10": "10 se termine par 0 : il vérifie la réciproque, il ne la réfute pas.",
+              "0": "0 se termine par 0 et la question demande un entier positif.",
+              "1": "1 n’est pas divisible par 5 : l’hypothèse de la réciproque est fausse, il ne la teste pas."
+            },
+            "hint": "Cherche un multiple de 5 qui ne se termine pas par 0.",
+            "steps": [
+              "Hypothèse de la réciproque : divisible par 5. Conclusion : se termine par 0.",
+              "5 est divisible par 5 et se termine par 5 : c’est un contre-exemple, et le plus petit."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "choice",
+              "skill": "f-logic-impl",
+              "prompt": "« Si un nombre se termine par 0, alors il est divisible par 5. » Quelle est l’hypothèse ?",
+              "options": [
+                "« le nombre est divisible par 5 »",
+                "« le nombre se termine par 0 »",
+                "« le nombre est divisible par 10 »",
+                "« le nombre est pair »"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "C’est la conclusion : elle suit « alors ».",
+                "2": "Ce n’est pas écrit dans la phrase : l’hypothèse est ce qui suit « si ».",
+                "3": "Ce n’est pas écrit dans la phrase : l’hypothèse est ce qui suit « si »."
+              },
+              "hint": "Qu’est-ce qui suit le mot « si » ?",
+              "steps": [
+                "« Si … » : le nombre se termine par 0 (hypothèse).",
+                "« alors … » : il est divisible par 5 (conclusion)."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-logic-impl",
+              "prompt": "« Si $x = 3$, alors $x^2 = 9$ » est vrai. Sa réciproque « si $x^2 = 9$, alors $x = 3$ » est fausse. Quel exemple le montre ?",
+              "options": [
+                "$x = 3$",
+                "$x = −3$",
+                "$x = 9$",
+                "$x = 0$"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Avec $x = 3$, hypothèse et conclusion sont vraies : c’est un exemple qui illustre.",
+                "2": "$9^2 = 81$ : l’hypothèse $x^2 = 9$ est fausse, cet exemple ne teste pas la réciproque.",
+                "3": "$0^2 = 0$ : l’hypothèse est fausse, cet exemple ne teste rien."
+              },
+              "hint": "Il faut $x^2 = 9$ vrai et $x = 3$ faux.",
+              "steps": [
+                "$(−3)^2 = 9$ : l’hypothèse de la réciproque est vraie.",
+                "Mais $−3 @neq 3$ : la conclusion est fausse. Contre-exemple."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c2-contrex",
+          "title": "Contre-exemple et courte justification",
+          "goal": "Distinguer un exemple qui illustre d’un contre-exemple qui réfute, et un test d’exemples d’un argument général.",
+          "minutes": 8,
+          "prereq": [
+            "c2-implication",
+            "b1-distrib"
+          ],
+          "skills": [
+            "f-logic-proof"
+          ],
+          "bridge": {
+            "course": "Foundations",
+            "chapter": "found-preuves",
+            "title": "Méthodes de preuve",
+            "status": "manuel"
+          },
+          "card": {
+            "intuition": "Pour casser un « pour tout », un seul contre-exemple suffit. Pour le prouver, mille exemples ne suffisent pas : il faut un argument qui marche pour n’importe quelle valeur.",
+            "body": "Un exemple qui illustre est un cas où l’énoncé est vrai ; il ne prouve pas un « pour tout ». Un contre-exemple est un cas où l’hypothèse est vraie et la conclusion fausse ; il réfute. Un argument général nomme un cas quelconque avec une lettre, par exemple un nombre pair $a = 2k$ avec $k$ entier, puis calcule. Ainsi $2k + 2m = 2(k + m)$ montre que la somme de deux pairs est paire, pour tous les pairs à la fois."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "« Pour tout $n$ de $@lb 1, 2, 3, 4, 5, 6 @rb$, $2n + 1$ est premier. » Pour $n = 1, 2, 3$, on trouve 3, 5 et 7, tous premiers. L’énoncé est-il prouvé ?",
+              "options": [
+                "Oui, trois exemples suffisent.",
+                "Non, il faut aussi tester les autres valeurs.",
+                "Oui, car 3, 5 et 7 sont premiers."
+              ],
+              "expect": 1,
+              "after": "Continue les tests."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Fais varier $n$ de 1 à 6 et calcule $2n + 1$. Cherche un cas où ce n’est pas un nombre premier.",
+              "model": {
+                "kind": "numline",
+                "min": 0,
+                "max": 7,
+                "den": 1,
+                "at": 1,
+                "primes": [
+                  2,
+                  3,
+                  5,
+                  7,
+                  11,
+                  13
+                ],
+                "points": [
+                  {
+                    "v": 1,
+                    "label": "1"
+                  },
+                  {
+                    "v": 2,
+                    "label": "2"
+                  },
+                  {
+                    "v": 3,
+                    "label": "3"
+                  },
+                  {
+                    "v": 4,
+                    "label": "4"
+                  },
+                  {
+                    "v": 5,
+                    "label": "5"
+                  },
+                  {
+                    "v": 6,
+                    "label": "6"
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "label": "$n + 1$",
+                  "do": {
+                    "at": "at + 1"
+                  },
+                  "guard": "at + 1 <= 6",
+                  "refuse": "L’ensemble s’arrête à 6."
+                },
+                {
+                  "label": "$n − 1$",
+                  "do": {
+                    "at": "at - 1"
+                  },
+                  "guard": "at - 1 >= 1",
+                  "refuse": "L’ensemble commence à 1."
+                }
+              ],
+              "say": "n = [[at]] → 2n + 1 = [[2 * at + 1]] : [[primes.includes(2 * at + 1) ? 'premier ✓ (exemple qui illustre)' : 'pas premier, ' + (2 * at + 1) + ' = 3 × ' + (2 * at + 1) / 3 + ' ✗ (contre-exemple)']]",
+              "goal": "!primes.includes(2 * at + 1)",
+              "recall": "s1",
+              "hint": "Avance jusqu’à $n = 4$.",
+              "reveal": "Pour $n = 4$ : $2 × 4 + 1 = 9 = 3 × 3$, qui n’est pas premier. Ce seul contre-exemple réfute l’énoncé, alors que trois exemples ne le prouvaient pas."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Tester n’est pas prouver",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "Exemples : $2 + 4 = 6$, $8 + 10 = 18$ → ils illustrent, ils ne prouvent pas.",
+                  "Argument : $a = 2k$ et $b = 2m$, avec $k$, $m$ entiers → $a + b = 2k + 2m = 2(k + m)$.",
+                  "$k + m$ est un entier, donc $a + b$ est pair, pour tous les pairs $a$ et $b$."
+                ]
+              },
+              "body": "Une justification recevable nomme un cas général, n’utilise que les hypothèses et enchaîne des étapes vraies jusqu’à la conclusion. Ici, l’étape clé est la factorisation par 2 : c’est la distributivité lue de droite à gauche."
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-logic-proof",
+              "prompt": "Énoncé : « pour tout entier $n$, $n^2 + n$ est pair ». Laquelle de ces lignes est une justification recevable ?",
+              "options": [
+                "Pour $n = 1, 2, 3$, on trouve 2, 6 et 12, tous pairs : c’est donc vrai.",
+                "$n^2 + n = n(n + 1)$ : c’est le produit de deux entiers consécutifs, dont l’un est pair, donc le produit est pair.",
+                "Pour $n = 5$ : $25 + 5 = 30$ est pair, donc c’est vrai pour tout $n$.",
+                "C’est vrai parce que $n^2$ est toujours pair."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Trois exemples illustrent l’énoncé, ils ne couvrent pas tous les entiers.",
+                "2": "Un seul exemple illustre, il ne prouve pas un « pour tout ».",
+                "3": "Cette étape est fausse : $3^2 = 9$ est impair. Une justification n’enchaîne que des étapes vraies."
+              },
+              "hint": "Laquelle vaut pour n’importe quel entier $n$, sans le choisir ?",
+              "steps": [
+                "$n^2 + n = n(n + 1)$ par distributivité.",
+                "Parmi deux entiers consécutifs, l’un est pair : le produit est pair, quel que soit $n$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "choice",
+            "skill": "f-logic-proof",
+            "prompt": "Énoncé : « pour tout entier $n @ge 1$, $n^2 @ge 2n$ ». Que montre la valeur $n = 1$ ?",
+            "options": [
+              "C’est un exemple qui illustre l’énoncé.",
+              "C’est un contre-exemple : $1 @ge 2$ est faux, l’énoncé est réfuté.",
+              "Elle ne dit rien : il faut tester $n = 2$.",
+              "Elle prouve l’énoncé."
+            ],
+            "answer": 1,
+            "traps": {
+              "0": "Calcule : $1^2 = 1$ et $2 × 1 = 2$. L’inégalité $1 @ge 2$ est fausse.",
+              "2": "$n = 1$ respecte l’hypothèse $n @ge 1$ et rend la conclusion fausse : il suffit à réfuter.",
+              "3": "Un cas isolé ne prouve jamais un « pour tout », et celui-ci rate."
+            },
+            "hint": "Remplace $n$ par 1 des deux côtés.",
+            "steps": [
+              "$n = 1 @ge 1$ : l’hypothèse est vraie.",
+              "$1^2 = 1$ et $2 × 1 = 2$ : $1 @ge 2$ est faux. Contre-exemple : l’énoncé est faux."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-logic-proof",
+              "prompt": "« Pour tout entier $n$ de 1 à 5, $n^2 − n + 5$ est premier. » Un seul $n$ est un contre-exemple. Lequel ?",
+              "answer": "5",
+              "calc": "5",
+              "accept": "integer",
+              "traps": {
+                "25": "25 est la valeur de $n^2 − n + 5$ pour le contre-exemple. La question demande $n$.",
+                "4": "Pour $n = 4$ : $16 − 4 + 5 = 17$, qui est premier."
+              },
+              "hint": "Calcule $n^2 − n + 5$ pour $n = 1, 2, 3, 4, 5$.",
+              "steps": [
+                "Valeurs : 5, 7, 11, 17, 25.",
+                "$25 = 5 × 5$ n’est pas premier : le contre-exemple est $n = 5$."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-logic-proof",
+              "prompt": "Quelle phrase réfute « tout nombre premier est impair » ?",
+              "options": [
+                "3 est premier et impair.",
+                "2 est premier et pair.",
+                "9 est impair et n’est pas premier.",
+                "Il existe une infinité de nombres premiers."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "C’est un exemple qui illustre l’énoncé, il ne le réfute pas.",
+                "2": "9 n’est pas premier : il ne vérifie pas l’hypothèse, donc il ne teste pas l’énoncé.",
+                "3": "C’est vrai, mais sans rapport avec la parité."
+              },
+              "hint": "Il faut un nombre premier qui ne soit pas impair.",
+              "steps": [
+                "2 est premier (ses seuls diviseurs sont 1 et 2).",
+                "2 est pair : hypothèse vraie, conclusion fausse. Contre-exemple."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "title": "Linear Algebra I : vecteurs, matrices, systèmes",
+      "group": "Ponts vers les cours · Linear Algebra I",
+      "lessons": [
+        {
+          "id": "c3-vecteur",
+          "title": "Un vecteur est un déplacement",
+          "goal": "Lire les composantes d’un vecteur comme « tant vers la droite, tant vers le haut », quel que soit son point de départ.",
+          "minutes": 6,
+          "prereq": [
+            "b2-point",
+            "a1-soustraction"
+          ],
+          "skills": [
+            "f-vec-comp"
+          ],
+          "bridge": {
+            "course": "Linear Algebra I",
+            "chapter": "alg-vecteurs",
+            "title": "Vecteurs et orthogonalité dans ℝⁿ",
+            "status": "manuel"
+          },
+          "card": {
+            "intuition": "Un vecteur ne dit pas où l’on est, il dit comment on se déplace. Deux flèches parallèles, de même sens et de même longueur représentent le même vecteur, même si elles partent d’endroits différents.",
+            "body": "Le vecteur qui va de $A(x_A ; y_A)$ à $B(x_B ; y_B)$ a pour composantes $(x_B − x_A ; y_B − y_A)$ : arrivée moins départ. Une composante négative veut dire un déplacement vers la gauche ou vers le bas. On écrit souvent les composantes en colonne : $@mat{3; 2}$."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Une flèche va de $(1 ; 1)$ à $(4 ; 3)$. Si on la fait glisser, sans la tourner, pour qu’elle parte de $(0 ; 0)$, où arrive-t-elle ?",
+              "options": [
+                "En $(4 ; 3)$.",
+                "En $(3 ; 2)$.",
+                "En $(5 ; 4)$."
+              ],
+              "expect": 1,
+              "after": "Fais glisser la copie pour vérifier."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "La flèche en pointillés va de $(1 ; 1)$ à $(4 ; 3)$. Fais glisser sa copie, sans la tourner, jusqu’à ce qu’elle parte de l’origine $O$.",
+              "model": {
+                "kind": "plane",
+                "xmin": -1,
+                "xmax": 8,
+                "xstep": 1,
+                "ymin": -2,
+                "ymax": 5,
+                "ystep": 1,
+                "ox": 3,
+                "oy": -1,
+                "points": [
+                  {
+                    "x": 0,
+                    "y": 0,
+                    "label": "O"
+                  }
+                ],
+                "arrows": [
+                  {
+                    "x": 1,
+                    "y": 1,
+                    "dx": 3,
+                    "dy": 2,
+                    "label": "u",
+                    "cls": "ghost"
+                  },
+                  {
+                    "x": "ox",
+                    "y": "oy",
+                    "dx": 3,
+                    "dy": 2,
+                    "label": "copie",
+                    "cls": "u"
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "label": "← 1",
+                  "do": {
+                    "ox": "ox - 1"
+                  },
+                  "guard": "ox - 1 >= -1",
+                  "refuse": "La flèche sortirait du repère."
+                },
+                {
+                  "label": "→ 1",
+                  "do": {
+                    "ox": "ox + 1"
+                  },
+                  "guard": "ox + 4 <= 8",
+                  "refuse": "La flèche sortirait du repère."
+                },
+                {
+                  "label": "↓ 1",
+                  "do": {
+                    "oy": "oy - 1"
+                  },
+                  "guard": "oy - 1 >= -2",
+                  "refuse": "La flèche sortirait du repère."
+                },
+                {
+                  "label": "↑ 1",
+                  "do": {
+                    "oy": "oy + 1"
+                  },
+                  "guard": "oy + 3 <= 5",
+                  "refuse": "La flèche sortirait du repère."
+                }
+              ],
+              "say": "La copie part de ([[fmt(ox)]] ; [[fmt(oy)]]) et arrive en ([[fmt(ox + 3)]] ; [[fmt(oy + 2)]]) : toujours 3 vers la droite et 2 vers le haut.",
+              "goal": "ox === 0 && oy === 0",
+              "recall": "s1",
+              "hint": "Trois fois vers la gauche, une fois vers le haut.",
+              "reveal": "Partie de l’origine, la flèche arrive en $(3 ; 2)$ : ce sont ses composantes. Partout ailleurs, arrivée moins départ donne encore $(3 ; 2)$, par exemple $(4 − 1 ; 3 − 1)$."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Arrivée moins départ",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "De $A(1 ; 1)$ à $B(4 ; 3)$ : $(4 − 1 ; 3 − 1) = (3 ; 2)$.",
+                  "De $C(5 ; 4)$ à $D(2 ; 6)$ : $(2 − 5 ; 6 − 4) = (−3 ; 2)$, soit 3 vers la gauche et 2 vers le haut.",
+                  "En colonne : $@vec{u} = @mat{3; 2}$."
+                ]
+              },
+              "body": "La première composante se lit sur l’axe horizontal, la seconde sur l’axe vertical, comme les coordonnées d’un point. Mais un point est un lieu, un vecteur est un trajet : les coordonnées de l’arrivée ne suffisent pas, il faut soustraire celles du départ."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-vec-comp",
+              "prompt": "Le vecteur va de $P(2 ; 5)$ à $Q(7 ; 1)$. Quelle est sa deuxième composante, le déplacement vertical ?",
+              "answer": "-4",
+              "calc": "1-5",
+              "traps": {
+                "1": "1 est l’ordonnée de l’arrivée. Soustrais celle du départ, 5.",
+                "6": "Tu as additionné. Une composante, c’est arrivée moins départ : $1 − 5$.",
+                "5": "5 est la première composante, le déplacement horizontal ($7 − 2$)."
+              },
+              "trapSkill": {
+                "6": "f-num-move"
+              },
+              "hint": "Ordonnée d’arrivée moins ordonnée de départ.",
+              "steps": [
+                "$1 − 5 = −4$.",
+                "La flèche descend de 4 : la composante est négative."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-vec-comp",
+            "prompt": "Un vecteur a pour composantes $(4 ; −3)$. Il part du point $(−1 ; 2)$. Quelle est l’abscisse de son point d’arrivée ?",
+            "answer": "3",
+            "calc": "-1+4",
+            "traps": {
+              "-5": "Tu as soustrait. L’arrivée, c’est le départ plus le déplacement : $−1 + 4$.",
+              "4": "4 est le déplacement horizontal, pas l’abscisse d’arrivée.",
+              "-1": "−1 est l’abscisse de départ : ajoute le déplacement."
+            },
+            "hint": "Arrivée = départ + déplacement.",
+            "steps": [
+              "Abscisse d’arrivée : $−1 + 4 = 3$.",
+              "Ordonnée d’arrivée : $2 + (−3) = −1$. Le point d’arrivée est $(3 ; −1)$."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "choice",
+              "skill": "f-vec-comp",
+              "prompt": "Quelles flèches représentent le même vecteur ?",
+              "options": [
+                "De $(0 ; 0)$ à $(2 ; 1)$, et de $(3 ; 3)$ à $(5 ; 4)$.",
+                "De $(0 ; 0)$ à $(2 ; 1)$, et de $(2 ; 1)$ à $(0 ; 0)$.",
+                "De $(0 ; 0)$ à $(2 ; 1)$, et de $(0 ; 0)$ à $(1 ; 2)$.",
+                "De $(1 ; 1)$ à $(3 ; 2)$, et de $(1 ; 1)$ à $(3 ; 3)$."
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "Même longueur, mais sens opposé : la seconde a pour composantes $(−2 ; −1)$.",
+                "2": "$(1 ; 2)$ n’est pas $(2 ; 1)$ : l’ordre des composantes compte.",
+                "3": "Les composantes sont $(2 ; 1)$ et $(2 ; 2)$ : elles diffèrent."
+              },
+              "hint": "Calcule arrivée moins départ pour chaque flèche.",
+              "steps": [
+                "$(2 − 0 ; 1 − 0) = (2 ; 1)$.",
+                "$(5 − 3 ; 4 − 3) = (2 ; 1)$ : même vecteur, autre point de départ."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-vec-comp",
+              "prompt": "Le vecteur va de $(3 ; −2)$ à $(−1 ; 4)$. Quelle est sa première composante ?",
+              "answer": "-4",
+              "calc": "-1-3",
+              "traps": {
+                "2": "Tu as additionné 3 et $−1$. Une composante, c’est arrivée moins départ : $−1 − 3$.",
+                "-1": "−1 est l’abscisse d’arrivée. Soustrais celle du départ, 3.",
+                "6": "6 est la deuxième composante, $4 − (−2)$."
+              },
+              "trapSkill": {
+                "2": "f-num-move"
+              },
+              "hint": "Abscisse d’arrivée moins abscisse de départ.",
+              "steps": [
+                "$−1 − 3 = −4$ : 4 vers la gauche."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c3-combinaison",
+          "title": "Combiner deux vecteurs avec des coefficients",
+          "goal": "Atteindre un point en réglant les coefficients $a$ et $b$ de $a@vec{u} + b@vec{v}$, y compris avec un coefficient nul ou négatif, puis vérifier par le calcul.",
+          "minutes": 8,
+          "prereq": [
+            "c3-vecteur",
+            "b1-subst"
+          ],
+          "skills": [
+            "f-vec-comb"
+          ],
+          "bridge": {
+            "course": "Linear Algebra I",
+            "chapter": "alg-vecteurs",
+            "title": "Vecteurs et orthogonalité dans ℝⁿ",
+            "status": "manuel"
+          },
+          "card": {
+            "intuition": "$a@vec{u}$, c’est refaire le déplacement $@vec{u}$ $a$ fois, à l’envers si $a$ est négatif. On enchaîne ensuite avec $b@vec{v}$ : le point d’arrivée est la combinaison.",
+            "body": "Avec $@vec{u} = (u_1 ; u_2)$ et $@vec{v} = (v_1 ; v_2)$ : $a@vec{u} + b@vec{v}$ $= (a u_1 + b v_1 ; a u_2 + b v_2)$, composante par composante. Un coefficient nul supprime un vecteur ; un coefficient négatif le retourne. Si $@vec{u}$ et $@vec{v}$ sont colinéaires (même direction), toutes leurs combinaisons restent sur une seule droite : on ne peut pas atteindre n’importe quel point."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "$@vec{u} = (2 ; 1)$ et $@vec{v} = (−1 ; 1)$. Pour atteindre $(5 ; 1)$ avec $a@vec{u} + b@vec{v}$, il faudra…",
+              "options": [
+                "deux coefficients positifs.",
+                "un coefficient négatif.",
+                "un coefficient nul."
+              ],
+              "expect": 1,
+              "after": "Règle $a$ et $b$ pour vérifier."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Règle $a$ et $b$ pour que $a@vec{u} + b@vec{v}$ arrive sur la cible $(5 ; 1)$. Au départ, $a = 0$ et $b = 0$ : on ne bouge pas.",
+              "model": {
+                "kind": "plane",
+                "xmin": -4,
+                "xmax": 8,
+                "xstep": 1,
+                "ymin": -3,
+                "ymax": 5,
+                "ystep": 1,
+                "a": 0,
+                "b": 0,
+                "points": [
+                  {
+                    "x": 5,
+                    "y": 1,
+                    "label": "cible"
+                  }
+                ],
+                "arrows": [
+                  {
+                    "x": 0,
+                    "y": 0,
+                    "dx": "2 * a",
+                    "dy": "a",
+                    "label": "a·u",
+                    "cls": "u"
+                  },
+                  {
+                    "x": "2 * a",
+                    "y": "a",
+                    "dx": "-b",
+                    "dy": "b",
+                    "label": "b·v",
+                    "cls": "v"
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "label": "$a + 1$",
+                  "do": {
+                    "a": "a + 1"
+                  },
+                  "guard": "a + 1 <= 3",
+                  "refuse": "On s’arrête à $a = 3$."
+                },
+                {
+                  "label": "$a − 1$",
+                  "do": {
+                    "a": "a - 1"
+                  },
+                  "guard": "a - 1 >= -1",
+                  "refuse": "On s’arrête à $a = −1$."
+                },
+                {
+                  "label": "$b + 1$",
+                  "do": {
+                    "b": "b + 1"
+                  },
+                  "guard": "b + 1 <= 2",
+                  "refuse": "On s’arrête à $b = 2$."
+                },
+                {
+                  "label": "$b − 1$",
+                  "do": {
+                    "b": "b - 1"
+                  },
+                  "guard": "b - 1 >= -2",
+                  "refuse": "On s’arrête à $b = −2$."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "a === 2 && b === 0",
+                  "msg": "Avec $b = 0$, seul $@vec{u}$ compte : tu arrives en $(4 ; 2)$. Il manque 1 vers la droite et 1 vers le bas, soit $−@vec{v}$."
+                },
+                {
+                  "if": "b > 0 && 2 * a - b < 5",
+                  "msg": "$@vec{v}$ va vers la gauche : un $b$ positif t’éloigne de la cible, qui est à droite."
+                }
+              ],
+              "say": "a = [[fmt(a)]], b = [[fmt(b)]] → arrivée ([[fmt(2 * a - b)]] ; [[fmt(a + b)]])",
+              "goal": "2 * a - b === 5 && a + b === 1",
+              "recall": "s1",
+              "hint": "Monte $a$ à 2, puis essaie $b = −1$.",
+              "reveal": "$a = 2$ et $b = −1$ : $2(2 ; 1) + (−1)(−1 ; 1)$ $= (4 + 1 ; 2 − 1)$ $= (5 ; 1)$. Le coefficient $−1$ retourne $@vec{v}$, qui va alors vers la droite et vers le bas."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Composante par composante",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "$a@vec{u} + b@vec{v}$ $= a(2 ; 1) + b(−1 ; 1)$ $= (2a − b ; a + b)$.",
+                  "$a = 0$, $b = 3$ : $(−3 ; 3)$, seul $@vec{v}$ compte.",
+                  "$@vec{w} = (4 ; 2) = 2@vec{u}$ est colinéaire à $@vec{u}$ : avec $@vec{u}$ et $@vec{w}$, on reste sur la droite $y = @frac{x}{2}$."
+                ]
+              },
+              "body": "Pour vérifier une combinaison, calcule chaque composante séparément. Pour trouver les coefficients qui atteignent $(5 ; 1)$, on peut aussi écrire deux équations, $2a − b = 5$ et $a + b = 1$ : c’est un petit système, qu’on retrouve dans la dernière activité de ce pont."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-vec-comb",
+              "prompt": "$@vec{u} = (3 ; −1)$ et $@vec{v} = (1 ; 2)$. Calcule la première composante de $2@vec{u} − 3@vec{v}$.",
+              "answer": "3",
+              "calc": "2*3-3*1",
+              "traps": {
+                "9": "Le coefficient de $@vec{v}$ est $−3$ : il faut soustraire $3 × 1$, pas l’ajouter.",
+                "-8": "C’est la deuxième composante : $2 × (−1) − 3 × 2$.",
+                "5": "Tu as additionné les premières composantes sans les coefficients."
+              },
+              "trapSkill": {
+                "9": "f-alg-subst"
+              },
+              "hint": "Première composante : $2 × 3 − 3 × 1$.",
+              "steps": [
+                "$2 × 3 = 6$ et $3 × 1 = 3$.",
+                "$6 − 3 = 3$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-vec-comb",
+            "prompt": "$@vec{u} = (1 ; 2)$ et $@vec{v} = (2 ; −1)$. On cherche $a$ et $b$ tels que $a@vec{u} + b@vec{v} = (0 ; 5)$. On sait que $b = −1$. Combien vaut $a$ ?",
+            "answer": "2",
+            "calc": "(0+1*2)/1",
+            "traps": {
+              "5/2": "La deuxième composante vaut $2a + (−1) × (−1) = 2a + 1$ : il faut $2a + 1 = 5$, pas $2a = 5$.",
+              "-2": "Première composante : $a + (−1) × 2 = 0$, donc $a = 2$. Attention au signe."
+            },
+            "hint": "Écris la première composante : $a × 1 + b × 2 = 0$ avec $b = −1$.",
+            "steps": [
+              "Première composante : $a − 2 = 0$, donc $a = 2$.",
+              "Contrôle sur la seconde : $2 × 2 + (−1) × (−1) = 5$ ✓."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "choice",
+              "skill": "f-vec-comb",
+              "prompt": "$@vec{u} = (1 ; 1)$ et $@vec{w} = (−2 ; −2)$. Peut-on atteindre le point $(1 ; 0)$ par une combinaison $a@vec{u} + b@vec{w}$ ?",
+              "options": [
+                "Oui, avec $a = 1$ et $b = 0$.",
+                "Non : $@vec{w} = −2@vec{u}$, toutes les combinaisons restent sur la droite $y = x$.",
+                "Oui, avec un coefficient négatif.",
+                "Oui : deux vecteurs permettent toujours d’atteindre tous les points."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Avec $a = 1$ et $b = 0$, on arrive en $(1 ; 1)$, pas en $(1 ; 0)$.",
+                "2": "Un coefficient négatif retourne $@vec{w}$, mais il reste sur la même droite $y = x$.",
+                "3": "Seulement si les deux vecteurs ne sont pas colinéaires. Ici $@vec{w} = −2@vec{u}$."
+              },
+              "hint": "Compare $@vec{w}$ et $@vec{u}$.",
+              "steps": [
+                "$@vec{w} = −2@vec{u}$ : les deux vecteurs sont colinéaires.",
+                "$a@vec{u} + b@vec{w} = (a − 2b)(1 ; 1)$ : les deux composantes sont toujours égales. $(1 ; 0)$ est hors d’atteinte."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-vec-comb",
+              "prompt": "$@vec{u} = (2 ; 0)$ et $@vec{v} = (0 ; 3)$. Pour $a = −1$ et $b = 2$, quelle est la deuxième composante de $a@vec{u} + b@vec{v}$ ?",
+              "answer": "6",
+              "calc": "-1*0+2*3",
+              "traps": {
+                "-2": "C’est la première composante : $−1 × 2 + 2 × 0$.",
+                "3": "N’oublie pas le coefficient $b = 2$ : $2 × 3$.",
+                "5": "Les coefficients multiplient, ils ne s’ajoutent pas."
+              },
+              "hint": "Deuxième composante : $a × 0 + b × 3$.",
+              "steps": [
+                "$−1 × 0 + 2 × 3 = 0 + 6 = 6$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c3-matrice",
+          "title": "Lignes, colonnes et un premier produit",
+          "goal": "Lire la taille d’une matrice (lignes × colonnes), trouver un coefficient $a_{ij}$ et calculer un petit produit matrice × vecteur.",
+          "minutes": 8,
+          "prereq": [
+            "c3-combinaison",
+            "b3-indice"
+          ],
+          "skills": [
+            "f-mat-dim"
+          ],
+          "bridge": {
+            "course": "Linear Algebra I",
+            "chapter": "alg-matrice-vecteur",
+            "title": "Action d’une matrice sur un vecteur",
+            "status": "manuel"
+          },
+          "card": {
+            "intuition": "Une matrice est un tableau de nombres. Sa taille se dit toujours « lignes × colonnes » : $2 × 3$ veut dire 2 lignes et 3 colonnes, pas l’inverse.",
+            "body": "$a_{ij}$ est le nombre de la ligne $i$, colonne $j$ : la ligne d’abord. Une matrice $m × n$ se multiplie par un vecteur à $n$ composantes, autant que de colonnes, et donne un vecteur à $m$ composantes, autant que de lignes. Chaque composante du résultat s’obtient avec une ligne : on multiplie terme à terme avec le vecteur, puis on additionne."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "$A = @mat{2, 0, −1; 1, 3, 4}$. Quelle est sa taille ?",
+              "options": [
+                "$3 × 2$",
+                "$2 × 3$",
+                "$6 × 1$, car elle contient 6 nombres"
+              ],
+              "expect": 1,
+              "after": "Promène-toi dans la matrice pour compter lignes et colonnes."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Le carré entouré est la case où tu es. Va jusqu’à $a_{23}$ : ligne 2, colonne 3.",
+              "model": {
+                "kind": "mat",
+                "name": "A",
+                "rows": [
+                  [
+                    2,
+                    0,
+                    -1
+                  ],
+                  [
+                    1,
+                    3,
+                    4
+                  ]
+                ],
+                "hr": 1,
+                "hc": 1
+              },
+              "actions": [
+                {
+                  "label": "Ligne suivante ↓",
+                  "do": {
+                    "hr": "hr + 1"
+                  },
+                  "guard": "hr + 1 <= rows.length",
+                  "refuse": "$A$ n’a que 2 lignes. Dans $a_{23}$, le 3 désigne une colonne, pas une ligne."
+                },
+                {
+                  "label": "Ligne précédente ↑",
+                  "do": {
+                    "hr": "hr - 1"
+                  },
+                  "guard": "hr - 1 >= 1",
+                  "refuse": "Tu es déjà sur la première ligne."
+                },
+                {
+                  "label": "Colonne suivante →",
+                  "do": {
+                    "hc": "hc + 1"
+                  },
+                  "guard": "hc + 1 <= rows[0].length",
+                  "refuse": "$A$ n’a que 3 colonnes."
+                },
+                {
+                  "label": "Colonne précédente ←",
+                  "do": {
+                    "hc": "hc - 1"
+                  },
+                  "guard": "hc - 1 >= 1",
+                  "refuse": "Tu es déjà sur la première colonne."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "hr === 1 && hc === 2",
+                  "msg": "Tu es sur $a_{12}$ : ligne 1, colonne 2. Pour $a_{23}$, le premier indice donne la ligne."
+                }
+              ],
+              "say": "Tu es sur $a_{[[hr]][[hc]]}$ = [[fmt(rows[hr - 1][hc - 1])]] (ligne [[hr]], colonne [[hc]]).",
+              "goal": "hr === 2 && hc === 3",
+              "recall": "s1",
+              "hint": "Descends d’une ligne, puis avance de deux colonnes.",
+              "reveal": "$a_{23} = 4$ : ligne 2, colonne 3. Demander « ligne 3 » est refusé, car $A$ n’a que 2 lignes. C’est pourquoi l’ordre « ligne, puis colonne » compte : $A$ est $2 × 3$, pas $3 × 2$."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Produit matrice × vecteur",
+              "model": {
+                "kind": "mat",
+                "name": "A",
+                "rows": [
+                  [
+                    2,
+                    0,
+                    -1
+                  ],
+                  [
+                    1,
+                    3,
+                    4
+                  ]
+                ],
+                "x": [
+                  1,
+                  2,
+                  1
+                ]
+              },
+              "body": "Une matrice $2 × 3$ se multiplie par un vecteur à 3 composantes : autant de composantes que de colonnes. Le résultat a 2 composantes, une par ligne. Ligne 1 : $2 × 1 + 0 × 2 + (−1) × 1 = 1$. Ligne 2 : $1 × 1 + 3 × 2 + 4 × 1 = 11$. Donc $A@mat{1; 2; 1} = @mat{1; 11}$. C’est aussi une combinaison des colonnes de $A$, avec les coefficients 1, 2 et 1, comme dans l’activité précédente."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-mat-dim",
+              "prompt": "Une matrice $B$ a 4 lignes et 2 colonnes. Combien de composantes doit avoir un vecteur $X$ pour que le produit $BX$ existe ?",
+              "answer": "2",
+              "calc": "2",
+              "accept": "integer",
+              "traps": {
+                "4": "4 est le nombre de lignes : c’est la taille du résultat. Le vecteur doit avoir autant de composantes que $B$ a de colonnes.",
+                "8": "8 compte les nombres de $B$. Le vecteur doit avoir autant de composantes que $B$ a de colonnes."
+              },
+              "hint": "Chaque ligne de $B$ se multiplie terme à terme avec $X$. Combien de termes a une ligne ?",
+              "steps": [
+                "Une ligne de $B$ contient 2 nombres (une par colonne).",
+                "$X$ doit donc avoir 2 composantes ; $BX$ en aura 4."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-mat-dim",
+              "prompt": "$A = @mat{2, 0, −1; 1, 3, 4}$ et $X = @mat{3; −1; 2}$. Calcule la deuxième composante de $AX$.",
+              "answer": "8",
+              "calc": "1*3+3*(-1)+4*2",
+              "traps": {
+                "4": "C’est la première composante, obtenue avec la ligne 1 : $2 × 3 + 0 × (−1) + (−1) × 2$.",
+                "14": "$3 × (−1) = −3$, pas $+3$."
+              },
+              "trapSkill": {
+                "14": "f-alg-subst"
+              },
+              "hint": "Ligne 2 de $A$ : $1, 3, 4$. Multiplie terme à terme avec $3, −1, 2$.",
+              "steps": [
+                "$1 × 3 + 3 × (−1) + 4 × 2$.",
+                "$= 3 − 3 + 8 = 8$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-mat-dim",
+            "prompt": "$C = @mat{1, 2; 0, −1; 3, 1}$ et $Y = @mat{2; 5}$. Calcule la troisième composante de $CY$.",
+            "answer": "11",
+            "calc": "3*2+1*5",
+            "traps": {
+              "12": "C’est la première composante (ligne 1) : $1 × 2 + 2 × 5$.",
+              "-5": "C’est la deuxième composante (ligne 2) : $0 × 2 + (−1) × 5$.",
+              "17": "Tu as croisé les termes : le premier nombre de la ligne se multiplie par la première composante, $3 × 2$."
+            },
+            "hint": "Troisième ligne de $C$ : $3, 1$.",
+            "steps": [
+              "$3 × 2 + 1 × 5 = 6 + 5 = 11$."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-mat-dim",
+              "prompt": "Une matrice $D$ est de taille $2 × 5$. Combien de colonnes a-t-elle ?",
+              "answer": "5",
+              "calc": "5",
+              "accept": "integer",
+              "traps": {
+                "2": "2 est le nombre de lignes : la taille se lit « lignes × colonnes ».",
+                "10": "10 est le nombre de coefficients de $D$."
+              },
+              "hint": "Taille = lignes × colonnes.",
+              "steps": [
+                "$2 × 5$ : 2 lignes et 5 colonnes."
+              ]
+            },
+            {
+              "type": "number",
+              "skill": "f-mat-dim",
+              "prompt": "$E = @mat{4, −2, 7; 0, 5, 1}$. Combien vaut $e_{21}$ ?",
+              "answer": "0",
+              "calc": "0",
+              "traps": {
+                "-2": "C’est $e_{12}$, ligne 1 et colonne 2 : tu as inversé ligne et colonne.",
+                "5": "C’est $e_{22}$. Le second indice donne la colonne : colonne 1.",
+                "4": "C’est $e_{11}$. Le premier indice donne la ligne : ligne 2."
+              },
+              "hint": "Ligne 2, puis colonne 1.",
+              "steps": [
+                "Ligne 2 : $0, 5, 1$.",
+                "Colonne 1 de cette ligne : $e_{21} = 0$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c3-systeme",
+          "title": "Un petit système : deux droites, un point commun",
+          "goal": "Associer chaque équation à une droite, trouver le point commun et le vérifier dans les deux équations ; reconnaître le cas sans solution.",
+          "minutes": 8,
+          "prereq": [
+            "b1-subst",
+            "b2-point"
+          ],
+          "skills": [
+            "f-sys-check"
+          ],
+          "bridge": {
+            "course": "Linear Algebra I",
+            "chapter": "alg-gauss",
+            "title": "Systèmes linéaires et pivot de Gauss",
+            "status": "manuel"
+          },
+          "card": {
+            "intuition": "Une équation à deux inconnues est une droite : l’ensemble des points qui la vérifient. Résoudre le système, c’est trouver les points qui sont sur les deux droites à la fois.",
+            "body": "Un couple $(x ; y)$ est solution s’il vérifie les deux équations : vérifie toujours les deux. Droites sécantes : une seule solution. Droites parallèles distinctes, quand les coefficients de $x$ et $y$ sont proportionnels mais pas les seconds membres : aucune solution. Droites confondues, quand une équation est un multiple de l’autre : une infinité de solutions."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Système : $x + y = 5$ et $x − y = 1$. Le point $(4 ; 1)$ est-il solution ?",
+              "options": [
+                "Oui, car $4 + 1 = 5$.",
+                "Non : il vérifie la première équation, pas la seconde.",
+                "On ne peut pas savoir sans dessin."
+              ],
+              "expect": 1,
+              "after": "Déplace le point et regarde les deux équations."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Chaque droite représente une équation. Déplace le point jusqu’à ce qu’il vérifie les deux à la fois.",
+              "model": {
+                "kind": "plane",
+                "xmin": -1,
+                "xmax": 6,
+                "xstep": 1,
+                "ymin": -1,
+                "ymax": 6,
+                "ystep": 1,
+                "px": 1,
+                "py": 1,
+                "lines": [
+                  {
+                    "a": 1,
+                    "b": 1,
+                    "c": 5,
+                    "label": "x + y = 5",
+                    "cls": "u"
+                  },
+                  {
+                    "a": 1,
+                    "b": -1,
+                    "c": 1,
+                    "label": "x − y = 1",
+                    "cls": "v"
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "label": "→ x + 1",
+                  "do": {
+                    "px": "px + 1"
+                  },
+                  "guard": "px + 1 <= 6",
+                  "refuse": "Bord du repère."
+                },
+                {
+                  "label": "← x − 1",
+                  "do": {
+                    "px": "px - 1"
+                  },
+                  "guard": "px - 1 >= -1",
+                  "refuse": "Bord du repère."
+                },
+                {
+                  "label": "↑ y + 1",
+                  "do": {
+                    "py": "py + 1"
+                  },
+                  "guard": "py + 1 <= 6",
+                  "refuse": "Bord du repère."
+                },
+                {
+                  "label": "↓ y − 1",
+                  "do": {
+                    "py": "py - 1"
+                  },
+                  "guard": "py - 1 >= -1",
+                  "refuse": "Bord du repère."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "px + py === 5 && px - py !== 1",
+                  "msg": "Ce point est sur la droite $x + y = 5$ seulement : il vérifie une équation, pas les deux."
+                },
+                {
+                  "if": "px - py === 1 && px + py !== 5",
+                  "msg": "Ce point est sur la droite $x − y = 1$ seulement : il vérifie une équation, pas les deux."
+                }
+              ],
+              "say": "Point ([[fmt(px)]] ; [[fmt(py)]]) · équation 1 : x + y = [[fmt(px + py)]] [[px + py === 5 ? '✓' : '≠ 5']] · équation 2 : x − y = [[fmt(px - py)]] [[px - py === 1 ? '✓' : '≠ 1']]",
+              "goal": "px === 3 && py === 2",
+              "hint": "Suis une droite jusqu’au croisement.",
+              "reveal": "$(3 ; 2)$ : $3 + 2 = 5$ ✓ et $3 − 2 = 1$ ✓. C’est le seul point commun aux deux droites : le système a une seule solution."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Trois cas, lus sur les coefficients",
+              "model": {
+                "kind": "plane",
+                "xmin": -1,
+                "xmax": 6,
+                "xstep": 1,
+                "ymin": -1,
+                "ymax": 6,
+                "ystep": 1,
+                "lines": [
+                  {
+                    "a": 1,
+                    "b": 1,
+                    "c": 5,
+                    "label": "x + y = 5",
+                    "cls": "u"
+                  },
+                  {
+                    "a": 1,
+                    "b": 1,
+                    "c": 2,
+                    "label": "x + y = 2",
+                    "cls": "v"
+                  }
+                ]
+              },
+              "body": "Sécantes : $x + y = 5$ et $x − y = 1$ ont des coefficients non proportionnels, d’où une solution, $(3 ; 2)$. Parallèles distinctes (dessin) : $x + y = 5$ et $x + y = 2$ ont les mêmes coefficients mais des seconds membres différents ; aucun point ne peut donner à la fois 5 et 2, donc aucune solution. Confondues : $x + y = 5$ et $2x + 2y = 10$, la seconde est la première multipliée par 2 ; tous les points de la droite sont solutions."
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-sys-check",
+              "prompt": "Système : $2x + y = 7$ et $x − y = 2$. Lequel de ces couples est solution ?",
+              "options": [
+                "$(2 ; 3)$",
+                "$(3 ; 1)$",
+                "$(4 ; 2)$",
+                "$(1 ; 5)$"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "$2 × 2 + 3 = 7$ ✓, mais $2 − 3 = −1$, pas 2 : une seule équation est vérifiée.",
+                "2": "$4 − 2 = 2$ ✓, mais $2 × 4 + 2 = 10$, pas 7 : une seule équation est vérifiée.",
+                "3": "$2 × 1 + 5 = 7$ ✓, mais $1 − 5 = −4$, pas 2 : une seule équation est vérifiée."
+              },
+              "hint": "Teste chaque couple dans les deux équations.",
+              "steps": [
+                "$(3 ; 1)$ : $2 × 3 + 1 = 7$ ✓.",
+                "$3 − 1 = 2$ ✓. Les deux équations sont vérifiées."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "choice",
+            "skill": "f-sys-check",
+            "prompt": "Système : $3x − y = 4$ et $3x − y = 1$. Combien de solutions a-t-il ?",
+            "options": [
+              "Une seule.",
+              "Aucune : les droites sont parallèles et distinctes.",
+              "Une infinité.",
+              "Deux."
+            ],
+            "answer": 1,
+            "traps": {
+              "0": "Pour un même couple, $3x − y$ ne peut pas valoir à la fois 4 et 1.",
+              "2": "Les équations ne sont pas multiples l’une de l’autre : les seconds membres diffèrent pour les mêmes coefficients.",
+              "3": "Deux droites distinctes se coupent en un point au plus."
+            },
+            "hint": "Compare les coefficients puis les seconds membres.",
+            "steps": [
+              "Mêmes coefficients ($3$ et $−1$), seconds membres différents (4 et 1).",
+              "Droites parallèles distinctes : aucune solution."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-sys-check",
+              "prompt": "Le couple $(2 ; b)$ est solution du système $x + 2y = 8$ et $3x − y = 3$. Combien vaut $b$ ?",
+              "answer": "3",
+              "calc": "(8-2)/2",
+              "traps": {
+                "6": "$2y = 6$ donne $y = 3$ : il reste à diviser par 2.",
+                "4": "Tu as oublié de retirer $x = 2$ : $2 + 2b = 8$.",
+                "-3": "Vérifie dans la seconde équation : $3 × 2 − (−3) = 9$, pas 3."
+              },
+              "hint": "Remplace $x$ par 2 dans la première équation, puis vérifie dans la seconde.",
+              "steps": [
+                "$2 + 2b = 8$, donc $2b = 6$ et $b = 3$.",
+                "Contrôle : $3 × 2 − 3 = 3$ ✓. Le couple $(2 ; 3)$ vérifie les deux équations."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-sys-check",
+              "prompt": "Lequel de ces systèmes a une infinité de solutions ?",
+              "options": [
+                "$x + y = 3$ et $x − y = 1$",
+                "$x + 2y = 4$ et $2x + 4y = 8$",
+                "$x + 2y = 4$ et $x + 2y = 5$",
+                "$x = 1$ et $y = 2$"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Coefficients non proportionnels : droites sécantes, une seule solution, $(2 ; 1)$.",
+                "2": "Mêmes coefficients, seconds membres différents : aucune solution.",
+                "3": "Une seule solution : $(1 ; 2)$."
+              },
+              "hint": "Cherche une équation qui soit l’autre multipliée par un nombre.",
+              "steps": [
+                "$2x + 4y = 8$ est $x + 2y = 4$ multipliée par 2.",
+                "Les deux droites sont confondues : une infinité de solutions."
               ]
             }
           ]

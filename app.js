@@ -43,7 +43,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 
 /* ---------------- Mini-rendu des formules ---------------- */
 const SYM = { forall: '∀', exists: '∃', in: '∈', R: 'ℝ', N: 'ℕ', Z: 'ℤ', ge: '≥', le: '≤', neq: '≠', implies: '⇒', iff: '⇔',
-  dots: '…', times: '×', cdot: '·', to: '→', sigma: 'σ', mu: 'μ', det: 'det ' };
+  subset: '⊂', notin: '∉', empty: '∅', lb: '{', rb: '}', dots: '…', times: '×', cdot: '·', to: '→', sigma: 'σ', mu: 'μ', det: 'det ' };
 function tex(s) {
   let i = 0, out = '';
   const raw = () => {
@@ -739,7 +739,7 @@ function viewPath(app) {
     ${fondPathCard()}
     ${order.map(card).join('<div style="height:12px"></div>')}
     <h2>Programme jusqu’aux finals</h2>
-    ${prog.length ? Object.entries(byCourse).map(([m, chs]) => `<div class="card"><h3>${esc(m)}</h3>${chs.map(ch => `<div class="skill"><div><b>${esc(ch.titre_fr)}</b><div class="meta small muted">${esc(ch.titre_en || '')}${ch.examen ? ' · examen ' + esc(ch.examen) : ''}</div></div><div style="text-align:right"><span class="chip ${statut[ch.statut]?.[0] || 'line'}">${statut[ch.statut]?.[1] || '?'}</span><div class="small muted" style="margin-top:4px">${ch.pret ? 'jouable' : 'à préparer'}</div></div></div>`).join('')}</div>`).join('')
+    ${prog.length ? Object.entries(byCourse).map(([m, chs]) => `<div class="card"><h3>${esc(m)}</h3>${chs.map(ch => `<div class="skill"><div><b>${esc(ch.titre_fr)}</b><div class="meta small muted">${esc(ch.titre_en || '')}${ch.examen ? ' · examen ' + esc(ch.examen) : ''}</div></div><div style="text-align:right"><span class="chip ${statut[ch.statut]?.[0] || 'line'}">${statut[ch.statut]?.[1] || '?'}</span><div class="small muted" style="margin-top:4px">${ch.pret ? 'jouable' : 'à préparer'}</div></div></div>${typeof fondBridgeChips === 'function' ? fondBridgeChips(ch.id) : ''}`).join('')}</div>`).join('')
       : `<div class="card"><p>La carte complète (Foundations, Linear Algebra, Statistics) est en préparation à partir de tes supports. Les chapitres apparaîtront ici avec l’état « à préparer » tant que leurs exercices ne sont pas prêts.</p></div>`}`;
   fondBind();
 }

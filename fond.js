@@ -56,7 +56,11 @@ function fx(expr, st) {
 }
 const fTpl = (tpl, st) => String(tpl || '').replace(/\[\[(.+?)\]\]/g, (_, e) => fx(e, st));
 function fSide(x, u) { const t = []; if (x) t.push(x === 1 ? 'x' : `${x}x`); if (u) t.push(String(u)); return t.join(' + ') || '0'; }
+const fEv = (v, m) => typeof v === 'string' ? fx(v, m) : v; // lot 5 : un champ texte est une expression du modèle
 function fDerive(m) { // champs calculés à partir de l'état d'un modèle
+  if (m.kind === 'plane') { m.arw = (m.arrows || []).map(a => ({ label: a.label, cls: a.cls || '', x: fEv(a.x, m), y: fEv(a.y, m), dx: fEv(a.dx, m), dy: fEv(a.dy, m) }));
+    m.lns = (m.lines || []).map(l => ({ label: l.label, cls: l.cls || '', a: fEv(l.a, m), b: fEv(l.b, m), c: fEv(l.c, m) })); }
+  if (m.kind === 'numline') { m.pts = (m.points || []).map(p => p.e != null ? { label: p.label, v: fx(p.e, m) } : p); m.mks = (m.marks || []).map(k => ({ label: k.label, v: fEv(k.v, m) })); }
   if (m.kind === 'plane') { const pts = m.points || []; m.vhits = m.vx == null ? 0 : pts.filter(p => p.x === m.vx).length; m.n = pts.length;
     const c = m.px != null ? pts.find(p => p.x === m.px && p.y === m.py) : null; m.on = c ? (c.label || 'oui') : ''; }
   if (m.kind === 'balance') { m.bal = m.lx * m.x + m.lu === m.rx * m.x + m.ru; m.eq = `${fSide(m.lx, m.lu)} ${m.bal ? '=' : '≠'} ${fSide(m.rx, m.ru)}`; }
@@ -78,6 +82,7 @@ function fModel(m, opt = {}) {
   if (m.kind === 'table') return typeof tableHtml === 'function' ? tableHtml(m) : '';
   const R = typeof rich === 'function' ? rich : fEsc;
   if (m.kind === 'expr') return `<div class="fmodel fexpr" role="group" aria-label="Calcul">${(m.lines || []).map(l => `<div>${R(l)}</div>`).join('')}</div>`;
+  if (m.kind === 'mat') return fMat(m);
   if (m.kind === 'ratio') return `<div class="fmodel"><table class="tbl ratio">${m.rows.map(r => `<tr><th scope="row">${fEsc(r[0])}</th>${r.slice(1).map(v => `<td>${fFmt(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
   const r = { fracbar: fFracbar, balance: fBalance, numline: fNumline, grid: fGrid, fracadd: fFracadd, dline: fDline, bars: fBars, area: fArea, plane: fPlane }[m.kind];
   return r ? `<div class="fmodel">${r(fDerive(JSON.parse(JSON.stringify(m))), opt)}</div>` : '';
@@ -97,7 +102,8 @@ function fFracbar(m) {
 }
 function fNumline(m, opt = {}) {
   const min = fNum(m.min), max = fNum(m.max), den = m.den || 1; const X0 = 22, W = 276;
-  const moving = Array.isArray(m.hops); /* place réservée au-dessus pour les sauts */ const Y = moving ? 76 : 58, VH = moving ? 114 : 96;
+  const moving = Array.isArray(m.hops); /* place réservée au-dessus pour les sauts */ const mks = m.mks || [];
+  const Y = moving ? 76 : 58, VH = (moving ? 114 : 96) + (mks.length ? 14 + 16 * mks.length : 0);
   const x = v => X0 + (v - min) / (max - min) * W;
   const every = max - min > 12 ? 2 : 1; // droite longue : une étiquette sur deux, pour rester lisible sur téléphone
   const ticks = []; for (let k = Math.round(min * den); k <= Math.round(max * den); k++) ticks.push(k);
@@ -107,11 +113,12 @@ function fNumline(m, opt = {}) {
     return `<path class="nl-hop" d="M${xa} ${Y - 7} Q${(xa + xb) / 2} ${Y - 7 - 2 * h} ${xb} ${Y - 7}"/><path class="nl-hop-h" d="M${xb} ${Y - 7} l${d * 6} -6 M${xb} ${Y - 7} l${d * 1} -8"/>${l ? `<text class="nl-hop-l" x="${(xa + xb) / 2}" y="${Y - 11 - h}">${fEsc(l)}</text>` : ''}`; }).join('');
   const at = m.at != null ? `<circle class="nl-at" cx="${x(fNum(m.at))}" cy="${Y}" r="8"/>` : '';
   const seen = {};
-  const pts = (m.points || []).map(p => { const v = fNum(p.v); const n = seen[v.toFixed(6)] = (seen[v.toFixed(6)] || 0) + 1;
+  const pts = (m.pts || m.points || []).map(p => { const v = fNum(p.v); const n = seen[v.toFixed(6)] = (seen[v.toFixed(6)] || 0) + 1;
     return `<circle class="nl-pt" cx="${x(v)}" cy="${Y}" r="6"/><text class="nl-pl" x="${x(v)}" y="${Y - 16 - (n - 1) * 17}">${fEsc(p.label || '')}</text>`; }).join('');
+  const marks = mks.map((k, i) => `<path class="nl-mk2" d="M${x(k.v)} ${Y + 31} l-6 9 h12 z"/><text class="nl-ml" x="${x(k.v)}" y="${Y + 54 + 16 * i}">${fEsc(k.label)} ${fFmt(k.v)}</text>`).join('');
   const mk = opt.marker != null ? `<g class="nl-mk"><path d="M${x(opt.marker)} ${Y - 4} l-8 -14 h16 z"/><text class="nl-pl" x="${x(opt.marker)}" y="${Y - 24}">?</text></g>` : '';
-  const lab = `Droite graduée de ${fFmt(min)} à ${fFmt(max)}${den > 1 ? `, une graduation = 1/${den}` : ''}${(m.points || []).map(p => `, point ${p.label}`).join('')}${m.at != null ? `, position actuelle ${fFmt(fNum(m.at))}` : ''}${m.hops?.length ? `, ${m.hops.length} saut(s)` : ''}${opt.marker != null ? `, repère sur la graduation ${Math.round((opt.marker - min) * den)} après ${fFmt(min)}` : ''}`;
-  return `<svg viewBox="0 0 320 ${VH}" role="img" aria-label="${fEsc(lab)}"><line class="nl-axis" x1="${X0 - 8}" x2="${X0 + W + 8}" y1="${Y}" y2="${Y}"/>${tk}${hops}${pts}${at}${mk}</svg>`;
+  const lab = `Droite graduée de ${fFmt(min)} à ${fFmt(max)}${den > 1 ? `, une graduation = 1/${den}` : ''}${(m.pts || m.points || []).map(p => `, point ${p.label}`).join('')}${mks.map(k => `, ${k.label} ${fFmt(k.v)}`).join('')}${m.at != null ? `, position actuelle ${fFmt(fNum(m.at))}` : ''}${m.hops?.length ? `, ${m.hops.length} saut(s)` : ''}${opt.marker != null ? `, repère sur la graduation ${Math.round((opt.marker - min) * den)} après ${fFmt(min)}` : ''}`;
+  return `<svg viewBox="0 0 320 ${VH}" role="img" aria-label="${fEsc(lab)}"><line class="nl-axis" x1="${X0 - 8}" x2="${X0 + W + 8}" y1="${Y}" y2="${Y}"/>${tk}${hops}${pts}${at}${mk}${marks}</svg>`;
 }
 function fBalance(m) {
   const wl = m.lx * m.x + m.lu, wr = m.rx * m.x + m.ru;
@@ -222,6 +229,17 @@ function fPlane(m) {
     + `<line class="nl-axis" x1="${ax}" x2="${ax}" y1="${Yb}" y2="${Yt - 10}"/><path class="pl-arr" d="M${ax} ${Yt - 10} l-4 7 h8 z"/>`;
   if (m.xname) g += `<text class="pl-name" x="${X0 + W}" y="${Yb + 32}" text-anchor="end">${fEsc(m.xname)} →</text>`;
   if (m.yname) g += `<text class="pl-name" x="${X0 - 38}" y="${Yt - 12}">↑ ${fEsc(m.yname)}</text>`;
+  for (const l of m.lns || []) { // droite a·x + b·y = c, coupée au cadre
+    const c = []; const add = (X, Y) => { if (X >= m.xmin - 1e-9 && X <= m.xmax + 1e-9 && Y >= m.ymin - 1e-9 && Y <= m.ymax + 1e-9) c.push([X, Y]); };
+    if (l.b) { add(m.xmin, (l.c - l.a * m.xmin) / l.b); add(m.xmax, (l.c - l.a * m.xmax) / l.b); }
+    if (l.a) { add((l.c - l.b * m.ymin) / l.a, m.ymin); add((l.c - l.b * m.ymax) / l.a, m.ymax); }
+    c.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    if (c.length >= 2) { const [p, q] = [c[0], c[c.length - 1]]; g += `<line class="pl-line ${l.cls}" x1="${sx(p[0])}" y1="${sy(p[1])}" x2="${sx(q[0])}" y2="${sy(q[1])}"/>${l.label ? `<text class="pl-pl ${l.cls}" x="${Math.min(sx(q[0]), X0 + W - 4) - 4}" y="${sy(q[1]) + (q[1] > (m.ymin + m.ymax) / 2 ? 16 : -6)}" text-anchor="end">${fEsc(l.label)}</text>` : ''}`; }
+  }
+  for (const a of m.arw || []) { if (!a.dx && !a.dy) continue; // flèche de (x ; y) à (x + dx ; y + dy)
+    const x1 = sx(a.x), y1 = sy(a.y), x2 = sx(a.x + a.dx), y2 = sy(a.y + a.dy), t = Math.atan2(y2 - y1, x2 - x1), h = 10;
+    const hd = `M${x2} ${y2} L${x2 - h * Math.cos(t - .45)} ${y2 - h * Math.sin(t - .45)} L${x2 - h * Math.cos(t + .45)} ${y2 - h * Math.sin(t + .45)} z`;
+    g += `<line class="pl-vec ${a.cls}" x1="${x1}" y1="${y1}" x2="${x2 - 6 * Math.cos(t)}" y2="${y2 - 6 * Math.sin(t)}"/><path class="pl-vh ${a.cls}" d="${hd}"/>${a.label ? `<text class="pl-pl ${a.cls}" x="${(x1 + x2) / 2 + 7}" y="${(y1 + y2) / 2 - 7}">${fEsc(a.label)}</text>` : ''}`; }
   const pts = (m.points || []).slice();
   if (m.seg && pts.length > 1) { const s = pts.slice().sort((a, b) => a.x - b.x); g += `<polyline class="pl-seg" points="${s.map(p => `${sx(p.x)},${sy(p.y)}`).join(' ')}"/>`; }
   if (m.vx != null) g += `<line class="pl-vx" x1="${sx(m.vx)}" x2="${sx(m.vx)}" y1="${Yt - 6}" y2="${Yb}"/>`;
@@ -231,9 +249,19 @@ function fPlane(m) {
   const P = (x, y) => `(${fFmt(x)} ; ${fFmt(y)})`;
   const lab = `Repère : axe horizontal${m.xname ? ' « ' + m.xname + ' »' : ''} de ${fFmt(m.xmin)} à ${fFmt(m.xmax)}, une graduation = ${fFmt(m.xstep)} ; axe vertical${m.yname ? ' « ' + m.yname + ' »' : ''} de ${fFmt(m.ymin)} à ${fFmt(m.ymax)}, une graduation = ${fFmt(m.ystep)}`
     + pts.map(p => `, point ${p.label ? p.label + ' ' : ''}${P(p.x, p.y)}`).join('') + (m.seg ? ', points reliés' : '')
+    + (m.arw || []).filter(a => a.dx || a.dy).map(a => `, flèche ${a.label ? a.label + ' ' : ''}de ${P(a.x, a.y)} à ${P(a.x + a.dx, a.y + a.dy)}`).join('')
+    + (m.lns || []).map(l => `, droite ${l.label || ''}`).join('')
     + (m.px != null && m.py != null ? `, curseur en ${P(m.px, m.py)}` : '') + (m.vx != null ? `, droite verticale x = ${fFmt(m.vx)} qui touche ${m.vhits} point(s)` : '');
   return `<svg viewBox="0 0 320 ${Yb + 40}" role="img" aria-label="${fEsc(lab)}">${g}</svg>`;
 }
+/* Matrice (lot 5) : name, rows (tableau de lignes), hr/hc = ligne/colonne mise en avant (à partir de 1), x = vecteur colonne à droite. */
+function fMat(m) {
+  const cell = (v, i, j) => `<td class="${i === m.hr ? 'hr' : ''} ${j === m.hc ? 'hc' : ''} ${i === m.hr && j === m.hc ? 'hit' : ''}">${fFmt(v)}</td>`;
+  const tab = (rows, f) => `<table class="mtab">${rows.map((r, i) => `<tr>${r.map((v, j) => f(v, i + 1, j + 1)).join('')}</tr>`).join('')}</table>`;
+  const lab = `Matrice ${m.name || ''} de ${m.rows.length} ligne(s) et ${m.rows[0].length} colonne(s) : ${m.rows.map((r, i) => `ligne ${i + 1} : ${r.map(v => fFmt(v)).join(', ')}`).join(' ; ')}${m.hr ? `, ligne ${m.hr} en avant` : ''}${m.hc ? `, colonne ${m.hc} en avant` : ''}${m.x ? ` ; multipliée par le vecteur colonne ${m.x.map(v => fFmt(v)).join(', ')}` : ''}`;
+  return `<div class="fmodel fmat" role="img" aria-label="${fEsc(lab)}">${m.name ? `<span class="mname">${fEsc(m.name)} =</span>` : ''}${tab(m.rows, cell)}${m.x ? `<span class="mname">×</span>${tab(m.x.map(v => [v]), v => `<td>${fFmt(v)}</td>`)}` : ''}</div>`;
+}
+
 /* Retours automatiques pour une réponse exacte fausse, quand aucun piège écrit ne correspond exactement :
    piège proche (saisie arrondie), bon nombre au signe près, virgule décalée (×10, ×100, ×1000). */
 function fAutoTrap(q, val) {
@@ -294,7 +322,9 @@ function playFStep(stage, it) {
   const okBtn = (label = 'Continuer →', dis = false) => { dock(`<button class="btn yellow" id="ok" ${dis ? 'disabled' : ''}>${label}</button>`); $('#ok').onclick = () => next(); };
   if (sid === 'intro') {
     const n = L.steps.length + 1;
-    stage.innerHTML = `<div class="card lesson fintro"><div class="eyebrow">Objectif · environ ${L.minutes} min · ${n} étapes</div><h3 style="font-size:22px">${rich(L.title)}</h3><p>${rich(L.goal)}</p>
+    const pre = (L.prereq || []).filter(p => F.lessons[p]).map(p => `« ${rich(F.lessons[p].title)} »${S.fond.done[p] ? ' ✓' : ''}`);
+    stage.innerHTML = `<div class="card lesson fintro"><div class="eyebrow">Objectif · environ ${L.minutes} min · ${n} étapes</div><h3 style="font-size:22px">${rich(L.title)}</h3><p>${rich(L.goal)}</p>${fBridge(L)}
+      ${pre.length ? `<p class="small muted"><b>S’appuie sur :</b> ${pre.join(', ')}</p>` : ''}
       <p class="small muted">Tu manipules d’abord, la règle vient ensuite. Tu peux fermer à tout moment : ta place est gardée.</p></div>`;
     return okBtn('C’est parti →');
   }
@@ -353,6 +383,15 @@ function fPlaceMove(q, cur, dir) {
   fPlaceDraw(q, cur); save();
 }
 
+/* ---------- Pont vers un cours (lot 5) : chapitre de la carte du programme et état du rattachement ---------- */
+const F_BRIDGE = { manuel: 'notion présente dans le manuel du cours, à confirmer avec le prof', a_confirmer: 'rattachement à confirmer' };
+const fBridge = L => L.bridge ? `<p class="small fbridge">🌉 <b>Pont vers ${fEsc(L.bridge.course)}</b> · ${fEsc(L.bridge.title)} — ${F_BRIDGE[L.bridge.status] || 'à confirmer'}</p>` : '';
+/* Chapitre de la carte du programme → activités qui y mènent (boutons). */
+function fondBridgeChips(chId) {
+  const ids = F ? F.order.filter(id => F.lessons[id].bridge?.chapter === chId) : []; if (!ids.length) return '';
+  return `<div class="row wrap fbr">${ids.map(id => `<button class="chip ${S.fond.done[id] ? 'ok' : 'line'}" data-flesson="${id}">${S.fond.done[id] ? '✓ ' : '◆ '}${rich(F.lessons[id].title)}</button>`).join('')}</div>`;
+}
+
 /* ---------- Écrans : accueil, parcours, liste des activités ---------- */
 function fondStatus(lid) {
   if (fondCurrent() === lid) return ['blue', 'En cours'];
@@ -390,7 +429,7 @@ function viewFond(app) {
   app.innerHTML = `<button class="link small" id="fback">← Parcours</button><h1>Fondations</h1>
     <p class="muted">Des activités courtes : tu prévois, tu manipules, puis tu écris la règle et tu la réutilises seul. Choisis ton point d’entrée.</p>
     ${F.modules.map(mod => `<div class="card"><h3>${esc(mod.title)}</h3><div class="small muted" style="margin-bottom:8px">${esc(mod.group || '')}</div>
-      ${mod.lessons.map(L => { const [c, t] = fondStatus(L.id); const ex = S.fond.explore?.[L.id]; return `<button class="li" data-lesson="${L.id}"><div><b>${rich(L.title)}</b><div class="meta">${rich(L.goal)}${ex ? ` · ${ex} manipulation${ex > 1 ? 's' : ''} (non notées)` : ''}</div></div><span class="chip ${c}">${t}</span></button>`; }).join('')}</div>`).join('')}`;
+      ${mod.lessons.map(L => { const [c, t] = fondStatus(L.id); const ex = S.fond.explore?.[L.id]; return `<button class="li" data-lesson="${L.id}"><div><b>${rich(L.title)}</b><div class="meta">${L.bridge ? `🌉 ${esc(L.bridge.course)} · ` : ''}${rich(L.goal)}${ex ? ` · ${ex} manipulation${ex > 1 ? 's' : ''} (non notées)` : ''}</div></div><span class="chip ${c}">${t}</span></button>`; }).join('')}</div>`).join('')}`;
   $('#fback').onclick = () => go('path');
   $$('[data-lesson]').forEach(b => b.onclick = () => startLesson(b.dataset.lesson));
 }
