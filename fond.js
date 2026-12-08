@@ -349,12 +349,12 @@ function playFStep(stage, it) {
       $('#fsay').innerHTML = rich(fTpl(st.say, fs.st));
       const pred = st.recall != null ? S.fond.pred[`${lid}#${st.recall}`] : null; const pst = st.recall && L.steps.find(x => x.id === st.recall);
       $('#fb').innerHTML = fs.done ? `<div class="fb ok"><h4>✓ C’est ça</h4>${rich(st.reveal)}${pst && pred != null ? `<p class="small" style="margin-top:8px">Tu avais prévu : « ${rich(pst.options[pred])} ». ${pred === pst.expect ? 'Bien vu.' : 'La manipulation montre autre chose : se tromper en prévoyant aide à retenir.'}</p>` : ''}</div>`
-        : fs.note ? `<div class="fb ko"><div>${rich(fs.note)}</div></div>` : fs.hint ? `<div class="fb hint"><b>Indice :</b> ${rich(st.hint)}</div>` : '';
+        : fs.note ? `<div class="fb ko"><div>${rich(fs.note)}</div></div>` : fs.hint ? pimHint('', `<b>Indice :</b> ${rich(st.hint)}`) : '';
       $('#ok').disabled = !fs.done;
     };
     stage.innerHTML = `<div class="qtitle">${rich(st.prompt)}</div><div id="fm"></div><p class="fsay" id="fsay" aria-live="polite"></p>
       <div class="fact">${st.actions.map((a, k) => `<button class="opt" data-a="${k}">${rich(a.label)}</button>`).join('')}</div><div id="fb" aria-live="polite"></div>`;
-    dock(`<div class="aux"><button id="freset">↺ Recommencer</button><button id="fhint">💡 Un indice</button></div><button class="btn yellow" id="ok" disabled>Continuer →</button>`);
+    dock(`<div class="aux"><button id="freset">↺ Recommencer</button><button id="fhint">${pimIcon()} Un indice ?</button></div><button class="btn yellow" id="ok" disabled>Continuer →</button>`);
     $('#ok').onclick = () => next();
     $('#freset').onclick = () => { fs.st = fDerive(JSON.parse(JSON.stringify(st.model))); fs.note = ''; save(); draw(); };
     $('#fhint').onclick = () => { fs.hint = true; fs.note = ''; save(); draw(); };

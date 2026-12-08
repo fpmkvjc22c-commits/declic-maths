@@ -226,8 +226,8 @@ textarea { width: 100%; min-height: 90px; border-radius: 14px; border: 1.5px sol
 .mascot .sat { transform-origin: 60px 62px; animation: orbit 9s linear infinite; }
 .mascot .sat.s2 { animation-duration: 14s; animation-direction: reverse; }
 .mascot .eye { transform-origin: center; transform-box: fill-box; animation: wink 5s infinite; }
-.mascot.happy .body { animation: hop .6s ease 2; transform-origin: 60px 100px; transform-box: view-box; }
-.mascot.oops .body { animation: wob .5s ease; transform-origin: 60px 100px; transform-box: view-box; }
+.mascot.happy .body { animation: hop .6s ease 2; transform-origin: 100px 190px; transform-box: view-box; }
+.mascot.oops .body { animation: wob .5s ease; transform-origin: 100px 190px; transform-box: view-box; }
 @keyframes orbit { to { transform: rotate(360deg); } }
 @keyframes wink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
 @keyframes hop { 40% { transform: translateY(-10px) scale(1.04, .96); } }
@@ -306,7 +306,6 @@ h1 em, h2 em, h3 em { font-style: italic; color: var(--amber); font-weight: 400;
 .hero .btn { background: var(--ink); color: var(--bg); width: auto; display: inline-flex; padding: 0 26px; margin-top: 18px; position: relative; z-index: 1; }
 .hero .mascot { width: 96px; height: 96px; right: 8px; top: 8px; }
 .block { background: rgba(255, 252, 244, .55); border-radius: 16px; font-weight: 500; }
-.mascot .body path:first-child { fill: #FFF1B0; }
 
 /* Cartes, listes, vidéo */
 .li { border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
@@ -459,3 +458,21 @@ h1 em, h2 em, h3 em { font-style: italic; color: var(--amber); font-weight: 400;
 .mtab td.hr, .mtab td.hc { background: var(--yellow-soft); }
 .mtab td.hit { background: var(--sun2); outline: 2px solid var(--ink); }
 .pl-pl, .nl-ml { paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
+
+/* Pim, la mascotte d'entraide (version Galet) */
+.pim { overflow: visible; }
+.pim:not(.happy):not(.oops) .body { animation: pim-breathe 4.5s ease-in-out infinite; transform-origin: 100px 192px; transform-box: view-box; }
+.hero .mascot.pim { width: 112px; height: 100px; right: 4px; top: 10px; filter: drop-shadow(0 6px 10px rgba(120, 70, 0, .25)); }
+.hero .txt { padding-right: 104px; }
+.end .mascot.pim { width: 170px; height: 150px; }
+.pim-ico { width: 24px; height: 24px; flex: none; vertical-align: -6px; }
+.dock .aux button:has(.pim-ico) { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.dock .aux button:has(.pim-ico):hover .pim-ico, .dock .aux button:has(.pim-ico):focus-visible .pim-ico { animation: pim-hop .45s ease; }
+.fb.pim-hint { display: flex; gap: 10px; align-items: flex-start; }
+.fb.pim-hint .mascot { width: 92px; height: 58px; flex: none; margin: -2px 0 0 -8px; animation: pim-lean .5s ease both; }
+.fb.pim-hint .pim-say { flex: 1; min-width: 0; }
+@media (max-width: 360px) { .fb.pim-hint .mascot { width: 70px; height: 44px; } }
+@keyframes pim-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.975) scaleX(1.01); } }
+@keyframes pim-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px); } 70% { transform: translateY(0) scaleY(.9); } }
+@keyframes pim-lean { from { transform: translateX(-8px) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pim .body, .pim-ico, .fb.pim-hint .mascot { animation: none !important; } }

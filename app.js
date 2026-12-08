@@ -1,6 +1,6 @@
 'use strict';
 /* Déclic Maths — moteur. Le contenu vit dans content/*.json. */
-const APP_VERSION = '0.6.0';
+const APP_VERSION = '0.6.1';
 const STORE_KEY = 'declic-maths';
 const DATA_VERSION = 2; // v2 (lot 4) : diagnostic des fondations, preuves classées, révisions espacées
 const ANSWERABLE = ['choice', 'number', 'rows', 'terms', 'place'];
@@ -208,17 +208,41 @@ function render() {
 }
 
 /* ---------------- Mascotte ---------------- */
+/* Pim (version Galet, choisie le 08/12) : un π jaune qui écoute, se réjouit, s'inquiète ou indique. */
+const PIM_Y = '#F6B40E', PIM_INK = '#2B2213';
+function pimStroke(paths) {
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${paths.map(([d, w]) => `<path d="${d}" stroke="${PIM_INK}" stroke-width="${w + 9}"/>`).join('')}${paths.map(([d, w]) => `<path d="${d}" stroke="${PIM_Y}" stroke-width="${w}"/>`).join('')}</g>`;
+}
+function pimEyes(mood) {
+  if (mood === 'happy') return `<g class="eye"><path d="M82 105 Q89 95 96 105" fill="none" stroke="${PIM_INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M104 105 Q111 95 118 105" fill="none" stroke="${PIM_INK}" stroke-width="3.6" stroke-linecap="round"/></g>`;
+  const dy = mood === 'oops' ? 4 : mood === 'hint' ? 3 : 0, dx = mood === 'hint' ? 3 : 1;
+  return [89, 111].map(x => `<g class="eye"><ellipse cx="${x}" cy="103" rx="7.2" ry="8.6" fill="#fff" stroke="${PIM_INK}" stroke-width="2.6"/><circle cx="${x + dx}" cy="${100 + dy}" r="3.8" fill="${PIM_INK}"/><circle cx="${x + dx + 1.4}" cy="${98.4 + dy}" r="1.1" fill="#fff"/></g>`).join('');
+}
 function mascot(mood = '') {
-  return `<svg class="mascot ${mood}" viewBox="0 0 120 120" aria-hidden="true">
-    <g class="sat"><circle cx="60" cy="10" r="5" fill="var(--pop)"/></g>
-    <g class="sat s2"><circle cx="108" cy="70" r="3.5" fill="var(--blue)"/></g>
+  const oops = mood === 'oops', happy = mood === 'happy', hint = mood === 'hint';
+  // les bouts de la barre font les sourcils : levés = attentif, tombants = soucieux
+  const bar = oops ? 'M38 118 C50 106 70 104 100 104 C130 104 150 106 162 118' : happy ? 'M38 84 C50 106 70 104 100 104 C130 104 150 106 162 84' : 'M38 90 C50 108 70 104 100 104 C130 104 150 108 162 90';
+  const arm = happy ? ['M121 130 C142 122 152 104 152 84', 150, 82] : hint ? ['M121 132 C150 136 176 124 196 112', 198, 111] : ['M121 138 C146 140 162 126 160 110', 160, 109];
+  const mouth = happy ? 'M93 112 Q100 122 107 112' : oops ? 'M95 116 Q100 111.5 105 116' : 'M95 113 Q100 117.5 105 113';
+  const sparks = hint ? `<g stroke="${PIM_INK}" stroke-width="3.2" stroke-linecap="round"><path d="M212 98 L218 90"/><path d="M216 112 L226 110"/><path d="M204 92 L203 82"/></g>` : '';
+  return `<svg class="mascot pim ${mood}" viewBox="${hint ? '14 62 222 140' : '14 50 172 152'}" aria-hidden="true">
+    <ellipse cx="100" cy="194" rx="46" ry="5" fill="${PIM_INK}" opacity=".08"/>
     <g class="body">
-      <path d="M60 22c24 0 40 18 40 42 0 22-16 38-40 38S20 86 20 64c0-24 16-42 40-42z" fill="var(--pop)" stroke="var(--pop-ink)" stroke-width="3"/>
-      <ellipse class="eye" cx="48" cy="58" rx="4.5" ry="6.5" fill="var(--pop-ink)"/>
-      <ellipse class="eye" cx="72" cy="58" rx="4.5" ry="6.5" fill="var(--pop-ink)"/>
-      <path d="M50 76 q10 ${mood === 'oops' ? '-6' : '9'} 20 0" stroke="var(--pop-ink)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <text x="60" y="47" text-anchor="middle" font-size="13" font-weight="800" fill="var(--pop-ink)" font-family="serif">Σ</text>
-    </g></svg>`;
+      ${pimStroke([[arm[0], 6]])}
+      ${pimStroke([[bar, 30], ['M82 112 C80 140 78 160 72 180', 26], ['M118 112 C120 142 122 162 136 176', 26], ['M136 176 C144 184 155 181 158 172', 14]])}
+      ${pimEyes(mood)}
+      <ellipse cx="78" cy="113" rx="4.5" ry="2.6" fill="#E3900B" opacity="${happy ? .8 : .55}"/><ellipse cx="122" cy="113" rx="4.5" ry="2.6" fill="#E3900B" opacity="${happy ? .8 : .55}"/>
+      <path d="${mouth}" fill="${happy ? PIM_INK : 'none'}" stroke="${PIM_INK}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${arm[1]}" cy="${arm[2]}" r="6" fill="${PIM_Y}" stroke="${PIM_INK}" stroke-width="3"/>
+    </g>${sparks}</svg>`;
+}
+/* Petite tête de Pim pour les boutons « Un indice ? » (lisible à 22-32 px). */
+function pimIcon() {
+  return `<svg class="pim-ico" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21 C12 33 22 31 32 31 C42 31 52 33 59 21" stroke="${PIM_INK}" stroke-width="22.2"/><path d="M23 36 L21 54" stroke="${PIM_INK}" stroke-width="18.2"/><path d="M41 36 C42 45 43 50 48 54" stroke="${PIM_INK}" stroke-width="18.2"/><path d="M5 21 C12 33 22 31 32 31 C42 31 52 33 59 21" stroke="${PIM_Y}" stroke-width="17"/><path d="M23 36 L21 54" stroke="${PIM_Y}" stroke-width="13"/><path d="M41 36 C42 45 43 50 48 54" stroke="${PIM_Y}" stroke-width="13"/></g><ellipse cx="26.5" cy="30" rx="4.4" ry="5" fill="#fff" stroke="${PIM_INK}" stroke-width="1.8"/><circle cx="27.1" cy="28.6" r="2.3" fill="${PIM_INK}"/><ellipse cx="37.5" cy="30" rx="4.4" ry="5" fill="#fff" stroke="${PIM_INK}" stroke-width="1.8"/><circle cx="38.1" cy="28.6" r="2.3" fill="${PIM_INK}"/></svg>`;
+}
+/* Encadré d'indice : Pim se penche et montre le texte. */
+function pimHint(title, body) {
+  return `<div class="fb hint pim-hint">${mascot('hint')}<div class="pim-say">${title ? `<h4>${title}</h4>` : ''}${body}</div></div>`;
 }
 function confetti() {
   const box = document.createElement('div'); box.className = 'confetti';
@@ -245,7 +269,7 @@ const ytUrl = v => `https://www.youtube.com/watch?v=${v.yt}${v.start ? '&t=' + v
 
 const MOTTOS = ['« Comprendre, <em>une marche</em> à la fois. »', '« Une erreur bien regardée vaut <em>trois exercices</em>. »', '« Lentement, c’est <em>encore avancer</em>. »',
   '« Le déclic vient <em>après</em> l’effort, pas avant. »', '« Dessine-le, et tu vas <em>le voir</em>. »', '« Pas besoin d’être matheux : <em>juste régulier</em>. »'];
-function sunScene() {
+function sunScene(withPim = false) {
   const rays = Array.from({ length: 18 }, (_, i) => { const a = Math.PI * 2 * i / 18; return `<path d="M${335 + 70 * Math.cos(a)} ${205 + 70 * Math.sin(a)}L${335 + 260 * Math.cos(a)} ${205 + 260 * Math.sin(a)}"/>`; }).join('');
   return `<svg class="scene" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs><radialGradient id="sg" cx=".38" cy=".32"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".6" stop-color="#FFD75E"/><stop offset="1" stop-color="#F2A81A"/></radialGradient>
@@ -257,6 +281,7 @@ function sunScene() {
     <path d="M-20 300 Q 120 228 260 262 T 420 250 V 340 H -20 Z" fill="url(#hill)"/>
     <path d="M-20 322 Q 150 282 300 300 T 420 292 V 340 H -20 Z" fill="#BE9548" opacity=".55"/>
     <g fill="#B8914A" opacity=".45"><ellipse cx="70" cy="300" rx="14" ry="4"/><ellipse cx="190" cy="284" rx="10" ry="3"/><ellipse cx="330" cy="290" rx="16" ry="4.5"/><ellipse cx="250" cy="312" rx="9" ry="2.6"/></g>
+    ${withPim ? mascot().replace('<svg ', '<svg x="158" y="214" width="46" height="41" ') : ''}
     <g transform="translate(212 252)"><path d="M0 0 V-26" stroke="#2B2213" stroke-width="1.6"/><path d="M0 -26 L13 -21 L0 -16 Z" fill="#E3900B"/></g>
   </svg>`;
 }
@@ -279,9 +304,10 @@ function viewHome(app) {
   const v = videoOfDay();
   const vdone = S.videos[v.id]?.done;
 
+  const firstScreen = !S.firstDone && sl.action !== 'resume' && F; // pas de carte du jour : Pim attend sur la colline
   app.innerHTML = `
     <header class="poster">
-      ${sunScene()}
+      ${sunScene(firstScreen)}
       <div class="eyebrow">${esc(dateStr)}</div>
       <p class="motto">${MOTTOS[Object.keys(S.days).length % MOTTOS.length]}</p>
       <h1>${S.firstDone ? (todayDone ? 'Bien joué <em>aujourd’hui</em>' : `Prêt pour tes <em>${S.settings.duration} min</em> ?`) : '<em>Salut</em> !'}</h1>
@@ -599,9 +625,9 @@ function playQuestion(stage, it, q) {
       const dt = !it.back && !it.detourOf && q.skill ? detourSkill(q, res.val) : null;
       if (dt) { cur.detour = { sk: dt.sk, signal: dt.signal, val: res.val }; save(); }
       fb.innerHTML = `<div class="fb ko"><h4>Pas encore</h4><div>${trap ? rich(trap) : close ? 'Presque : donne la valeur exacte (une fraction comme 5/6) ou plus de décimales.' : cur.hint ? 'Relis l’indice et corrige ta réponse.' : 'Modifie ta réponse, ou prends un indice.'}</div>
-        ${cur.hint ? `<div class="fb hint" style="margin:10px 0 0"><b>Indice :</b> ${rich(q.hint)}</div>` : ''}
+        ${cur.hint ? pimHint('', `<b>Indice :</b> ${rich(q.hint)}`).replace('class="fb hint pim-hint"', 'class="fb hint pim-hint" style="margin:10px 0 0"') : ''}
         ${dt ? `<div class="detour"><div class="small">${dt.signal ? `Cette réponse ressemble à une confusion sur « <b>${esc(C.meta.skills[dt.sk].title)}</b> ».` : 'Si ça coince, on peut revoir le modèle.'} Détour proposé : la carte, une variante, puis retour ici.</div><button class="btn soft small" id="detour">↪ Faire le détour (≈ 3 min)</button></div>` : ''}</div>`;
-      dock(`${padHtml()}<div class="aux"><button id="h">${cur.hint ? '' : '💡 Un indice'}</button><button id="corr">Voir la correction</button></div><button class="btn" id="check">Valider à nouveau</button>`); bindPad();
+      dock(`${padHtml()}<div class="aux"><button id="h">${cur.hint ? '' : `${pimIcon()} Un indice ?`}</button><button id="corr">Voir la correction</button></div><button class="btn" id="check">Valider à nouveau</button>`); bindPad();
       if (!cur.hint) $('#h').onclick = showHint; else $('#h').remove();
       if (dt) $('#detour').onclick = () => takeDetour(dt, res.val);
       $('#corr').onclick = showSteps; $('#check').onclick = onCheck; paint();
@@ -616,7 +642,7 @@ function playQuestion(stage, it, q) {
   }
   function showHint() {
     cur.hint = true; save();
-    $('#fb').innerHTML = `<div class="fb hint"><h4>💡 Indice</h4>${rich(q.hint)}</div>`;
+    $('#fb').innerHTML = pimHint('Indice de Pim', rich(q.hint));
     baseDock(); paint();
   }
   function showSteps() {
@@ -649,7 +675,7 @@ function playQuestion(stage, it, q) {
   function baseDock() {
     const numeric = q.type === 'number' || q.type === 'terms';
     const aux = diag ? `<div class="aux"><button id="block">Je bloque</button><button id="skip">Passer</button></div>`
-      : `<div class="aux"><button id="block">${cur.hint || it.later ? '' : 'Je bloque 💡'}</button><button id="cards">Carte de secours</button></div>`;
+      : `<div class="aux"><button id="block">${cur.hint || it.later ? '' : `${pimIcon()} Je bloque`}</button><button id="cards">Carte de secours</button></div>`;
     dock(`${padHtml()}${aux}<button class="btn" id="check" disabled>Valider</button>`);
     bindPad();
     $('#check').onclick = onCheck;
@@ -666,7 +692,7 @@ function playQuestion(stage, it, q) {
     markRight(); dock(`<button class="btn yellow" id="cont">Continuer →</button>`); $('#cont').onclick = () => next(); paint(); return;
   }
   baseDock();
-  if (cur.hint) $('#fb').innerHTML = `<div class="fb hint"><h4>💡 Indice</h4>${rich(q.hint)}</div>`;
+  if (cur.hint) $('#fb').innerHTML = pimHint('Indice de Pim', rich(q.hint));
   if (cur.steps) showSteps();
   paint();
 }
