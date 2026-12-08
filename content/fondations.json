@@ -38,6 +38,9 @@
     "f-stat-wmean": {"title": "Calculer une moyenne pondérée par les effectifs", "lesson": "c1-ponderee", "prereq": ["f-stat-freq", "f-mean-count"]},
     "f-stat-median": {"title": "Trouver la médiane et la comparer à la moyenne", "lesson": "c1-mediane", "prereq": ["f-mean-count"]},
     "f-stat-spread": {"title": "Comparer des dispersions : écarts, variance en divisant par n", "lesson": "c1-dispersion", "prereq": ["f-stat-median", "f-num-move"]},
+    "f-stat-cov": { "title": "Lire le signe d’un produit d’écarts et calculer une covariance (division par n)", "lesson": "c1-covariance", "prereq": ["f-stat-spread", "f-table-point"]},
+    "f-stat-corr": { "title": "Calculer et interpréter le coefficient de corrélation r", "lesson": "c1-correlation", "prereq": ["f-stat-cov"]},
+    "f-stat-cause": { "title": "Expliquer une corrélation sans conclure trop vite à une cause", "lesson": "c1-causalite", "prereq": ["f-stat-corr"]},
     "f-set-member": {"title": "Distinguer élément (∈) et sous-ensemble (⊂)", "lesson": "c2-ensembles", "prereq": ["f-alg-enonce"]},
     "f-logic-quant": {"title": "Tester « pour tout » et « il existe » sur un ensemble fini", "lesson": "c2-quantif", "prereq": ["f-set-member", "f-alg-subst"]},
     "f-logic-impl": {"title": "Distinguer une implication de sa réciproque", "lesson": "c2-implication", "prereq": ["f-logic-quant"]},
@@ -7433,6 +7436,705 @@
                 "Convention : division par $n = 4$.",
                 "A : $0$. B : $@frac{1 + 0 + 0 + 1}{4} = 0,5$. C : $@frac{9 + 0 + 0 + 9}{4} = 4,5$.",
                 "Ordre : A, B, C."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c1-covariance",
+          "title": "Deux variables : le signe de la covariance",
+          "goal": "Situer un point par rapport au point moyen $G$, lire le signe de $(x_i − @bar{x})(y_i − @bar{y})$, puis calculer une covariance en divisant par $n$.",
+          "minutes": 8,
+          "prereq": [
+            "c1-dispersion",
+            "b2-point"
+          ],
+          "skills": [
+            "f-stat-cov"
+          ],
+          "bridge": {
+            "course": "Statistics",
+            "chapter": "stat-bivarie",
+            "title": "Statistiques à deux variables",
+            "status": "manuel"
+          },
+          "card": {
+            "intuition": "Deux mesures sur les mêmes individus (heures de révision et note, par exemple) forment un nuage de points. Si le nuage monte, la plupart des points sont en haut à droite ou en bas à gauche du point moyen $G$.",
+            "body": "Série à deux variables (bivariate series) : chaque individu $i$ donne un couple $(x_i ; y_i)$. Point moyen : $G(@bar{x} ; @bar{y})$. Pour chaque point, le produit des écarts $(x_i − @bar{x})(y_i − @bar{y})$ est positif en haut à droite et en bas à gauche de $G$, négatif ailleurs. La covariance est la moyenne de ces produits : Cov(x, y) $= @frac{1}{n} @sum (x_i − @bar{x})(y_i − @bar{y})$ (on divise par $n$, comme pour la variance du cours). Raccourci : Cov(x, y) = moyenne des $x_i y_i$ − $@bar{x} @bar{y}$. Son signe se lit (nuage qui monte : +, qui descend : −) ; sa valeur dépend des unités."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Un nuage de points monte de gauche à droite. Par rapport au point moyen $G$, où se trouvent la plupart des points ?",
+              "options": [
+                "En haut à droite ou en bas à gauche de $G$.",
+                "En haut à gauche ou en bas à droite de $G$.",
+                "Autant dans les quatre coins."
+              ],
+              "expect": 0,
+              "after": "Déplace un point autour de $G$ et regarde le signe du produit des écarts."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Cinq élèves : heures de révision $x$ et note $y$. Point moyen $G(3 ; 11)$, tracé par les deux droites. Déplace le point $M$ jusqu’à obtenir un produit d’écarts négatif.",
+              "model": {
+                "kind": "plane",
+                "xmin": 0,
+                "xmax": 6,
+                "xstep": 1,
+                "ymin": 6,
+                "ymax": 14,
+                "ystep": 2,
+                "xname": "heures",
+                "yname": "note",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 8,
+                    "label": "A"
+                  },
+                  {
+                    "x": 2,
+                    "y": 9,
+                    "label": "B"
+                  },
+                  {
+                    "x": 3,
+                    "y": 13,
+                    "label": "C"
+                  },
+                  {
+                    "x": 4,
+                    "y": 12,
+                    "label": "D"
+                  },
+                  {
+                    "x": 5,
+                    "y": 13,
+                    "label": "E"
+                  }
+                ],
+                "lines": [
+                  {
+                    "a": 1,
+                    "b": 0,
+                    "c": 3,
+                    "label": "x̄ = 3",
+                    "cls": "ghost"
+                  },
+                  {
+                    "a": 0,
+                    "b": 1,
+                    "c": 11,
+                    "label": "ȳ = 11",
+                    "cls": "ghost"
+                  }
+                ],
+                "px": 5,
+                "py": 13
+              },
+              "actions": [
+                {
+                  "label": "M ← (− 1 h)",
+                  "do": {
+                    "px": "px - 1"
+                  },
+                  "guard": "px - 1 >= 0",
+                  "refuse": "Le repère commence à 0 h."
+                },
+                {
+                  "label": "M → (+ 1 h)",
+                  "do": {
+                    "px": "px + 1"
+                  },
+                  "guard": "px + 1 <= 6",
+                  "refuse": "Le repère s’arrête à 6 h."
+                },
+                {
+                  "label": "M ↑ (+ 1 point)",
+                  "do": {
+                    "py": "py + 1"
+                  },
+                  "guard": "py + 1 <= 14",
+                  "refuse": "Le repère s’arrête à 14."
+                },
+                {
+                  "label": "M ↓ (− 1 point)",
+                  "do": {
+                    "py": "py - 1"
+                  },
+                  "guard": "py - 1 >= 6",
+                  "refuse": "Le repère commence à 6."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "(px - 3) * (py - 11) === 0",
+                  "msg": "M est sur une des deux droites : un des écarts vaut 0, donc le produit aussi."
+                }
+              ],
+              "say": "M([[fmt(px)]] ; [[fmt(py)]]) · écart en x : [[fmt(px - 3, true)]] · écart en y : [[fmt(py - 11, true)]] · produit : [[fmt((px - 3) * (py - 11), true)]]",
+              "goal": "(px - 3) * (py - 11) < 0",
+              "recall": "s1",
+              "hint": "Passe à gauche de la droite x̄ = 3 en restant au-dessus de ȳ = 11.",
+              "reveal": "En haut à gauche (ou en bas à droite) de $G$, un écart est positif et l’autre négatif : le produit est négatif. Ici les cinq élèves donnent les produits $6, 2, 0, 1, 4$, tous positifs ou nuls : le nuage monte, la covariance sera positive."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "La covariance, moyenne des produits d’écarts",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "Heures $x$ : $1, 2, 3, 4, 5$ ; notes $y$ : $8, 9, 13, 12, 13$ ; $@bar{x} = 3$, $@bar{y} = 11$.",
+                  "Écarts en $x$ : $−2, −1, 0, 1, 2$ ; écarts en $y$ : $−3, −2, 2, 1, 2$.",
+                  "Produits : $6, 2, 0, 1, 4$ ; somme $13$.",
+                  "Division par $n = 5$ : Cov(x, y) $= @frac{13}{5} = 2,6$.",
+                  "Vérification : moyenne des $x_i y_i$ $= @frac{178}{5} = 35,6$ et $35,6 − 3 × 11 = 2,6$."
+                ]
+              },
+              "body": "Les couples comptent : si l’on mélangeait les notes entre élèves, $@bar{y}$ ne changerait pas, mais le lien entre heures et note disparaîtrait. Le signe de la covariance se lit ; sa valeur, non : avec des minutes au lieu d’heures, elle serait 60 fois plus grande pour le même lien. C’est pour cela qu’on passe ensuite au coefficient de corrélation."
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-stat-cov",
+              "prompt": "Plus une voiture est ancienne, plus son prix de revente est bas : le nuage (âge, prix) descend. Quel est le signe de la covariance ?",
+              "options": [
+                "Positif.",
+                "Négatif.",
+                "Nul.",
+                "On ne peut rien dire sans les unités."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Un nuage qui descend met la plupart des points en haut à gauche ou en bas à droite de $G$ : les produits d’écarts sont surtout négatifs.",
+                "2": "Une covariance nulle correspond à un nuage sans tendance. Ici le prix baisse avec l’âge.",
+                "3": "Les unités changent la valeur de la covariance, pas son signe."
+              },
+              "hint": "Une voiture plus vieille que la moyenne a un prix sous la moyenne : quel est le signe du produit ?",
+              "steps": [
+                "Âge au-dessus de la moyenne : écart en $x$ positif ; prix sous la moyenne : écart en $y$ négatif.",
+                "Produit négatif pour la plupart des voitures, donc covariance négative."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-stat-cov",
+              "prompt": "Série : $x$ = 2, 4, 6 et $y$ = 9, 5, 4. Les moyennes valent $@bar{x} = 4$ et $@bar{y} = 6$. Quel est le produit des écarts pour le point $(6 ; 4)$ ?",
+              "answer": "-4",
+              "calc": "(6-4)*(4-6)",
+              "traps": {
+                "4": "Attention au signe : $4 − 6 = −2$, donc le produit vaut $2 × (−2)$.",
+                "24": "On multiplie les écarts à la moyenne, pas les valeurs elles-mêmes."
+              },
+              "hint": "Écart en $x$ : $6 − 4$. Écart en $y$ : $4 − 6$.",
+              "steps": [
+                "Écarts : $6 − 4 = 2$ et $4 − 6 = −2$.",
+                "Produit : $2 × (−2) = −4$ : le point est en bas à droite de $G$."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-stat-cov",
+            "prompt": "Série à deux variables : $x$ = 1, 2, 3, 4, 5 et $y$ = 2, 4, 5, 4, 10 (moyennes $@bar{x} = 3$, $@bar{y} = 5$). Calcule Cov(x, y) : on divise par $n$, le nombre de couples.",
+            "stat": {
+              "op": "cov",
+              "x": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "y": [
+                2,
+                4,
+                5,
+                4,
+                10
+              ]
+            },
+            "answer": "16/5",
+            "answerLabel": "3,2",
+            "calc": "((1-3)*(2-5)+(2-3)*(4-5)+(3-3)*(5-5)+(4-3)*(4-5)+(5-3)*(10-5))/5",
+            "traps": {
+              "16": "16 est la somme des produits d’écarts. Divise-la par $n = 5$.",
+              "4": "Tu as divisé par $n − 1 = 4$. La consigne demande la division par $n = 5$.",
+              "0": "La somme des écarts vaut 0, mais pas la somme des produits d’écarts : multiplie d’abord chaque écart en $x$ par l’écart en $y$ du même couple."
+            },
+            "hint": "Écarts en $x$ et en $y$ pour chaque couple, produits, somme, puis division par 5.",
+            "steps": [
+              "Écarts en $x$ : $−2, −1, 0, 1, 2$ ; écarts en $y$ : $−3, −1, 0, −1, 5$.",
+              "Produits : $6, 1, 0, −1, 10$ ; somme $16$.",
+              "Division par $n = 5$ : Cov(x, y) $= @frac{16}{5} = 3,2$."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "number",
+              "skill": "f-stat-cov",
+              "prompt": "Pour une série de couples, la moyenne des produits $x_i y_i$ vaut 20, $@bar{x} = 3$ et $@bar{y} = 6$. Calcule Cov(x, y) avec le raccourci « moyenne des produits moins produit des moyennes » (covariance du cours, division par $n$).",
+              "answer": "2",
+              "calc": "20-3*6",
+              "traps": {
+                "20": "20 est la moyenne des produits. Il faut encore retirer $@bar{x} × @bar{y} = 18$.",
+                "18": "18 est le produit des moyennes. La covariance vaut $20 − 18$.",
+                "-2": "C’est l’ordre inverse : moyenne des produits moins produit des moyennes."
+              },
+              "hint": "Cov(x, y) = moyenne des $x_i y_i$ − $@bar{x} × @bar{y}$.",
+              "steps": [
+                "$@bar{x} × @bar{y} = 3 × 6 = 18$.",
+                "Cov(x, y) $= 20 − 18 = 2$."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-stat-cov",
+              "prompt": "Taille en mètres et poids en kg : la covariance vaut 0,5. On réécrit les tailles en centimètres (multipliées par 100). Que devient la covariance ?",
+              "options": [
+                "Elle reste 0,5.",
+                "Elle devient 50.",
+                "Elle devient 0,005.",
+                "Elle change de signe."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Chaque écart en $x$ est multiplié par 100, donc chaque produit d’écarts aussi : la covariance dépend des unités.",
+                "2": "Les nombres de tailles deviennent plus grands, pas plus petits : 1,80 m devient 180 cm.",
+                "3": "Multiplier par un nombre positif ne change pas le signe."
+              },
+              "hint": "Que deviennent les écarts $x_i − @bar{x}$ quand toutes les tailles sont multipliées par 100 ?",
+              "steps": [
+                "Tous les écarts en $x$ sont multipliés par 100, les écarts en $y$ ne changent pas.",
+                "Chaque produit, donc leur moyenne, est multiplié par 100 : $0,5 × 100 = 50$.",
+                "Le lien n’a pas changé : seule la valeur de la covariance a bougé."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c1-correlation",
+          "title": "Le coefficient de corrélation r",
+          "goal": "Calculer $r = @frac{Cov(x, y)}{s_x s_y}$, savoir que $−1 ≤ r ≤ 1$ et lire ce que $r$ mesure (une tendance en ligne droite) et ce qu’il ne mesure pas.",
+          "minutes": 8,
+          "prereq": [
+            "c1-covariance"
+          ],
+          "skills": [
+            "f-stat-corr"
+          ],
+          "bridge": {
+            "course": "Statistics",
+            "chapter": "stat-bivarie",
+            "title": "Statistiques à deux variables",
+            "status": "manuel"
+          },
+          "card": {
+            "intuition": "La covariance donne le sens du lien, mais sa valeur dépend des unités. En la divisant par les deux écarts-types, on obtient un nombre sans unité, toujours entre −1 et 1 : le coefficient de corrélation $r$.",
+            "body": "Coefficient de corrélation linéaire (Pearson correlation coefficient) : $r = @frac{Cov(x, y)}{s_x s_y}$, avec $s_x$ et $s_y$ les écarts-types. Théorème du cours : $−1 ≤ r ≤ 1$, et $r = 1$ ou $r = −1$ seulement si tous les points sont alignés ; le signe de $r$ est celui de la pente. Changer d’unités (cm, °F, notes sur 20) ne change pas $r$ ; inverser une variable change son signe. Attention : $r$ ne mesure que la partie en ligne droite du lien. Un lien parfait mais courbé peut donner $r = 0$, et un seul point isolé peut faire monter ou chuter $r$. Il n’y a pas de seuil universel « fort / faible » : tout dépend du contexte. Toujours regarder le nuage d’abord."
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "On mesure les tailles en centimètres au lieu de mètres. Le coefficient de corrélation $r$ entre taille et poids…",
+              "options": [
+                "est multiplié par 100, comme la covariance.",
+                "ne change pas.",
+                "est divisé par 100."
+              ],
+              "expect": 1,
+              "after": "La covariance et l’écart-type $s_x$ sont multipliés par 100 tous les deux : le quotient ne bouge pas. Voyons maintenant ce qui, lui, fait bouger $r$."
+            },
+            {
+              "id": "s2",
+              "type": "explore",
+              "role": "manipuler",
+              "prompt": "Quatre points sont alignés. Le cinquième, $M$, est à $x = 5$. Déplace-le vers le bas et suis $r$ jusqu’à ce qu’il passe sous 0,5.",
+              "model": {
+                "kind": "plane",
+                "xmin": 0,
+                "xmax": 6,
+                "xstep": 1,
+                "ymin": 0,
+                "ymax": 8,
+                "ystep": 1,
+                "xname": "x",
+                "yname": "y",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 2
+                  },
+                  {
+                    "x": 2,
+                    "y": 3
+                  },
+                  {
+                    "x": 3,
+                    "y": 4
+                  },
+                  {
+                    "x": 4,
+                    "y": 5
+                  }
+                ],
+                "px": 5,
+                "py": 6
+              },
+              "actions": [
+                {
+                  "label": "M ↓",
+                  "do": {
+                    "py": "py - 1"
+                  },
+                  "guard": "py - 1 >= 0",
+                  "refuse": "Le repère commence à 0."
+                },
+                {
+                  "label": "M ↑",
+                  "do": {
+                    "py": "py + 1"
+                  },
+                  "guard": "py + 1 <= 8",
+                  "refuse": "Le repère s’arrête à 8."
+                }
+              ],
+              "checks": [
+                {
+                  "if": "py === 6",
+                  "msg": "Les cinq points sont sur la droite $y = x + 1$ : r = 1 exactement."
+                }
+              ],
+              "say": "M(5 ; [[fmt(py)]]) · r ≈ [[fmt(((X,Y)=>{const n=X.length,mx=X.reduce((a,b)=>a+b)/n,my=Y.reduce((a,b)=>a+b)/n;let c=0,vx=0,vy=0;for(let i=0;i<n;i++){c+=(X[i]-mx)*(Y[i]-my);vx+=(X[i]-mx)*(X[i]-mx);vy+=(Y[i]-my)*(Y[i]-my)}return vx&&vy?Math.round(100*c/Math.sqrt(vx*vy))/100:0})([1,2,3,4,5],[2,3,4,5,py]))]]",
+              "goal": "((X,Y)=>{const n=X.length,mx=X.reduce((a,b)=>a+b)/n,my=Y.reduce((a,b)=>a+b)/n;let c=0,vx=0,vy=0;for(let i=0;i<n;i++){c+=(X[i]-mx)*(Y[i]-my);vx+=(X[i]-mx)*(X[i]-mx);vy+=(Y[i]-my)*(Y[i]-my)}return vx&&vy?Math.round(100*c/Math.sqrt(vx*vy))/100:0})([1,2,3,4,5],[2,3,4,5,py]) < 0.5",
+              "recall": "s1",
+              "hint": "Descends M de plusieurs crans.",
+              "reveal": "Un seul point sur cinq suffit à faire tomber $r$ de 1 à environ 0,24 (pour $M(5 ; 2)$), puis à le rendre négatif. Changer d’unité ne bouge pas $r$, un point isolé si. D’où la règle : regarder le nuage avant de commenter $r$."
+            },
+            {
+              "id": "s3",
+              "type": "read",
+              "role": "ecrire",
+              "title": "Calculer r, puis le lire avec prudence",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "Heures et notes de la leçon précédente : Cov(x, y) $= 2,6$, $s_x = √2$, $s_y = √{4,4}$.",
+                  "$r = @frac{2,6}{√2 × √{4,4}} = @frac{2,6}{√{8,8}} ≈ 0,88$ : lien fort et positif.",
+                  "Lien parfait mais pas en ligne droite : $x = −1, 0, 1$ et $y = x^2 = 1, 0, 1$.",
+                  "$@bar{x} = 0$, moyenne des $x_i y_i$ $= @frac{−1 + 0 + 1}{3} = 0$, donc Cov(x, y) $= 0$ et $r = 0$."
+                ]
+              },
+              "body": "$r$ proche de 1 ou de −1 : nuage proche d’une droite. $r = ±1$ exactement : tous les points alignés, et le signe de $r$ est celui de la pente. $r = 0$ veut dire « pas de tendance en ligne droite », pas « aucun lien » : dans le second exemple, $y$ est entièrement déterminé par $x$."
+            },
+            {
+              "id": "s4",
+              "type": "number",
+              "role": "pratiquer",
+              "skill": "f-stat-corr",
+              "prompt": "Cov(x, y) = 6, écart-type de $x$ : $s_x = 2$, écart-type de $y$ : $s_y = 5$. Calcule $r$.",
+              "answer": "3/5",
+              "answerLabel": "0,6",
+              "calc": "6/(2*5)",
+              "traps": {
+                "6": "6 est la covariance. Divise-la par $s_x × s_y$.",
+                "6/7": "On divise par le produit des écarts-types, $2 × 5$, pas par leur somme."
+              },
+              "hint": "$r = @frac{Cov(x, y)}{s_x × s_y}$.",
+              "steps": [
+                "$s_x × s_y = 2 × 5 = 10$.",
+                "$r = @frac{6}{10} = 0,6$ : corrélation positive, modérée."
+              ]
+            },
+            {
+              "id": "s5",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-stat-corr",
+              "prompt": "Pour $x = −3, 0, 3$ et $y = 9, 0, 9$ (donc $y = x^2$), on trouve $r = 0$. Que peut-on dire ?",
+              "options": [
+                "$x$ et $y$ n’ont aucun lien.",
+                "Le lien est parfait, mais pas en ligne droite : $r$ ne le voit pas.",
+                "Il y a une erreur de calcul : un lien parfait donne $r = 1$.",
+                "$r = 0$ prouve que $x$ et $y$ sont indépendants."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "$y$ est entièrement déterminé par $x$ ($y = x^2$) : le lien est parfait. $r = 0$ dit seulement qu’il n’y a pas de tendance en ligne droite.",
+                "2": "$r = ±1$ correspond aux points alignés sur une droite. Ici les points forment une courbe en U.",
+                "3": "$r$ ne mesure que la partie linéaire du lien. Seul le nuage permet de conclure."
+              },
+              "hint": "Dessine les trois points : sont-ils sur une droite ?",
+              "steps": [
+                "Les points $(−3 ; 9)$, $(0 ; 0)$, $(3 ; 9)$ forment un U.",
+                "$r = 0$ : aucune tendance en ligne droite, mais un lien parfait en courbe."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "number",
+            "skill": "f-stat-corr",
+            "prompt": "Cov(x, y) = −12, $s_x = 3$ et $s_y = 5$ (écarts-types). Calcule le coefficient de corrélation $r$.",
+            "answer": "-4/5",
+            "answerLabel": "−0,8",
+            "calc": "-12/(3*5)",
+            "traps": {
+              "4/5": "Garde le signe de la covariance : elle est négative, donc $r$ aussi.",
+              "-12": "−12 est la covariance. Divise-la par $s_x × s_y = 15$.",
+              "-3/2": "On divise par le produit $3 × 5$, pas par la somme. Et $r$ ne peut jamais sortir de $[−1 ; 1]$."
+            },
+            "hint": "$r = @frac{Cov(x, y)}{s_x × s_y}$, signe compris.",
+            "steps": [
+              "$s_x × s_y = 3 × 5 = 15$.",
+              "$r = @frac{−12}{15} = −0,8$ : nuage qui descend, assez proche d’une droite."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "choice",
+              "skill": "f-stat-corr",
+              "prompt": "Quelle valeur ne peut pas être un coefficient de corrélation ?",
+              "options": [
+                "$−0,95$",
+                "$0$",
+                "$1$",
+                "$1,2$"
+              ],
+              "answer": 3,
+              "traps": {
+                "0": "$−0,95$ est possible : nuage qui descend, presque aligné.",
+                "1": "$r = 0$ est possible : aucune tendance en ligne droite.",
+                "2": "$r = 1$ est possible : tous les points sur une droite de pente positive."
+              },
+              "hint": "Le théorème du cours encadre $r$.",
+              "steps": [
+                "Théorème : $−1 ≤ r ≤ 1$ pour toute série (non constante).",
+                "$1,2 > 1$ est donc impossible : il y a une erreur de calcul."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-stat-corr",
+              "prompt": "Entre la température (en °C) et les ventes de glaces, $r = 0,7$. On convertit les températures en °F ($F = 1,8 × C + 32$). Que vaut maintenant $r$ ?",
+              "options": [
+                "$0,7$",
+                "$1,26$",
+                "$0,7 × 1,8 + 32$",
+                "$−0,7$"
+              ],
+              "answer": 0,
+              "traps": {
+                "1": "$r$ ne peut pas dépasser 1. La covariance est multipliée par 1,8, mais l’écart-type des températures aussi.",
+                "2": "On transforme les températures, pas le coefficient : $r$ n’a pas d’unité.",
+                "3": "Le coefficient 1,8 est positif : le sens du lien ne change pas."
+              },
+              "hint": "Que deviennent la covariance et l’écart-type de la température ?",
+              "steps": [
+                "Covariance multipliée par 1,8, écart-type de la température multiplié par 1,8 ; le + 32 ne change aucun écart.",
+                "Le quotient ne bouge pas : $r = 0,7$."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-stat-corr",
+              "prompt": "Tous les points d’une série sont sur la droite $y = 10 − 2x$. Que vaut $r$ ?",
+              "options": [
+                "$1$",
+                "$−1$",
+                "$−2$",
+                "$0$"
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Les points sont alignés, mais la pente $−2$ est négative : $r$ a le signe de la pente.",
+                "2": "$−2$ est la pente. $r$ reste toujours entre −1 et 1.",
+                "3": "$r = 0$ correspond à l’absence de tendance en ligne droite. Ici tout est aligné."
+              },
+              "hint": "Points alignés : $r = ±1$. Lequel ?",
+              "steps": [
+                "Tous les points sont alignés, donc $|r| = 1$.",
+                "La pente $−2$ est négative, donc $r = −1$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c1-causalite",
+          "title": "Corrélation n’est pas causalité",
+          "goal": "Devant une corrélation, citer les quatre explications possibles (cause, cause inverse, variable de confusion, hasard) et repérer le piège des moyennes de groupes.",
+          "minutes": 6,
+          "prereq": [
+            "c1-correlation"
+          ],
+          "skills": [
+            "f-stat-cause"
+          ],
+          "bridge": {
+            "course": "Statistics",
+            "chapter": "stat-bivarie",
+            "title": "Statistiques à deux variables",
+            "status": "manuel"
+          },
+          "card": {
+            "intuition": "Deux choses qui montent ensemble ne se causent pas forcément : une troisième peut les pousser toutes les deux, ou le sens peut être inversé, ou c’est le hasard.",
+            "body": "Devant une corrélation entre $x$ et $y$, quatre explications : 1) cause directe, $x$ agit sur $y$ ; 2) cause inverse, $y$ agit sur $x$ ; 3) variable de confusion (confounding variable) $z$ qui agit sur les deux ; 4) coïncidence, surtout avec peu de données ou après avoir essayé beaucoup de paires. Piège des moyennes de groupes (corrélation écologique) : une corrélation entre pays ou régions ne dit rien des individus. Seule une expérience où l’on fixe $x$ en tirant les groupes au sort isole une cause. Méthode : 1) regarder le nuage ; 2) individus ou moyennes de groupes ? 3) quelle variable de confusion ? 4) sens inverse possible ? 5) combien d’observations, combien de paires essayées ?"
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "type": "predict",
+              "role": "predire",
+              "prompt": "Sur les plages étudiées, plus il y a de vendeurs de glaces, plus il y a de coups de soleil. Faut-il limiter les vendeurs de glaces pour protéger la peau des baigneurs ?",
+              "options": [
+                "Oui : moins de vendeurs, moins de coups de soleil.",
+                "Non : le beau temps fait venir à la fois les vendeurs et les coups de soleil.",
+                "Oui, si $r$ est proche de 1."
+              ],
+              "expect": 1,
+              "after": "Le soleil est une variable de confusion : il agit sur les deux. Voici les quatre explications à passer en revue."
+            },
+            {
+              "id": "s2",
+              "type": "read",
+              "role": "comprendre",
+              "title": "Quatre explications pour une corrélation",
+              "model": {
+                "kind": "expr",
+                "lines": [
+                  "1. Cause directe : $x$ agit sur $y$.",
+                  "2. Cause inverse : $y$ agit sur $x$.",
+                  "3. Variable de confusion : un troisième facteur $z$ agit sur $x$ et sur $y$.",
+                  "4. Hasard : peu de données, ou beaucoup de paires essayées avant de trouver celle-ci."
+                ]
+              },
+              "body": "Les données observées peuvent suggérer une cause, jamais la prouver seules. Pour isoler une cause, on fixe soi-même $x$ en tirant au sort qui reçoit quoi (expérience contrôlée). Autre piège : calculer $r$ sur des moyennes de pays, de régions ou d’écoles, puis conclure sur des personnes (erreur écologique)."
+            },
+            {
+              "id": "s3",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-stat-cause",
+              "prompt": "Dans une ville, les quartiers qui comptent le plus de policiers sont aussi ceux où l’on enregistre le plus de délits. Quelle explication est la plus plausible ?",
+              "options": [
+                "Les policiers provoquent les délits (cause directe).",
+                "Les délits font venir des policiers (cause inverse).",
+                "C’est forcément le hasard.",
+                "Il n’y a pas vraiment de corrélation."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Pense au sens inverse : on envoie plus de policiers là où il y a plus de délits.",
+                "2": "Le hasard reste possible, mais une explication simple existe : le sens de la cause.",
+                "3": "L’énoncé décrit bien une corrélation positive. La question est de l’expliquer."
+              },
+              "hint": "Qui décide où vont les policiers, et en fonction de quoi ?",
+              "steps": [
+                "La police est envoyée là où les délits sont nombreux.",
+                "C’est $y$ (délits) qui agit sur $x$ (policiers) : cause inverse."
+              ]
+            },
+            {
+              "id": "s4",
+              "type": "choice",
+              "role": "pratiquer",
+              "skill": "f-stat-cause",
+              "prompt": "Un étudiant essaie 300 paires de variables sur 8 années de données. Il trouve une paire avec $r = 0,92$ et la publie seule. Que penser ?",
+              "options": [
+                "$r = 0,92$ prouve un lien de cause.",
+                "Sur 300 paires et 8 points, une forte corrélation peut apparaître par hasard.",
+                "Il faut seulement vérifier le signe de $r$.",
+                "Avec $r > 0,9$, le hasard est impossible."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Une corrélation, même forte, ne prouve pas une cause. Ici, en plus, elle a été choisie parmi 300.",
+                "2": "Le signe ne dit rien du hasard : il faut savoir combien de paires ont été essayées.",
+                "3": "Avec peu de points et beaucoup d’essais, des valeurs élevées de $r$ apparaissent par pure coïncidence."
+              },
+              "hint": "Combien de paires ont été essayées avant celle-ci ?",
+              "steps": [
+                "Avec 8 points seulement, $r$ varie beaucoup d’un essai à l’autre.",
+                "Sur 300 essais, en trouver un très élevé est attendu : c’est l’explication « hasard »."
+              ]
+            }
+          ],
+          "transfer": {
+            "type": "choice",
+            "skill": "f-stat-cause",
+            "prompt": "Entre les régions, le revenu moyen est corrélé positivement au score moyen du parti X. Peut-on conclure que les personnes aisées votent davantage pour X ?",
+            "options": [
+              "Oui, la corrélation le montre.",
+              "Non : la corrélation porte sur des moyennes de régions, elle ne dit rien des individus.",
+              "Oui, si $r$ dépasse 0,7.",
+              "Non, car une corrélation entre régions est toujours due au hasard."
+            ],
+            "answer": 1,
+            "traps": {
+              "0": "Les données sont des moyennes de régions. Passer des régions aux personnes, c’est l’erreur écologique.",
+              "2": "Aucun seuil de $r$ ne permet de passer des groupes aux individus.",
+              "3": "Le hasard n’est pas la seule explication possible : le problème est le passage aux individus."
+            },
+            "hint": "Les points du nuage sont-ils des personnes ou des régions ?",
+            "steps": [
+              "Chaque point est une région, pas une personne.",
+              "Une corrélation entre moyennes de groupes peut même s’inverser au niveau individuel : on ne conclut rien sur les personnes."
+            ]
+          },
+          "reserve": [
+            {
+              "type": "choice",
+              "skill": "f-stat-cause",
+              "prompt": "Les élèves qui ont beaucoup de livres à la maison ont en moyenne de meilleures notes. Quelle variable de confusion est plausible ?",
+              "options": [
+                "La couleur des couvertures.",
+                "Le milieu familial (revenus, études des parents).",
+                "Les notes elles-mêmes.",
+                "Aucune : les livres causent forcément les bonnes notes."
+              ],
+              "answer": 1,
+              "traps": {
+                "0": "Une variable de confusion doit pouvoir agir sur les deux variables : livres et notes.",
+                "2": "Les notes sont une des deux variables, pas une troisième.",
+                "3": "C’est possible en partie, mais la corrélation seule ne le prouve pas : un troisième facteur peut agir sur les deux."
+              },
+              "hint": "Cherche un facteur qui augmente à la fois le nombre de livres et les notes.",
+              "steps": [
+                "Un milieu familial favorisé permet d’acheter plus de livres et aide aussi la scolarité.",
+                "Il agit sur $x$ et sur $y$ : variable de confusion."
+              ]
+            },
+            {
+              "type": "choice",
+              "skill": "f-stat-cause",
+              "prompt": "Qu’est-ce qui permet vraiment de montrer que $x$ cause $y$ ?",
+              "options": [
+                "Un coefficient $r$ très proche de 1.",
+                "Beaucoup de données observées.",
+                "Une expérience où l’on fixe $x$ en tirant les groupes au sort.",
+                "Un nuage de points bien aligné."
+              ],
+              "answer": 2,
+              "traps": {
+                "0": "Une forte corrélation peut venir d’une variable de confusion ou du sens inverse.",
+                "1": "Beaucoup d’observations réduisent le hasard, pas les variables de confusion.",
+                "3": "Un nuage aligné donne $r$ proche de ±1 : toujours une corrélation, pas une cause."
+              },
+              "hint": "Il faut que $x$ soit choisi par l’expérimentateur, pas observé.",
+              "steps": [
+                "En tirant au sort qui reçoit quelle valeur de $x$, on répartit les variables de confusion au hasard entre les groupes.",
+                "Une différence de $y$ entre groupes peut alors être attribuée à $x$."
               ]
             }
           ]

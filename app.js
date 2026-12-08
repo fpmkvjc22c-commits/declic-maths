@@ -1,6 +1,6 @@
 'use strict';
 /* Déclic Maths — moteur. Le contenu vit dans content/*.json. */
-const APP_VERSION = '0.5.0';
+const APP_VERSION = '0.6.0';
 const STORE_KEY = 'declic-maths';
 const DATA_VERSION = 2; // v2 (lot 4) : diagnostic des fondations, preuves classées, révisions espacées
 const ANSWERABLE = ['choice', 'number', 'rows', 'terms', 'place'];

@@ -66,3 +66,8 @@ Dans `content/meta.json`, un parcours peut lister des activités en appui : `"fo
 
 ### Vérifier
 `node scripts/check-fondations.mjs` (dont 8 fautes injectées exprès pour le lot 5), puis `node scripts/e2e-lot5.mjs <dossier-neuf>` : trois trajets complets des bases jusqu’à chaque cours sur un profil neuf, contrôles ciblés, 320 px, hors ligne.
+
+## 08/12/2026 — Statistiques à deux variables (module C1)
+- Trois ponts vers le chapitre `stat-bivarie` : `c1-covariance` (signe du produit des écarts, covariance ÷ n), `c1-correlation` (r = Cov / (s_x s_y), −1 ≤ r ≤ 1, unités, point isolé, lien non linéaire), `c1-causalite` (cause, cause inverse, variable de confusion, hasard, erreur écologique). Notions du support de cours « Two variables » (Inside, 08/12) ; textes et exemples originaux.
+- `stat.op = "cov"` avec `x` et `y` (séries appariées) : covariance recalculée en fractions exactes, division par $n$ annoncée dans la consigne (contrôlé). La règle « variance → convention écrite » ne se déclenche plus sur le mot « covariance ».
+- Vérifier : `node scripts/check-fondations.mjs`, puis `node scripts/e2e-bivarie.mjs <dossier-neuf>` (ports réglables par `E2E_PORT` / `E2E_DBG`, comme `e2e-lot5.mjs`).

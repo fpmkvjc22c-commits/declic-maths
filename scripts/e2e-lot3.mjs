@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TMP = process.argv[2] || mkdtempSync(join(tmpdir(), 'declic-lot3-'));
-const PORT = 8769, URL0 = `http://127.0.0.1:${PORT}/`;
+const PORT = +(process.env.E2E_PORT || 8769), URL0 = `http://127.0.0.1:${PORT}/`;
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0, fail = 0;
@@ -107,7 +107,7 @@ try {
   ok(ids.length === 13, `13 micro-leçons dans B1–B3 (${ids.join(', ')})`);
   ok(await ev(`F.modules.find(m => m.id === 'B1').lessons.length === 5 && F.modules.find(m => m.id === 'B2').lessons.length === 4 && F.modules.find(m => m.id === 'B3').lessons.length === 4`), 'Répartition 5 algèbre · 4 graphiques · 4 langage');
   ok(ids.includes('b1-balance') && ids.includes('b3-sigma'), 'Les deux pilotes font partie du lot');
-  ok(await ev(`F.order.length === 39`), '39 activités en tout (14 socle + 13 lot 3 + 12 ponts du lot 5)');
+  ok(await ev(`F.order.length === 42`), '42 activités en tout (14 socle + 13 lot 3 + 15 ponts)');
 
   // 2. Repère : axe qui ne part pas de 0
   await openLesson('b2-axes'); await playUntil('b2-axes#s2');
@@ -216,7 +216,7 @@ try {
   // 9. Hors connexion : lot 3 en cache, manipulation et variantes de révision
   await ev(`go('home')`); await stopServer();
   await send('Page.reload'); await waitFor(`!!document.querySelector('#go')`, 8000);
-  ok(await ev(`document.body.innerText.includes('Prêt hors ligne') && F.order.length === 39`), 'Serveur coupé : 39 activités chargées depuis le cache');
+  ok(await ev(`document.body.innerText.includes('Prêt hors ligne') && F.order.length === 42`), 'Serveur coupé : 42 activités chargées depuis le cache');
   await openLesson('b2-fonction'); await playUntil('b2-fonction#s2'); await click('#stage [data-a="1"]');
   ok(await ev(`S.session.cur.fs.st.vx === 5`), 'Hors ligne : la droite verticale se déplace');
   await click('#quit'); await click('#tabs [data-tab="progress"]');

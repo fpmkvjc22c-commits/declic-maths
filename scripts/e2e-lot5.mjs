@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TMP = process.argv[2] || mkdtempSync(join(tmpdir(), 'declic-lot5-'));
-const PORT = 8771, URL0 = `http://127.0.0.1:${PORT}/`;
+const PORT = +(process.env.E2E_PORT || 8771), DBG = +(process.env.E2E_DBG || 9338), URL0 = `http://127.0.0.1:${PORT}/`;
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0, fail = 0;
@@ -18,10 +18,10 @@ const ok = (cond, label) => { cond ? pass++ : fail++; console.log(cond ? '✓' :
 let server = null;
 function serve(dir) { server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: dir, stdio: 'ignore' }); return sleep(700); }
 function stopServer() { if (server) { server.kill(); server = null; } return sleep(400); }
-const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=9338', `--user-data-dir=${join(TMP, 'profil')}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${DBG}`, `--user-data-dir=${join(TMP, 'profil')}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
 let ws, seq = 0; const pending = new Map(); const handlers = [];
 async function connect() {
-  for (let k = 0; k < 40; k++) { try { const l = await (await fetch('http://127.0.0.1:9338/json/list')).json(); const p = l.find(t => t.type === 'page'); if (p) return p.webSocketDebuggerUrl; } catch {} await sleep(250); }
+  for (let k = 0; k < 40; k++) { try { const l = await (await fetch(`http://127.0.0.1:${DBG}/json/list`)).json(); const p = l.find(t => t.type === 'page'); if (p) return p.webSocketDebuggerUrl; } catch {} await sleep(250); }
   throw new Error('Chrome introuvable');
 }
 const send = (method, params = {}) => new Promise((res, rej) => { const id = ++seq; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params })); });
@@ -106,10 +106,10 @@ try {
   ok(await waitFor(`!!document.querySelector('#start-act')`), 'Profil neuf : accueil « Par où commencer ? »');
   ok(await waitFor(`document.body.innerText.includes('Prêt hors ligne')`, 15000), 'Cache hors ligne prêt');
 
-  // 1. Structure : 12 ponts, 39 activités, prérequis, transfert + 2 variantes
+  // 1. Structure : 15 ponts (dont 3 « deux variables » ajoutés le 08/12), 42 activités, prérequis, transfert + 2 variantes
   const ids = await ev(`F.modules.filter(m => /^C/.test(m.id)).flatMap(m => m.lessons.map(L => L.id))`);
-  ok(ids.length === 12 && await ev(`F.order.length === 39`), `12 ponts (${ids.join(', ')}) → 39 activités en tout`);
-  ok(await ev(`['C1', 'C2', 'C3'].every(m => F.modules.find(x => x.id === m).lessons.length === 4)`), '4 leçons par cours');
+  ok(ids.length === 15 && await ev(`F.order.length === 42`), `15 ponts (${ids.join(', ')}) → 42 activités en tout`);
+  ok(await ev(`F.modules.find(x => x.id === 'C1').lessons.length === 7 && ['C2', 'C3'].every(m => F.modules.find(x => x.id === m).lessons.length === 4)`), '7 leçons pour Statistics, 4 pour les deux autres cours');
   ok(await ev(`${JSON.stringify(ids)}.every(id => { const L = F.lessons[id]; return L.bridge && L.prereq.length && L.prereq.every(p => F.lessons[p]) && C.q['f.' + id + '.t'] && C.q['f.' + id + '.r1'] && C.q['f.' + id + '.r2'] && !C.q['f.' + id + '.t'].guided; })`), 'Chaque pont : cours relié, prérequis existants, transfert autonome et 2 variantes de révision');
 
   // 2. Trois trajets complets, des bases jusqu'au cours, sur la carte (vrais clics, profil neuf)
@@ -133,7 +133,7 @@ try {
   // 3. Carte du programme : chaque pont est accessible depuis son chapitre
   await ev(`go('path')`);
   const chips = await ev(`[...document.querySelectorAll('.fbr [data-flesson]')].map(b => b.dataset.flesson)`);
-  ok(ids.every(id => chips.includes(id)), `Carte du programme : les 12 ponts sous leur chapitre (${chips.length} boutons)`);
+  ok(ids.every(id => chips.includes(id)), `Carte du programme : les 15 ponts sous leur chapitre (${chips.length} boutons)`);
   ok(await ev(`[...document.querySelectorAll('.fbr [data-flesson]')].every(b => b.classList.contains('ok'))`), 'Ponts cochés ✓ sur la carte après les trajets');
   await shot('carte-programme-ponts');
   await click('.fbr [data-flesson="c3-systeme"]'); ok(await ev(`S.session.mode === 'lesson:c3-systeme'`), 'Un bouton de la carte ouvre le pont');
@@ -214,7 +214,7 @@ try {
   ok((await say()).includes('x − y = 1 ✓') && await ev(`S.session.cur.fs.done`), '(3 ; 2) vérifie les deux équations');
   await shot('c3-systeme'); await click('#quit');
 
-  // 5. Petit écran 320 px : les 12 ponts rejoués, contrôle des débordements et des dessins
+  // 5. Petit écran 320 px : les 15 ponts rejoués, contrôle des débordements et des dessins
   WIDTH = 320; await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 640, deviceScaleFactor: 2, mobile: true });
   const svgOut = [];
   for (const lid of ids) {
@@ -225,7 +225,7 @@ try {
       if (!(await stepOnce())) break;
     }
   }
-  ok(overflow.length === 0, `Aucun débordement de l’écran à 320 px sur les 12 ponts${overflow.length ? ' — ' + overflow.slice(0, 5) : ''}`);
+  ok(overflow.length === 0, `Aucun débordement de l’écran à 320 px sur les 15 ponts${overflow.length ? ' — ' + overflow.slice(0, 5) : ''}`);
   ok(svgOut.length === 0, `Aucun dessin qui sort de son cadre à 320 px${svgOut.length ? ' — ' + [...new Set(svgOut)].slice(0, 6) : ''}`);
   await openLesson('c1-dispersion'); await playUntil(await exploreId('c1-dispersion')); await shot('320-dispersion');
   await openLesson('c3-matrice'); await playUntil('c3-matrice#s3'); await shot('320-produit');
@@ -234,7 +234,7 @@ try {
   // 6. Hors connexion : ponts en cache, manipulation et variantes de révision
   await ev(`go('home')`); await stopServer();
   await send('Page.reload'); await waitFor(`!!document.querySelector('#go')`, 8000);
-  ok(await ev(`document.body.innerText.includes('Prêt hors ligne') && F.order.length === 39`), 'Serveur coupé : 39 activités chargées depuis le cache');
+  ok(await ev(`document.body.innerText.includes('Prêt hors ligne') && F.order.length === 42`), 'Serveur coupé : 42 activités chargées depuis le cache');
   await openLesson('c3-combinaison'); await playUntil(await exploreId('c3-combinaison')); await click('#stage [data-a="0"]');
   ok(await ev(`S.session.cur.fs.st.a === 1`), 'Hors ligne : le coefficient a se règle');
   await click('#quit'); await click('#tabs [data-tab="progress"]');

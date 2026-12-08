@@ -31,11 +31,17 @@ function calc(expr) {
 
 /* Lot 5 : statistiques recalculées depuis les données (indépendamment de « answer » et de « calc »).
    stat = { op, data } ou, pour un tableau d'effectifs, op seul + q.freq. op : mean, median, range, var (÷ n), var1 (÷ (n − 1)),
-   total (effectif total), wsum (Σ effectif × valeur), pct (fréquence en % de la valeur stat.value), dev (écart stat.value − moyenne). */
+   total (effectif total), wsum (Σ effectif × valeur), pct (fréquence en % de la valeur stat.value), dev (écart stat.value − moyenne),
+   cov (covariance de stat.x et stat.y, division par n). */
 const CONV = /divis\w* par (\$?n\$?|\$?n − 1\$?|le nombre de valeurs|l’effectif total)|÷ \$?n\b|1\/n|@frac\{1\}\{n/;
 function statOf(q) {
   const R = (n, d = 1) => E.fRat(n, d), add = (a, b) => R(a.n * b.d + b.n * a.d, a.d * b.d), mul = (a, b) => R(a.n * b.n, a.d * b.d), div = (a, b) => R(a.n * b.d, a.d * b.n);
   const P = v => { const r = E.fParse(String(v)); return R(r.n, r.d); };
+  if (q.stat.op === 'cov') { // covariance de deux séries appariées x, y (division par n)
+    const xs = q.stat.x.map(P), ys = q.stat.y.map(P), m = xs.length; if (ys.length !== m) throw new Error('cov : séries de longueurs différentes');
+    const avg = a => div(a.reduce(add, R(0)), R(m)), mx = avg(xs), my = avg(ys);
+    return div(xs.reduce((s, x, k) => add(s, mul(add(x, R(-mx.n, mx.d)), add(ys[k], R(-my.n, my.d)))), R(0)), R(m));
+  }
   const data = q.stat.data ? q.stat.data.map(P) : q.freq.values.flatMap((v, k) => Array(q.freq.counts[k]).fill(P(v)));
   const n = data.length, sum = data.reduce(add, R(0)), mean = div(sum, R(n));
   const sorted = data.slice().sort((a, b) => E.fVal(a) - E.fVal(b));
@@ -108,8 +114,8 @@ export function validate(D) {
     let v; try { v = statOf(q); } catch (e) { return err(where, 'stat : ' + e.message); }
     if (!E.fEqR(v, E.fParse(String(q.answer)))) err(where, `stat ${q.stat.op} recalculée = ${v.n}/${v.d} ≠ réponse ${q.answer}`);
     const txt = q.prompt + ' ' + JSON.stringify(q.model || '') + JSON.stringify(q.freq || ''); // chaque donnée doit être visible dans l'énoncé
-    for (const x of q.stat.data || []) if (!txt.includes(String(x).replace('.', ',')) && !txt.includes(String(x))) err(where, `stat : la donnée ${x} n’apparaît pas dans l’énoncé`);
-    if (/^var/.test(q.stat.op) && !(q.stat.op === 'var' ? /par \$?n\$?(?! −)|÷ \$?n\b|1\/n/ : /n − 1/).test(q.prompt)) err(where, 'stat : la consigne ne dit pas la même convention que le calcul');
+    for (const x of [...(q.stat.data || []), ...(q.stat.x || []), ...(q.stat.y || [])]) if (!txt.includes(String(x).replace('.', ',')) && !txt.includes(String(x))) err(where, `stat : la donnée ${x} n’apparaît pas dans l’énoncé`);
+    if (/^(var|cov)/.test(q.stat.op) && !(q.stat.op !== 'var1' ? /par \$?n\$?(?! −)|÷ \$?n\b|1\/n/ : /n − 1/).test(q.prompt)) err(where, 'stat : la consigne ne dit pas la même convention que le calcul');
   };
   const PROG = JSON.parse(readFileSync(new URL('content/programme.json', ROOT)));
   const checkQ = (where, q, lesson) => {
@@ -150,7 +156,7 @@ export function validate(D) {
     }
     if (q.stat) checkStat(where, q);
     const said = [q.prompt, ...(q.options || [])].join(' '), corr = (q.steps || []).join(' ');
-    if (/variance/i.test(said + corr) && !(CONV.test(said) && CONV.test(corr))) err(where, 'variance : la convention (division par n ou par n − 1) doit être écrite dans la consigne et dans la correction');
+    if (/(?<!co)variance/i.test(said + corr) && !(CONV.test(said) && CONV.test(corr))) err(where, 'variance : la convention (division par n ou par n − 1) doit être écrite dans la consigne et dans la correction');
     if (q.type === 'rows') {
       const m = sumRe.exec(q.prompt || ''); if (!m || !q.table) return err(where, 'lignes : il faut une somme Σ et un tableau');
       const want = []; for (let i = +m[2]; i <= +m[3]; i++) want.push(i);
@@ -271,6 +277,7 @@ const lot5 = [
   ['donnée absente de l’énoncé', L5('c1-ponderee', L => { L.reserve[0].stat.data[3] = 41; }, 'n’apparaît pas')],
   ['moyenne pondérée fausse', L5('c1-ponderee', L => { L.transfer.answer = '11/4'; L.transfer.calc = '11/4'; L.transfer.traps = {}; }, 'stat mean')],
   ['flèche qui sort du repère', L5('c3-combinaison', L => { L.steps[1].actions[0].guard = 'true'; L.steps[1].actions[0].do.a = 'a + 5'; }, 'hors repère')],
+  ['covariance divisée par n − 1', L5('c1-covariance', L => { L.transfer.answer = '4'; L.transfer.calc = '16/4'; L.transfer.traps = {}; }, 'stat cov')],
   ['chapitre de la carte inconnu', L5('c3-systeme', L => { L.bridge.chapter = 'alg-inconnu'; }, 'pont')],
   ['pont sans prérequis', L5('c2-ensembles', L => { L.prereq = []; }, 'aucun prérequis')],
 ];

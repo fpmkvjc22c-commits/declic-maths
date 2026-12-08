@@ -107,7 +107,7 @@ try {
   await shot('depart-375x667');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await sleep(200);
   await click('#start-map');
-  ok(await ev(`document.querySelectorAll('[data-lesson]').length === 39`), 'Carte librement accessible avant tout choix : 39 activités');
+  ok(await ev(`document.querySelectorAll('[data-lesson]').length === 42`), 'Carte librement accessible avant tout choix : 42 activités');
   await click('#fback'); await click('#tabs button[data-tab="home"]');
 
   // ============ PARCOURS 1 : débutant — diagnostic interrompu, résultat provisoire, découverte des bases ============
