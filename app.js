@@ -1,6 +1,6 @@
 'use strict';
 /* Déclic Maths — moteur. Le contenu vit dans content/*.json. */
-const APP_VERSION = '0.6.1';
+const APP_VERSION = '0.7.0';
 const STORE_KEY = 'declic-maths';
 const DATA_VERSION = 2; // v2 (lot 4) : diagnostic des fondations, preuves classées, révisions espacées
 const ANSWERABLE = ['choice', 'number', 'rows', 'terms', 'place'];
@@ -204,7 +204,43 @@ function render() {
   app.className = '';
   const fn = { home: viewHome, path: viewPath, progress: viewProgress, more: viewMore, player: viewPlayer, end: viewEnd, fond: viewFond }[view] || viewHome;
   app.innerHTML = '';
+  app.dataset.view = view;
   fn(app);
+  sideFoot();
+}
+/* ---------------- Niveau, XP, objectif du jour (calculés depuis la progression locale, rien de nouveau n'est stocké) ---------------- */
+const XP_STEP = 150;
+const xpOf = r => r.clean * 10 + r.help * 6 + r.fail * 2;
+function xpInfo() {
+  let xp = 0;
+  for (const a of S.attempts) xp += !a.ok ? 2 : a.help ? 6 : 10;
+  xp += Object.keys(S.fond?.done || {}).length * 20;
+  return { xp, lvl: Math.floor(xp / XP_STEP) + 1, into: xp % XP_STEP };
+}
+function goalInfo() {
+  const min = Math.floor((S.days[dayKey()]?.sec || 0) / 60), dur = S.settings.duration;
+  return { min, dur, pct: Math.min(1, min / dur) };
+}
+const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.2 3 4.6 4.6 7 1.5 2.3 1.6 5.2-.1 7.6A6 6 0 0 1 6 15.3c0-2.4 1.3-3.8 2.4-5 .3 1.4 1 2.4 2.1 2.9-.6-3.5.4-7 1.5-10.7Z"/><path class="core" d="M12.2 12.6c1.7 1.4 2.6 2.7 2.2 4.4a2.5 2.5 0 0 1-4.8-.3c-.1-1.6.9-2.6 2.6-4.1Z"/></svg>`;
+function ring(pct, size = 56) {
+  const r = 22, c = 2 * Math.PI * r;
+  return `<svg class="ring" viewBox="0 0 56 56" width="${size}" height="${size}" aria-hidden="true"><circle cx="28" cy="28" r="${r}" class="ring-bg"/><circle cx="28" cy="28" r="${r}" class="ring-fg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct)).toFixed(1)}"/></svg>`;
+}
+function sideFoot() {
+  const sf = $('#sidefoot'); if (!sf || !S || !C) return;
+  const st = streak(), x = xpInfo();
+  sf.innerHTML = `<div class="sf-row">${FLAME}<b>${st}</b><span>jour${st > 1 ? 's' : ''}</span></div><div class="sf-row"><span class="lvl-badge sm">${x.lvl}</span><span>Niveau ${x.lvl}</span></div><div class="xpbar"><i style="width:${Math.round(x.into / XP_STEP * 100)}%"></i></div>`;
+}
+function railHtml() {
+  const st = streak(), x = xpInfo(), g = goalInfo();
+  const sk = Object.keys(C.meta.skills), mastered = sk.filter(k => skillInfo(k).state === 'mastered').length;
+  return `<aside class="rail" aria-label="Ma progression">
+    <div class="rw streakw ${st ? '' : 'off'}">${FLAME}<div><b>${st}</b><span>jour${st > 1 ? 's' : ''} d’affilée</span></div></div>
+    <div class="rw goalw">${ring(g.pct)}<div><b>${g.min}<small>/${g.dur} min</small></b><span>${g.pct >= 1 ? 'Objectif atteint !' : 'objectif du jour'}</span></div></div>
+    <div class="rw lvlw"><span class="lvl-badge">${x.lvl}</span><div><b>Niveau ${x.lvl}</b><span>${x.xp} XP · encore ${XP_STEP - x.into}</span><div class="xpbar"><i style="width:${Math.round(x.into / XP_STEP * 100)}%"></i></div></div></div>
+    <div class="rw skillw"><div class="row spread"><b>Compétences acquises</b><span class="chip ok">${mastered}/${sk.length}</span></div><div class="xpbar ok"><i style="width:${Math.round(mastered / sk.length * 100)}%"></i></div><span>Une étoile s’allume à chaque compétence réussie sans aide, deux jours différents.</span></div>
+    <div class="rw tipw">${mascot('hint')}<p><b>Sur ordi :</b> tape tes réponses au clavier. <kbd>Entrée</kbd> valide, <kbd>Tab</kbd> passe à la case suivante.</p></div>
+  </aside>`;
 }
 
 /* ---------------- Mascotte ---------------- */
@@ -246,7 +282,7 @@ function pimHint(title, body) {
 }
 function confetti() {
   const box = document.createElement('div'); box.className = 'confetti';
-  const cols = ['#FFD75E', '#F6B40E', '#E3900B', '#2B2213', '#C4572B'];
+  const cols = ['#FFC531', '#6C47FF', '#FF6B4A', '#17C08E', '#3BB6FF'];
   for (let k = 0; k < 40; k++) { const i = document.createElement('i'); i.style.left = Math.random() * 100 + 'vw'; i.style.background = rnd(cols); i.style.animationDelay = Math.random() * .4 + 's'; box.appendChild(i); }
   document.body.appendChild(box); setTimeout(() => box.remove(), 2200);
 }
@@ -269,20 +305,25 @@ const ytUrl = v => `https://www.youtube.com/watch?v=${v.yt}${v.start ? '&t=' + v
 
 const MOTTOS = ['« Comprendre, <em>une marche</em> à la fois. »', '« Une erreur bien regardée vaut <em>trois exercices</em>. »', '« Lentement, c’est <em>encore avancer</em>. »',
   '« Le déclic vient <em>après</em> l’effort, pas avant. »', '« Dessine-le, et tu vas <em>le voir</em>. »', '« Pas besoin d’être matheux : <em>juste régulier</em>. »'];
+/* Ciel du soir (v0.7) : étoiles, planète, collines. La semaine s'allume comme une constellation dans l'affiche. */
 function sunScene(withPim = false) {
-  const rays = Array.from({ length: 18 }, (_, i) => { const a = Math.PI * 2 * i / 18; return `<path d="M${335 + 70 * Math.cos(a)} ${205 + 70 * Math.sin(a)}L${335 + 260 * Math.cos(a)} ${205 + 260 * Math.sin(a)}"/>`; }).join('');
-  return `<svg class="scene" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs><radialGradient id="sg" cx=".38" cy=".32"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".6" stop-color="#FFD75E"/><stop offset="1" stop-color="#F2A81A"/></radialGradient>
-      <radialGradient id="sglow"><stop offset="0" stop-color="#FFF3B8" stop-opacity=".9"/><stop offset="1" stop-color="#FFD75E" stop-opacity="0"/></radialGradient>
-      <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9CF8E"/><stop offset="1" stop-color="#C9A55A"/></linearGradient></defs>
-    <circle cx="335" cy="205" r="150" fill="url(#sglow)"/>
-    <g class="sun-rays" stroke="#F3C55A" stroke-width="1.2" opacity=".55">${rays}</g>
-    <circle cx="335" cy="210" r="44" fill="url(#sg)"/>
-    <path d="M-20 300 Q 120 228 260 262 T 420 250 V 340 H -20 Z" fill="url(#hill)"/>
-    <path d="M-20 322 Q 150 282 300 300 T 420 292 V 340 H -20 Z" fill="#BE9548" opacity=".55"/>
-    <g fill="#B8914A" opacity=".45"><ellipse cx="70" cy="300" rx="14" ry="4"/><ellipse cx="190" cy="284" rx="10" ry="3"/><ellipse cx="330" cy="290" rx="16" ry="4.5"/><ellipse cx="250" cy="312" rx="9" ry="2.6"/></g>
-    ${withPim ? mascot().replace('<svg ', '<svg x="158" y="214" width="46" height="41" ') : ''}
-    <g transform="translate(212 252)"><path d="M0 0 V-26" stroke="#2B2213" stroke-width="1.6"/><path d="M0 -26 L13 -21 L0 -16 Z" fill="#E3900B"/></g>
+  let seed = 7; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const stars = Array.from({ length: 90 }, (_, i) => { const x = r() * 1200, y = r() * 250, s = r() * 1.5 + .4;
+    return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${s.toFixed(1)}" ${i % 7 === 0 ? `class="tw" style="animation-delay:${(r() * 4).toFixed(1)}s"` : ''} opacity="${(.35 + r() * .6).toFixed(2)}"/>`; }).join('');
+  return `<svg class="scene" viewBox="0 0 1200 360" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <defs><radialGradient id="pg" cx=".35" cy=".3"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".55" stop-color="#FFB23F"/><stop offset="1" stop-color="#FF6B4A"/></radialGradient>
+      <radialGradient id="pglow"><stop offset="0" stop-color="#FFB86B" stop-opacity=".55"/><stop offset="1" stop-color="#6C47FF" stop-opacity="0"/></radialGradient>
+      <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2C8F"/><stop offset="1" stop-color="#251C66"/></linearGradient>
+      <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2075"/><stop offset="1" stop-color="#18124A"/></linearGradient></defs>
+    <g fill="#fff">${stars}</g>
+    <g class="shoot"><path d="M0 0 L-90 -30" stroke="url(#pglow)" stroke-width="2" stroke-linecap="round"/><circle r="2" fill="#fff"/></g>
+    <circle cx="1040" cy="150" r="170" fill="url(#pglow)"/>
+    <g class="planet"><circle cx="1040" cy="150" r="62" fill="url(#pg)"/><path d="M990 128 q30 -10 70 6 M1000 170 q40 10 78 -4" stroke="#fff" stroke-opacity=".22" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="1040" cy="152" rx="112" ry="22" fill="none" stroke="#FFE9A8" stroke-opacity=".7" stroke-width="3" transform="rotate(-14 1040 152)"/></g>
+    <path d="M-20 300 Q 260 220 560 262 T 1220 236 V 360 H -20 Z" fill="url(#h1)"/>
+    <path d="M-20 330 Q 360 280 760 304 T 1220 290 V 360 H -20 Z" fill="url(#h2)"/>
+    ${withPim ? mascot().replace('<svg ', '<svg x="820" y="214" width="64" height="57" ') : ''}
+    <g transform="translate(900 270)"><path d="M0 0 V-34" stroke="#FFE9A8" stroke-width="2"/><path d="M0 -34 L18 -27 L0 -20 Z" fill="#FFC531"/></g>
   </svg>`;
 }
 
@@ -306,7 +347,7 @@ function viewHome(app) {
 
   const firstScreen = !S.firstDone && sl.action !== 'resume' && F; // pas de carte du jour : Pim attend sur la colline
   app.innerHTML = `
-    <header class="poster">
+    <header class="poster ${firstScreen ? 'first' : ''}">
       ${sunScene(firstScreen)}
       <div class="eyebrow">${esc(dateStr)}</div>
       <p class="motto">${MOTTOS[Object.keys(S.days).length % MOTTOS.length]}</p>
@@ -315,6 +356,7 @@ function viewHome(app) {
       <div class="week">${week}</div>
     </header>
     ${swInfo.waiting ? `<div class="banner" style="margin-top:14px">Nouvelle version prête <button id="upd">Mettre à jour</button></div>` : ''}
+    <div class="home-grid">${S.firstDone ? railHtml() : ''}<div class="home-main">
 
     ${!S.firstDone && sl.action !== 'resume' && F ? startChoice() : `<div class="card hero">
       ${mascot()}
@@ -350,7 +392,8 @@ function viewHome(app) {
     ${S.firstDone && !S.diag.done ? `<h2>Trouver mon point de départ</h2>
       <button class="li" id="diag"><div><b>${S.diag.idx ? 'Reprendre le diagnostic' : `${C.meta.diagnostic.length} questions pour viser juste`}</b><div class="meta">Facultatif · « Je bloque » et « Passer » possibles · interrompable</div></div><span class="chip">${S.diag.idx}/${C.meta.diagnostic.length}</span></button>` : ''}
 
-    <p style="margin-top:22px;text-align:center"><span class="offline ${swInfo.ready ? 'ready' : ''}" id="offl"><span class="dot"></span>${offlineText()}</span></p>`;
+    <p style="margin-top:22px;text-align:center"><span class="offline ${swInfo.ready ? 'ready' : ''}" id="offl"><span class="dot"></span>${offlineText()}</span></p>
+    </div></div>`;
 
   if ($('#go')) $('#go').onclick = () => {
     if (sl.action === 'resume') go('player');
@@ -731,6 +774,7 @@ function viewEnd(app) {
   else if (L.mode === 'diag') extra = diagEndHtml();
   app.innerHTML = `<div class="end">${mascot('happy')}<h1>${lessonEnd ? 'Activité terminée' : L.mode === 'first' ? 'Premier déclic !' : L.mode === 'diag' ? 'Ton point de départ' : 'Séance bouclée'}</h1>
     <p class="muted">🔥 ${st} jour${st > 1 ? 's' : ''} d’affilée${st ? '' : ' (ça démarre demain)'}</p>
+    ${(() => { const x = xpInfo(), g = xpOf(r) + (lessonEnd ? 20 : 0); return g ? `<div class="xpgain"><span class="xp-plus">+${g} XP</span><span class="lvl-badge">${x.lvl}</span><div><b>Niveau ${x.lvl}</b><div class="xpbar"><i style="width:${Math.round(x.into / XP_STEP * 100)}%"></i></div></div></div>` : ''; })()}
     ${L.mode === 'diag' ? '' : `<div class="stats"><div><b>${r.clean}</b><span>sans aide</span></div><div><b>${r.help}</b><span>avec aide</span></div><div><b>${r.fail}</b><span>à revoir</span></div></div>`}
     ${extra}
     <div class="btns"><button class="btn ${L.mode === 'first' ? 'ghost' : 'yellow'}" id="home">Retour à l’accueil</button></div></div>`;
@@ -763,9 +807,9 @@ function viewPath(app) {
   const order = [...C.meta.paths].sort((a, b) => (b.id === 'bases') - (a.id === 'bases'));
   app.innerHTML = `<h1>Parcours</h1><p class="muted">Fil principal : les bases et l’intuition, en petites marches. Les parcours d’examen viennent en plus.</p>
     ${fondPathCard()}
-    ${order.map(card).join('<div style="height:12px"></div>')}
+    <div class="cols">${order.map(card).join('')}</div>
     <h2>Programme jusqu’aux finals</h2>
-    ${prog.length ? Object.entries(byCourse).map(([m, chs]) => `<div class="card"><h3>${esc(m)}</h3>${chs.map(ch => `<div class="skill"><div><b>${esc(ch.titre_fr)}</b><div class="meta small muted">${esc(ch.titre_en || '')}${ch.examen ? ' · examen ' + esc(ch.examen) : ''}</div></div><div style="text-align:right"><span class="chip ${statut[ch.statut]?.[0] || 'line'}">${statut[ch.statut]?.[1] || '?'}</span><div class="small muted" style="margin-top:4px">${ch.pret ? 'jouable' : 'à préparer'}</div></div></div>${typeof fondBridgeChips === 'function' ? fondBridgeChips(ch.id) : ''}`).join('')}</div>`).join('')
+    ${prog.length ? '<div class="cols">' + Object.entries(byCourse).map(([m, chs]) => `<div class="card"><h3>${esc(m)}</h3>${chs.map(ch => `<div class="skill"><div><b>${esc(ch.titre_fr)}</b><div class="meta small muted">${esc(ch.titre_en || '')}${ch.examen ? ' · examen ' + esc(ch.examen) : ''}</div></div><div style="text-align:right"><span class="chip ${statut[ch.statut]?.[0] || 'line'}">${statut[ch.statut]?.[1] || '?'}</span><div class="small muted" style="margin-top:4px">${ch.pret ? 'jouable' : 'à préparer'}</div></div></div>${typeof fondBridgeChips === 'function' ? fondBridgeChips(ch.id) : ''}`).join('')}</div>`).join('') + '</div>'
       : `<div class="card"><p>La carte complète (Foundations, Linear Algebra, Statistics) est en préparation à partir de tes supports. Les chapitres apparaîtront ici avec l’état « à préparer » tant que leurs exercices ne sont pas prêts.</p></div>`}`;
   fondBind();
 }
@@ -777,8 +821,8 @@ function viewProgress(app) {
   const days = Object.values(S.days); const min = Math.round(days.reduce((a, d) => a + (d.sec || 0), 0) / 60);
   app.innerHTML = `<h1>Progrès</h1><p class="muted">« Réussi sans aide » = deux exercices différents réussis sans aide, dont un un autre jour (date de l’appareil, au moins 12 h d’écart). Le diagnostic, les questions passées et les manipulations ne valident rien.</p>
     <div class="stats"><div><b>${streak()}</b><span>jours d’affilée</span></div><div><b>${min}</b><span>minutes au total</span></div><div><b>${Object.keys(C.meta.skills).filter(s => skillInfo(s).state === 'mastered').length}</b><span>acquises</span></div></div>
-    ${Object.entries(groups).map(([a, sks]) => `<div class="card"><h3>${esc(C.meta.areas[a])}</h3>${sks.map(sk => { const inf = skillInfo(sk);
-      return `<div class="skill"><div><b>${esc(C.meta.skills[sk].title)}</b>${evidenceLine(sk)}${inf.fails >= 3 ? `<div><button class="link small" data-help="${sk}">Préparer une demande d’aide</button></div>` : ''}</div><div class="row"><span class="chip ${STATE_CHIP[inf.state]}">${STATE_LABEL[inf.state]}</span>${inf.state !== 'new' ? `<button class="chip line" data-train="${sk}">▶</button>` : ''}</div></div>`; }).join('')}</div>`).join('')}`;
+    <div class="cols">${Object.entries(groups).map(([a, sks]) => `<div class="card"><h3>${esc(C.meta.areas[a])}</h3>${sks.map(sk => { const inf = skillInfo(sk);
+      return `<div class="skill"><div><b>${esc(C.meta.skills[sk].title)}</b>${evidenceLine(sk)}${inf.fails >= 3 ? `<div><button class="link small" data-help="${sk}">Préparer une demande d’aide</button></div>` : ''}</div><div class="row"><span class="chip ${STATE_CHIP[inf.state]}">${STATE_LABEL[inf.state]}</span>${inf.state !== 'new' ? `<button class="chip line" data-train="${sk}">▶</button>` : ''}</div></div>`; }).join('')}</div>`).join('')}</div>`;
   $$('[data-train]').forEach(b => b.onclick = () => startSession('skill:' + b.dataset.train));
   $$('[data-help]').forEach(b => b.onclick = () => helpRequest(b.dataset.help));
 }

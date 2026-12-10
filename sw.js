@@ -1,6 +1,6 @@
 /* Déclic Maths — cache hors ligne. Changer CACHE à chaque version publiée. */
-const CACHE = 'declic-maths-v0.6.1';
-const FONTS = 'declic-fonts-v1'; // polices Google (Fraunces, Figtree), gardées pour le hors-ligne
+const CACHE = 'declic-maths-v0.7.0';
+const FONTS = 'declic-fonts-v2'; // polices Google (Bricolage Grotesque, Figtree), gardées pour le hors-ligne
 const ASSETS = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',

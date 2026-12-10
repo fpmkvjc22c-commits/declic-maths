@@ -428,8 +428,8 @@ function fondPathCard() {
 function viewFond(app) {
   app.innerHTML = `<button class="link small" id="fback">← Parcours</button><h1>Fondations</h1>
     <p class="muted">Des activités courtes : tu prévois, tu manipules, puis tu écris la règle et tu la réutilises seul. Choisis ton point d’entrée.</p>
-    ${F.modules.map(mod => `<div class="card"><h3>${esc(mod.title)}</h3><div class="small muted" style="margin-bottom:8px">${esc(mod.group || '')}</div>
-      ${mod.lessons.map(L => { const [c, t] = fondStatus(L.id); const ex = S.fond.explore?.[L.id]; return `<button class="li" data-lesson="${L.id}"><div><b>${rich(L.title)}</b><div class="meta">${L.bridge ? `🌉 ${esc(L.bridge.course)} · ` : ''}${rich(L.goal)}${ex ? ` · ${ex} manipulation${ex > 1 ? 's' : ''} (non notées)` : ''}</div></div><span class="chip ${c}">${t}</span></button>`; }).join('')}</div>`).join('')}`;
+    <div class="cols">${F.modules.map(mod => `<div class="card"><h3>${esc(mod.title)}</h3><div class="small muted" style="margin-bottom:8px">${esc(mod.group || '')}</div>
+      ${mod.lessons.map(L => { const [c, t] = fondStatus(L.id); const ex = S.fond.explore?.[L.id]; return `<button class="li" data-lesson="${L.id}"><div><b>${rich(L.title)}</b><div class="meta">${L.bridge ? `🌉 ${esc(L.bridge.course)} · ` : ''}${rich(L.goal)}${ex ? ` · ${ex} manipulation${ex > 1 ? 's' : ''} (non notées)` : ''}</div></div><span class="chip ${c}">${t}</span></button>`; }).join('')}</div>`).join('')}</div>`;
   $('#fback').onclick = () => go('path');
   $$('[data-lesson]').forEach(b => b.onclick = () => startLesson(b.dataset.lesson));
 }
